@@ -1,11 +1,12 @@
-// Landing: hero + 21 preset + tính năng + footer (có link ủng hộ tác giả Linkbio).
+// Landing: hero + 22 preset + tính năng + footer (có link ủng hộ tác giả Linkbio).
 // Style: bento grid tối giản — nền trung tính, viền mỏng, bóng mờ nhẹ, 1 accent tím.
 import Link from "next/link";
 import { PRESETS } from "@/lib/theme";
 import { AUTHOR_SUPPORT_URL } from "@/components/SupportButton";
+import AuthorSupport from "@/components/AuthorSupport";
 
 const FEATURES = [
-  { icon: "🎨", title: "21 giao diện", desc: "Theme là JSON token — đổi màu, font, nút, cover, avatar, hiệu ứng, nhạc nền trong 1 nốt nhạc. Tất cả đều miễn phí.", span: "lg:col-span-2" },
+  { icon: "🎨", title: "22 giao diện", desc: "Theme là JSON token — đổi màu, font, nút, cover, avatar, hiệu ứng, nhạc nền trong 1 nốt nhạc. Tất cả đều miễn phí.", span: "lg:col-span-2" },
   { icon: "🔗", title: "20 loại block", desc: "Link, card, mạng xã hội, video, gallery, audio, lịch, testimonial, menu giá, file, form email, đếm ngược, FAQ, chat Zalo...", span: "" },
   { icon: "🌍", title: "Cộng đồng", desc: "Khám phá mẫu của người khác, tim yêu thích, bấm “Dùng mẫu này” để áp theme về trang của bạn.", span: "" },
   { icon: "📷", title: "QR + Chia sẻ", desc: "QR của trang và từng link, sao chép 1 chạm, chia sẻ native trên mobile.", span: "" },
@@ -25,7 +26,7 @@ export default function Landing() {
           <span className="text-2xl font-black tracking-tight">linkbio</span>
           <div className="flex gap-2">
             <Link href="/dang-nhap" className={BTN}>Đăng nhập</Link>
-            <Link href="/dang-nhap?mode=register" className="rounded-full bg-violet-600 px-5 py-2.5 font-bold text-white shadow-sm transition hover:bg-violet-700">Tạo trang miễn phí</Link>
+            <Link href="/dang-nhap?mode=register" className="rounded-full bg-[#4E8A9B] px-5 py-2.5 font-bold text-white shadow-sm transition hover:bg-[#3E7282]">Tạo trang miễn phí</Link>
           </div>
         </div>
       </header>
@@ -33,20 +34,20 @@ export default function Landing() {
         {/* Hero bento */}
         <section className="grid gap-4 py-10 lg:grid-cols-3">
           <div className={`${CARD} p-6 sm:p-8 lg:col-span-2 lg:row-span-2`}>
-            <p className="inline-block rounded-full bg-violet-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-violet-700">Miễn phí · Không paywall</p>
+            <p className="inline-block rounded-full bg-[#EAF3F5] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#3E7282]">Miễn phí · Không paywall</p>
             <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">Mọi liên kết của bạn,<br />trong một trang.</h1>
-            <p className="mt-4 max-w-xl text-lg text-neutral-500">Trang link-in-bio tiếng Việt: nhanh, đẹp, 21 phong cách, QR, thống kê và nút ủng hộ VietQR — miễn phí, không paywall.</p>
+            <p className="mt-4 max-w-xl text-lg text-neutral-500">Trang link-in-bio tiếng Việt: nhanh, đẹp, 22 phong cách, QR, thống kê và nút ủng hộ VietQR — miễn phí, không paywall.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/dang-nhap?mode=register" className="rounded-full bg-violet-600 px-7 py-3.5 font-bold text-white shadow-sm transition hover:bg-violet-700">Tạo trang của bạn →</Link>
+              <Link href="/dang-nhap?mode=register" className="rounded-full bg-[#4E8A9B] px-7 py-3.5 font-bold text-white shadow-sm transition hover:bg-[#3E7282]">Tạo trang của bạn →</Link>
               <Link href="/cong-dong" className={BTN}>Khám phá Cộng đồng</Link>
             </div>
           </div>
           {/* Ô demo trang mẫu */}
           <div className={`${CARD} bg-neutral-50 p-5`}>
             <div className="mx-auto flex w-40 flex-col items-center gap-2 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-600 text-lg font-black text-white">G</div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#4E8A9B] text-lg font-black text-white">G</div>
               <p className="font-bold">GumballZ</p>
-              <div className="h-7 w-full rounded-md bg-violet-600" />
+              <div className="h-7 w-full rounded-md bg-[#4E8A9B]" />
               <div className="h-7 w-full rounded-md border border-neutral-200 bg-white" />
               <div className="h-7 w-full rounded-md bg-neutral-100" />
             </div>
@@ -75,7 +76,7 @@ export default function Landing() {
         </section>
         {/* Preset */}
         <section className="pb-16">
-          <h2 className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl">21 phong cách, 1 cú nhấp — tất cả miễn phí</h2>
+          <h2 className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl">22 phong cách, 1 cú nhấp — tất cả miễn phí</h2>
           <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {PRESETS.map((p) => (
               <div key={p.id} className={`${CARD} overflow-hidden`}>
@@ -89,9 +90,9 @@ export default function Landing() {
         </section>
       </main>
       <footer className="border-t border-neutral-200 bg-white py-8 text-center text-sm text-neutral-500">
-        <p>© 2026 Linkbio — Làm bởi người Việt, cho người Việt.</p>
-        <p className="mt-1 text-xs">Made with Linkbio · by <a href={AUTHOR_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-violet-600 underline">GumballZ</a></p>
-        <p className="mt-2">♥ <a href={AUTHOR_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-violet-600 underline">Ủng hộ nhà phát triển Linkbio</a> <span className="text-neutral-400">(link của tác giả Linkbio)</span></p>
+        <p>© 2026 GumballZ Bio — Làm bởi người Việt, cho người Việt.</p>
+        <p className="mt-1 text-xs">Made with GumballZ Bio · by <AuthorSupport className="font-bold text-[#3E7282] underline" /></p>
+        <p className="mt-2">♥ <a href={AUTHOR_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-[#3E7282] underline">Ủng hộ nhà phát triển GumballZ Bio</a> <span className="text-neutral-400">(link của tác giả GumballZ Bio)</span></p>
       </footer>
     </div>
   );

@@ -15,7 +15,7 @@ Repo: **nughnguyen/linkbio** · Deploy: **Vercel**.
 
 Hiện tại **mọi preset và mọi tùy chọn đều dùng free hết**, không có màn hình khóa, không chặn tính năng nào sau khi donate. Chỉ chuẩn bị sẵn kiến trúc cho sau này (field `plan`/`isPremium` trên User/Profile, flag `isVip` optional trên preset) — tính năng mở khóa VIP sau donate sẽ làm ở phase sau theo quyết định của chủ repo.
 
-- **21 preset**: Sáng tối giản, Neon tối, Kẹo pastel, Brutalist vàng, Brutalist, Tối sang, Rừng xanh, Biển, Hoàng hôn, Retro 90s, Mono đen trắng, Cyberpunk, Giấy Kraft, Hồng đào, Tím mộng, Xanh mint, Đỏ đô, Cam cháy, Xanh navy, Galaxy, Giáng sinh.
+- **22 preset**: Sáng tối giản, Neon tối, Kẹo pastel, Brutalist vàng, Brutalist, Tối sang, Rừng xanh, Biển, Biển dịu, Hoàng hôn, Retro 90s, Mono đen trắng, Cyberpunk, Giấy Kraft, Hồng đào, Tím mộng, Xanh mint, Đỏ đô, Cam cháy, Xanh navy, Galaxy, Giáng sinh.
 - **10 font**: Be Vietnam Pro (mặc định), Inter, Space Grotesk, Playfair Display, Roboto, Montserrat, Oswald, Dancing Script, JetBrains Mono, Nunito + bảng màu accent gợi ý + color picker tự do cho mọi token.
 - **12 kiểu nút**: fill, outline, softShadow, brutalist, glass, gradient, neon, pill, square, minimal, dashed, double.
 - **Bố cục**: căn giữa/trái, avatar trái/giữa/phải, link 1–2 cột (desktop), social hàng ngang/dọc, khoảng cách, bo góc từng phần riêng.
@@ -89,7 +89,7 @@ Trên Vercel: Import repo `nughnguyen/linkbio` → Framework: Next.js → set c�
 ## Kiểm thử
 
 ```bash
-npm test          # Vitest: theme engine (21 preset/10 font), validation, parse iPhone + VietQR động
+npm test          # Vitest: theme engine (22 preset/10 font), validation, parse iPhone + VietQR động
 npm run test:e2e  # Playwright: đăng ký → tạo link → xem trang công khai (cần DB thật + app chạy ở localhost:3100)
 npm run lint
 npx tsc --noEmit

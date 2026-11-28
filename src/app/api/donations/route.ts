@@ -1,5 +1,7 @@
-// POST /api/donations { profileId, amount } — tạo donation pending + mã LB mới,
+// POST /api/donations { profileId?, amount } — tạo donation pending + mã LB mới,
 // trả URL QR VietQR động (img.vietqr.io, amount + addInfo=mã). Không PayOS.
+// Không có profileId = ủng hộ ADMIN (chủ site): dùng ngân hàng từ env BANK_*,
+// donation lưu với profileId null (webhook iPhone flip theo mã, không cần profile).
 // GET (chủ trang): danh sách donation của mình.
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, jsonError } from "@/lib/server-helpers";
@@ -9,7 +11,7 @@ import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 
-const createSchema = z.object({ profileId: z.string().min(1), amount: z.number().int() });
+const createSchema = z.object({ profileId: z.string().min(1).optional(), amount: z.number().int() });
 
 export async function POST(req: Request) {
   const rl = rateLimit(`donate:${clientIp(req)}`, 20, 60_000);
@@ -19,13 +21,21 @@ export async function POST(req: Request) {
   if (!parsed.success) return jsonError("Dữ liệu không hợp lệ");
   const amount = donationAmountSchema.safeParse(parsed.data.amount);
   if (!amount.success) return jsonError(amount.error.issues[0]?.message ?? "Số tiền không hợp lệ");
-  const profile = await prisma.profile.findUnique({ where: { id: parsed.data.profileId } });
-  if (!profile) return jsonError("Trang không tồn tại.", 404);
-  const bank = resolveBankConfig((profile.supportConfig as { bank?: string | null; accountNumber?: string | null; accountName?: string | null } | null) ?? undefined);
+  const profileId = parsed.data.profileId;
+  let bank;
+  let profile: { id: string; supportConfig: unknown } | null = null;
+  if (profileId) {
+    profile = await prisma.profile.findUnique({ where: { id: profileId } });
+    if (!profile) return jsonError("Trang không tồn tại.", 404);
+    bank = resolveBankConfig((profile.supportConfig as { bank?: string | null; accountNumber?: string | null; accountName?: string | null } | null) ?? undefined);
+  } else {
+    // Ủng hộ admin (footer): ngân hàng của chủ site từ env BANK_*.
+    bank = resolveBankConfig(undefined);
+  }
   if (!bank) return jsonError("Chủ trang chưa cấu hình ngân hàng nhận ủng hộ.", 503);
   const code = newDonationCode();
   const donation = await prisma.donation.create({
-    data: { profileId: profile.id, code, amount: amount.data, status: "pending", description: code },
+    data: { profileId: profile?.id ?? null, code, amount: amount.data, status: "pending", description: code },
   });
   return Response.json({
     donationId: donation.id, code, amount: amount.data,

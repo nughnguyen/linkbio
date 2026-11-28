@@ -1,6 +1,6 @@
 // Linkbio — Theme engine: theme là JSON token, KHÔNG hard-code CSS theo mẫu.
 // Mọi màu/font/cover/avatar/nút/bố cục/hiệu ứng/nhạc/âm thanh đều suy ra từ token.
-// 21 preset, 10 font, 12 kiểu nút — tất cả đều FREE, không khóa (isVip chỉ là flag kiến trúc cho phase sau).
+// 22 preset, 10 font, 12 kiểu nút — tất cả đều FREE, không khóa (isVip chỉ là flag kiến trúc cho phase sau).
 import { z } from "zod";
 
 export const FONT_FAMILIES = {
@@ -213,6 +213,17 @@ export const PRESETS: ThemeToken[] = [
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 16 },
     effects: { animation: "fade", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "normal" },
     background: { animation: "waves", speed: "normal" },
+    align: "center", social: { style: "circle" } }),
+  base({ id: "bien-diu", name: "Biển dịu",
+    colors: { background: "#EEF6F7", surface: "#FFFFFF", text: "#1F3D47", muted: "#6B8A94", accent: "#5B8FA3", accentText: "#FFFFFF", accent2: "#A8CBD6" },
+    font: { family: "be-vietnam", headingWeight: 500, bodyWeight: 500, uppercase: false, letterSpacing: 0 },
+    cover: { type: "gradient", color: "#A8CBD6", color2: "#EEF6F7", direction: "to bottom", pattern: "waves" },
+    avatar: { shape: "squircle", ring: true, ringColor: "#FFFFFF", ringWidth: 3 },
+    link: { style: "softShadow", radius: 16, background: "#FFFFFF", textColor: "#1F3D47", shadow: true },
+    radius: 16, divider: { style: "line" }, spacing: "comfortable",
+    layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 16 },
+    effects: { animation: "fade", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "slow" },
+    background: { animation: "waves", speed: "slow" },
     align: "center", social: { style: "circle" } }),
   base({ id: "hoang-hon", name: "Hoàng hôn",
     colors: { background: "#FF7E5F", surface: "#FFFFFF", text: "#FFFFFF", muted: "#FFE4D6", accent: "#FFFFFF", accentText: "#FF7E5F", accent2: "#FEB47B" },

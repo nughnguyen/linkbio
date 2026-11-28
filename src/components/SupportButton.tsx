@@ -21,7 +21,7 @@ function CopyButton({ text, label = "Sao chép" }: { text: string; label?: strin
   );
 }
 
-export function SupportModal({ config, username, profileId, onClose }: { config: SupportConfig; username: string; profileId?: string; onClose: () => void }) {
+export function SupportModal({ config, username, profileId, author, onClose }: { config: SupportConfig; username: string; profileId?: string; author?: boolean; onClose: () => void }) {
   const [tab, setTab] = useState<"vietqr" | "momo" | "bank">("vietqr");
   const [amount, setAmount] = useState(20_000);
   const [customAmount, setCustomAmount] = useState("");
@@ -31,35 +31,37 @@ export function SupportModal({ config, username, profileId, onClose }: { config:
   const staticQr = vietQrImageUrl(config, username);
 
   const createDynamicQr = useCallback(async (amt: number) => {
-    if (!profileId) return;
+    if (!profileId && !author) return;
     setLoadingQr(true); setQrError(""); setQr(null);
     try {
-      const r = await fetch("/api/donations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profileId, amount: amt }) });
+      // Ủng hộ admin: không gửi profileId — server dùng ngân hàng env BANK_*.
+      const body = profileId ? { profileId, amount: amt } : { amount: amt };
+      const r = await fetch("/api/donations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error ?? "Không tạo được mã ủng hộ");
       setQr({ qrUrl: d.qrUrl, code: d.code, accountNo: d.accountNo, bankName: d.bankName });
     } catch (e) {
       setQrError(e instanceof Error ? e.message : "Không tạo được mã ủng hộ");
     } finally { setLoadingQr(false); }
-  }, [profileId]);
+  }, [profileId, author]);
 
   useEffect(() => {
-    if (profileId) {
-      fetch("/api/support-click", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profileId }) }).catch(() => {});
-      // Tạo QR sau 1 tick để không setState đồng bộ trong effect (react-hooks/set-state-in-effect).
-      const t = setTimeout(() => void createDynamicQr(amount), 0);
-      const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-      window.addEventListener("keydown", onKey);
-      return () => { clearTimeout(t); window.removeEventListener("keydown", onKey); };
-    }
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    let t: ReturnType<typeof setTimeout> | undefined;
+    if (profileId) {
+      fetch("/api/support-click", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profileId }) }).catch(() => {});
+    }
+    if (profileId || author) {
+      // Tạo QR sau 1 tick để không setState đồng bộ trong effect (react-hooks/set-state-in-effect).
+      t = setTimeout(() => void createDynamicQr(amount), 0);
+    }
+    return () => { if (t) clearTimeout(t); window.removeEventListener("keydown", onKey); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profileId, onClose]);
+  }, [profileId, author, onClose]);
 
   const tabs = [
-    { id: "vietqr" as const, label: "VietQR", enabled: Boolean(qr || staticQr || profileId) },
+    { id: "vietqr" as const, label: "VietQR", enabled: Boolean(qr || staticQr || profileId || author) },
     { id: "momo" as const, label: "MoMo", enabled: Boolean(config.momo) },
     { id: "bank" as const, label: "Chuyển khoản", enabled: Boolean(config.accountNumber) },
   ];

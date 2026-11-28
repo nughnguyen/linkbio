@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { PRESETS, FONT_FAMILIES, LINK_STYLES, ANIMATIONS, CLICK_EFFECTS, BG_ANIMATIONS, getPreset, resolveTheme, themeToCssVars, coverCss, linkStyleClass, randomTheme } from "./theme";
 
 describe("theme engine", () => {
-  it("có đủ 21 preset, id duy nhất, đều free", () => {
-    expect(PRESETS).toHaveLength(21);
-    expect(new Set(PRESETS.map((p) => p.id)).size).toBe(21);
+  it("có đủ 22 preset, id duy nhất, đều free", () => {
+    expect(PRESETS).toHaveLength(22);
+    expect(new Set(PRESETS.map((p) => p.id)).size).toBe(22);
     expect(PRESETS.every((p) => p.isVip !== true)).toBe(true);
   });
   it("10 font, 12 kiểu nút, 8 animation, 7 click effect, 9 background động", () => {
@@ -21,7 +21,7 @@ describe("theme engine", () => {
     expect(t.sound.enabled).toBe(false);
     expect(t.effects.touchEffect).toBe(true);
   });
-  it("randomTheme trả 1 trong 21 preset", () => {
+  it("randomTheme trả 1 trong 22 preset", () => {
     const t = randomTheme();
     expect(PRESETS.some((p) => p.id === t.id)).toBe(true);
   });

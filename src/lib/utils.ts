@@ -16,13 +16,23 @@ export function countryFromHeaders(req: Request): string | undefined {
   return req.headers.get("x-vercel-ip-country") ?? req.headers.get("cf-ipcountry") ?? undefined;
 }
 /** URL gốc của site, đã kiểm chứng hợp lệ — giá trị NEXT_PUBLIC_APP_URL sai
- *  (vd: lỡ dán secret vào) sẽ rơi về localhost thay vì làm chết build ở `new URL()`. */
+ *  (vd: lỡ dán secret vào) sẽ rơi về localhost thay vì làm chết build ở `new URL()`.
+ *  Thứ tự ưu tiên: NEXT_PUBLIC_APP_URL (user set tay) → domain production của
+ *  project trên Vercel (tự động theo domain chính, vd gumballzbio.vercel.app)
+ *  → localhost khi chạy local. */
 export function siteBaseUrl(): string {
-  const raw = (process.env.NEXT_PUBLIC_APP_URL ?? "").trim();
-  try {
-    const u = new URL(raw);
-    if (u.protocol === "http:" || u.protocol === "https:") return u.toString().replace(/\/$/, "");
-  } catch { /* rơi xuống fallback */ }
+  const candidates = [
+    process.env.NEXT_PUBLIC_APP_URL ?? "",
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "",
+  ];
+  for (const raw of candidates) {
+    try {
+      const u = new URL(raw.trim());
+      if (u.protocol === "http:" || u.protocol === "https:") return u.toString().replace(/\/$/, "");
+    } catch { /* thử ứng viên tiếp theo */ }
+  }
   return "http://localhost:3000";
 }
 export function publicUrl(path: string): string {

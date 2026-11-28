@@ -9,7 +9,8 @@ import { isBlockActive } from "@/lib/validation";
 import { formatNumber } from "@/lib/utils";
 import BlockRenderer, { type BlockDTO } from "./BlockRenderer";
 import ShareButtons from "./ShareButtons";
-import SupportButton, { AUTHOR_SUPPORT_URL } from "./SupportButton";
+import SupportButton from "./SupportButton";
+import AuthorSupport from "./AuthorSupport";
 import QRCode from "./QRCode";
 import FavoriteButton from "./FavoriteButton";
 import { EffectsProvider } from "./Effects";
@@ -79,7 +80,7 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
                   <SupportButton config={profile.supportConfig} username={profile.username} profileId={profile.id} label="♥ Ủng hộ" variant="small" />
                 </div>
                 <p className="mt-8 text-center text-[11px] opacity-40">
-                  Made with <Link href="/" className="font-semibold underline">Linkbio</Link> · by <a href={AUTHOR_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline">GumballZ</a>
+                  Made with <Link href="/" className="font-semibold underline">Linkbio</Link> · by <AuthorSupport className="font-semibold underline" />
                 </p>
               </div>
             </div>

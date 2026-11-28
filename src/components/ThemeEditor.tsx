@@ -1,4 +1,4 @@
-// Trình chỉnh giao diện: 21 preset + chỉnh từng token theo nhóm có thể cuộn
+// Trình chỉnh giao diện: 22 preset + chỉnh từng token theo nhóm có thể cuộn
 // (Màu, Font, Nền, Nút, Avatar, Hiệu ứng, Âm thanh, Nhạc, Bố cục) + xem trước live.
 // Nút Random theme + Đặt lại + lưu tối đa 5 theme riêng (đặt tên, đổi qua lại, xóa).
 "use client";
