@@ -22,8 +22,11 @@ export function FavoritesSync() {
   return null;
 }
 
-export default function FavoriteButton({ profileId, initialLiked, initialCount, loggedIn }: {
+export default function FavoriteButton({ profileId, initialLiked, initialCount, loggedIn, size }: {
   profileId: string; initialLiked: boolean; initialCount: number; loggedIn: boolean;
+  // size="sm": cỡ nhỏ (mm-btn-sm) để vừa hàng 4 nút trên trang công khai; mặc định
+  // giữ nguyên (trang Cộng đồng dùng mặc định, không đổi).
+  size?: "sm" | "xs";
 }) {
   const [liked, setLiked] = useState(initialLiked);
   const [count, setCount] = useState(initialCount);
@@ -54,7 +57,7 @@ export default function FavoriteButton({ profileId, initialLiked, initialCount, 
   return (
     <span className="relative inline-flex items-center gap-1.5">
       <button type="button" onClick={toggle} aria-pressed={liked} aria-label={liked ? "Bỏ yêu thích" : "Yêu thích mẫu này"}
-        className={`mm-btn gap-1 px-3.5 py-2.5 text-sm ${liked ? "mm-btn-pink" : "mm-btn-white"}`}>
+        className={`mm-btn gap-1 ${size === "xs" ? "mm-btn-xs" : size === "sm" ? "mm-btn-sm" : "px-3.5 py-2.5 text-sm"} ${liked ? "mm-btn-pink" : "mm-btn-white"}`}>
         {liked ? "♥" : "♡"} {count}
       </button>
       {hint && <span className="mm-card mm-card-sm absolute left-0 top-full z-10 mt-1 w-56 p-2 text-xs font-semibold">

@@ -154,6 +154,13 @@ body {
 @media (min-width: 640px) {
   .mm-btn-sm { padding: .65rem 1.25rem; font-size: 1rem; }
 }
+/* Cỡ nhỏ hơn nữa cho hàng 4 nút (tim + chia sẻ) trên trang công khai: mobile 375px
+   chỉ còn 311px nội dung nên mm-btn-sm vẫn tràn sang 2 dòng; xs thu padding/chữ
+   thêm một chút để cả 4 nút vừa một dòng. Trên ≥sm trở lại cỡ mặc định như mm-btn-sm. */
+.mm-btn-xs { min-height: 44px; padding: .4rem .65rem; font-size: .8rem; }
+@media (min-width: 640px) {
+  .mm-btn-xs { padding: .65rem 1.25rem; font-size: 1rem; }
+}
 /* Ẩn trên mobile (<640px) — dùng thay cho `hidden sm:...` của Tailwind vì
    .mm-btn đặt display không qua layer nên thắng utility hidden. */
 @media (max-width: 639.98px) {

@@ -326,29 +326,36 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
       <LinkList initial={listItems} onReorder={reorder} onToggle={toggle} onEdit={openEdit} onDelete={remove} />
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-4" onClick={() => setFormOpen(false)}>
-          <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="mm-card relative max-h-[90vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6">
+          <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="mm-card relative max-h-[90vh] w-full max-w-4xl overflow-y-auto p-5 sm:p-6">
             <button type="button" onClick={() => setFormOpen(false)} aria-label="Đóng" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#211D33] bg-white text-xl font-black leading-none shadow-[2px_2px_0_#211D33] transition hover:bg-[#FFE3EC]">×</button>
             <h2 className="pr-12 text-lg font-bold">{editing ? "Sửa block" : "Thêm block mới"}</h2>
-            <div className="mt-4 space-y-4">
+            {/* 2 cột trên desktop (≥1024px): trái = danh sách loại block, phải = option
+                của loại đang chọn. Mobile xếp dọc: loại ở trên, option ở dưới. */}
+            <div className="mt-4 lg:grid lg:grid-cols-[2fr_3fr] lg:gap-6">
+              <div className="space-y-4">
               {TYPE_GROUPS.map((g) => (
                 <div key={g.title}>
                   <p className="text-xs font-black uppercase tracking-wider"><span className={`mm-hl ${g.hl}`}>{g.title}</span></p>
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <div className="mt-2 space-y-2.5">
                     {g.types.map((t) => {
                       const selected = type === t;
                       return (
-                        <button key={t} type="button" aria-pressed={selected} onClick={() => pickType(t)}
-                          className={`mm-card mm-card-sm relative block w-full p-3 text-left transition hover:-translate-y-0.5 ${selected ? "mm-card-pink" : ""}`}>
-                          {selected && <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#211D33] bg-[#FFD53D] text-xs font-black shadow-[2px_2px_0_#211D33]" aria-hidden>✓</span>}
-                          <span className="block text-xl leading-none" aria-hidden>{TYPE_META[t].icon}</span>
-                          <span className="mt-1.5 block text-sm font-black leading-tight">{TYPE_LABEL[t]}</span>
-                          <span className="mt-0.5 block text-xs font-semibold leading-snug text-[#6E6A7A]">{TYPE_META[t].desc}</span>
-                        </button>
+                        <div key={t}>
+                          <button type="button" aria-pressed={selected} onClick={() => pickType(t)}
+                            className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#211D33] px-3.5 py-2 text-sm font-black leading-none shadow-[3px_3px_0_#211D33] transition hover:-translate-y-0.5 ${selected ? "bg-[#FF5FA2] text-white" : "bg-white"}`}>
+                            {selected && <span aria-hidden>✓</span>}
+                            <span aria-hidden>{TYPE_META[t].icon}</span>
+                            <span>{TYPE_LABEL[t]}</span>
+                          </button>
+                          <p className="mt-1 pl-1 text-xs font-semibold leading-snug text-[#6E6A7A]">{TYPE_META[t].desc}</p>
+                        </div>
                       );
                     })}
                   </div>
                 </div>
               ))}
+              </div>
+              <div className="mt-6 space-y-4 lg:mt-0">
               {/* Kiểu hiển thị riêng theo loại đang chọn — chỉ hiện control loại đó dùng. */}
               {["link", "card", "map", "form", "tip", "countdown", "image", "schedule", "testimonial", "price", "divider"].includes(type) && (
                 <div className="space-y-3 border-t-2 border-dashed border-[#211D33]/20 pt-4">
@@ -515,6 +522,7 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
                   <label className="block text-sm font-semibold">Hiện từ<input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className="mm-input mt-1" /></label>
                   <label className="block text-sm font-semibold">Ẩn sau<input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className="mm-input mt-1" /></label>
                 </div>
+              </div>
               </div>
             </div>
             <div className="mt-5 flex gap-2">

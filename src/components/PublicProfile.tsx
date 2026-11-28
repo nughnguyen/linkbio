@@ -71,9 +71,8 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
                 {profile.address && <p className="mt-1 text-sm opacity-60">📍 {profile.address}</p>}
                 <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs opacity-60">
                   <span>👁 {formatNumber(viewCount)} lượt xem</span>
-                  <FavoriteButton profileId={profile.id} initialLiked={favorited} initialCount={favoriteCount} loggedIn={loggedIn} />
                 </div>
-                <div className="mt-4"><ShareButtons url={url} title={`${profile.displayName} — GumballZ Bio`} /></div>
+                <div className="mt-4"><ShareButtons url={url} title={`${profile.displayName} — GumballZ Bio`} favorite={<FavoriteButton profileId={profile.id} initialLiked={favorited} initialCount={favoriteCount} loggedIn={loggedIn} size="xs" />} /></div>
                 {socials.length > 0 && (
                   <div className={`mt-5 flex gap-3 ${socialCol ? "flex-col items-center" : "flex-row flex-wrap justify-center"}`}>
                     {socials.map((b) => <BlockRenderer key={b.id} block={b} theme={theme} authorBank={authorBank} />)}

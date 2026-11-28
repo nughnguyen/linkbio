@@ -4,9 +4,13 @@
 // PublicProfile nữa) — trước đây fixed inset-0 bị animation vào trang cắt
 // vì ancestor giữ transform: matrix(...) sau khi chạy xong.
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import QRCode from "./QRCode";
 import ModalPortal from "./ModalPortal";
-export default function ShareButtons({ url, title }: { url: string; title: string }) {
+// favorite: slot tùy chọn (vd nút tim Yêu thích) — render ĐẦU hàng, chung flex row
+// với 3 nút chia sẻ. Dùng mm-btn-xs cho cả hàng để 4 nút vừa một dòng ở mobile 375px
+// (mm-btn thường thắng utility px/py của Tailwind, xem globals.css).
+export default function ShareButtons({ url, title, favorite }: { url: string; title: string; favorite?: ReactNode }) {
   const [copied, setCopied] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const copy = async () => { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); };
@@ -21,10 +25,11 @@ export default function ShareButtons({ url, title }: { url: string; title: strin
     return () => window.removeEventListener("keydown", onKey);
   }, [showQr]);
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
-      <button onClick={copy} className="mm-btn mm-btn-white px-4 py-2.5 text-sm">{copied ? "Đã sao chép ✓" : "Sao chép link"}</button>
-      <button onClick={share} className="mm-btn mm-btn-white px-4 py-2.5 text-sm">Chia sẻ</button>
-      <button onClick={() => setShowQr((v) => !v)} className="mm-btn mm-btn-white px-4 py-2.5 text-sm">QR</button>
+    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+      {favorite}
+      <button onClick={copy} className="mm-btn mm-btn-xs mm-btn-white">{copied ? "Đã sao chép ✓" : "Sao chép link"}</button>
+      <button onClick={share} className="mm-btn mm-btn-xs mm-btn-white">Chia sẻ</button>
+      <button onClick={() => setShowQr((v) => !v)} className="mm-btn mm-btn-xs mm-btn-white">QR</button>
       {showQr && (
         <ModalPortal>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label={`QR trang ${title}`} onClick={() => setShowQr(false)}>
