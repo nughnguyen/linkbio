@@ -58,14 +58,25 @@ export async function POST(request: Request) {
           const amount = Number(txn.transferAmount ?? txn.amount ?? 0);
           if (Number.isSafeInteger(amount) && amount > 0) {
             const code = (typeof txn.code === "string" && txn.code.trim()) ? txn.code.trim() : extractOrderCode(description);
+            // (1) QR cũ có mã LB → khớp theo mã; (2) QR mới nội dung cố định
+            // "Ung Ho GumballZ Bio" (không mã) → khớp pending mới nhất cùng số tiền trong 60 phút.
+            let pending = null;
             if (code) {
-              const pending = await prisma.donation.findFirst({ where: { code, status: "pending" }, include: { profile: true } });
-              if (pending && pending.amount === amount) {
-                const late = Date.now() - new Date(pending.createdAt).getTime() > 10 * 60 * 1000;
-                const updated = await prisma.donation.updateMany({ where: { id: pending.id, status: "pending" }, data: { status: late ? "late_payment" : "success", transactionId: eid, metadata: { ...(pending.metadata as object ?? {}), bank_desc: description, source: "sepay" } } });
-                if (updated.count > 0) {
-                  await notifyDonationCompleted({ userId: pending.profile?.username ?? pending.profileId ?? "unknown", amount, orderCode: code, transactionId: pending.id, status: "approved", autoCompletedVia: "sepay", timestamp: new Date().toISOString() });
-                }
+              pending = await prisma.donation.findFirst({ where: { code, status: "pending" }, include: { profile: true } });
+              if (pending && pending.amount !== amount) pending = null;
+            }
+            if (!pending) {
+              pending = await prisma.donation.findFirst({
+                where: { amount, status: "pending", createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) } },
+                orderBy: { createdAt: "desc" },
+                include: { profile: true },
+              });
+            }
+            if (pending) {
+              const late = Date.now() - new Date(pending.createdAt).getTime() > 10 * 60 * 1000;
+              const updated = await prisma.donation.updateMany({ where: { id: pending.id, status: "pending" }, data: { status: late ? "late_payment" : "success", transactionId: eid, metadata: { ...(pending.metadata as object ?? {}), bank_desc: description, source: "sepay" } } });
+              if (updated.count > 0) {
+                await notifyDonationCompleted({ userId: pending.profile?.username ?? pending.profileId ?? "unknown", amount, orderCode: pending.code, transactionId: pending.id, status: "approved", autoCompletedVia: "sepay", timestamp: new Date().toISOString() });
               }
             }
           }

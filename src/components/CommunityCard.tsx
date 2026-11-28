@@ -23,7 +23,7 @@ export default function CommunityCard({ p, loggedIn }: { p: CommunityProfile; lo
     else setUseMsg("Áp dụng thất bại, thử lại sau.");
   };
   return (
-    <div className="overflow-hidden rounded-3xl bg-white shadow-sm">
+    <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-sm">
       <Link href={`/${p.username}`} className="block">
         <div className="relative h-28" style={{ background: coverCss(p.theme) }}>
           <div className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-1/2">
@@ -50,7 +50,7 @@ export default function CommunityCard({ p, loggedIn }: { p: CommunityProfile; lo
       </div>
       <div className="flex gap-2 px-4 pb-4">
         <FavoriteButton profileId={p.id} initialLiked={p.favorited} initialCount={p.favoriteCount} loggedIn={loggedIn} />
-        <button onClick={useTemplate} disabled={used} className="flex-1 rounded-full bg-violet-600 py-2 text-sm font-bold text-white disabled:bg-violet-300">
+        <button onClick={useTemplate} disabled={used} className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#4E8A9B] py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3E7282] disabled:bg-[#4E8A9B]/40">
           {used ? "Đã áp dụng ✓" : "Dùng mẫu này"}
         </button>
       </div>

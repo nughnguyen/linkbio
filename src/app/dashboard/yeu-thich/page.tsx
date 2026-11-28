@@ -23,7 +23,7 @@ export default async function DashboardFavoritesPage() {
         <p className="text-sm text-neutral-500">Các mẫu bạn đã tim trong Cộng đồng — bấm tim lần nữa để bỏ, hoặc “Dùng mẫu này” để áp theme về trang của bạn.</p>
       </div>
       {favs.length === 0 ? (
-        <p className="rounded-2xl bg-white p-6 text-center text-neutral-500">Bạn chưa tim mẫu nào. Vào <Link href="/cong-dong" className="font-semibold text-violet-600 underline">Cộng đồng</Link> để khám phá.</p>
+        <p className="rounded-2xl border border-neutral-200 bg-white p-6 text-center text-neutral-500 shadow-sm">Bạn chưa tim mẫu nào. Vào <Link href="/cong-dong" className="font-semibold text-[#3E7282] underline">Cộng đồng</Link> để khám phá.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {favs.map((f) => (

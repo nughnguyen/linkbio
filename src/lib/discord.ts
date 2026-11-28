@@ -23,9 +23,9 @@ export function buildDiscordDonationPayload(n: DonationNotice) {
     components: [{
       type: 17, accent_color: CONTAINER_ACCENT,
       components: [
-        { type: 10, content: "**Linkbio — Ủng hộ**" },
+        { type: 10, content: "**GumballZ Bio — Ủng hộ**" },
         { type: 10, content: "```\nĐơn ủng hộ đã tự động hoàn tất\n```" },
-        { type: 10, content: `Thanh toán đã tự động hoàn tất qua ${via}. Không cần duyệt.${appUrl ? `\n[Mở Linkbio](${appUrl})` : ""}` },
+        { type: 10, content: `Thanh toán đã tự động hoàn tất qua ${via}. Không cần duyệt.${appUrl ? `\n[Mở GumballZ Bio](${appUrl})` : ""}` },
         { type: 14, divider: true, spacing: 1 },
         { type: 10, content: "```\n" + [
           ["Người nhận", n.userId ? `Tài khoản ${n.userId}` : "Khách"],
@@ -35,7 +35,7 @@ export function buildDiscordDonationPayload(n: DonationNotice) {
         ].map(([k, v]) => `${k.padEnd(10, " ")} : ${v}`).join("\n") + "\n```" },
         { type: 10, content: `**Nội dung chuyển khoản / mã đơn**\n\`\`\`\n${n.orderCode}\n\`\`\`` },
         { type: 10, content: `**Mã giao dịch**\n\`\`\`\n${n.transactionId}\n\`\`\`` },
-        { type: 10, content: `-# Linkbio · Tự động hoàn tất · ${time}` },
+        { type: 10, content: `-# GumballZ Bio · Tự động hoàn tất · ${time}` },
       ],
     }],
     allowed_mentions: { parse: [] },

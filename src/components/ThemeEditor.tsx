@@ -6,8 +6,9 @@
 import { useEffect, useState } from "react";
 import {
   PRESETS, FONT_FAMILIES, LINK_STYLES, PATTERNS, AVATAR_SHAPES, DIVIDER_STYLES, SPACINGS,
-  ANIMATIONS, CLICK_EFFECTS, HOVER_EFFECTS, BG_ANIMATIONS, SPEEDS, CLICK_SOUNDS,
-  ACCENT_SUGGESTIONS, randomTheme, coverCss, type ThemeToken,
+  ANIMATIONS, ANIMATION_LABELS, CLICK_EFFECTS, CLICK_EFFECT_LABELS, TOUCH_EFFECTS, TOUCH_EFFECT_LABELS,
+  HOVER_EFFECTS, HOVER_EFFECT_LABELS, BG_ANIMATIONS, SPEEDS, CLICK_SOUNDS,
+  ACCENT_SUGGESTIONS, randomTheme, coverCss, normalizeTouchEffect, type ThemeToken,
 } from "@/lib/theme";
 import { playClickSound } from "@/lib/sound";
 import { publicUrl } from "@/lib/utils";
@@ -17,15 +18,15 @@ import type { BlockDTO } from "./BlockRenderer";
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <label className="block text-sm"><span className="mb-1 block font-semibold text-neutral-600">{label}</span>{children}</label>;
 }
-const inputCls = "w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 outline-none transition focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20";
+const inputCls = "min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 outline-none transition focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20";
 const checkCls = "h-5 w-5 accent-[#4E8A9B]";
-const btnOcean = "rounded-full bg-[#4E8A9B] px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#3E7282]";
-const btnGhost = "rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-bold shadow-sm transition hover:shadow";
+const btnOcean = "flex min-h-11 items-center justify-center rounded-full bg-[#4E8A9B] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3E7282]";
+const btnGhost = "flex min-h-11 items-center justify-center rounded-full border border-neutral-200 bg-white px-4 py-2.5 text-sm font-bold shadow-sm transition hover:shadow";
 
 function Section({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   return (
     <details open={defaultOpen} className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05),0_8px_24px_rgba(0,0,0,0.05)] sm:p-5">
-      <summary className="cursor-pointer text-base font-bold marker:text-neutral-400">{title}</summary>
+      <summary className="min-h-11 cursor-pointer py-2.5 text-base font-bold marker:text-neutral-400">{title}</summary>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div>
     </details>
   );
@@ -36,7 +37,12 @@ type SavedTheme = { id: string; name: string; theme: ThemeToken };
 export default function ThemeEditor({ initial, profile, blocks, onSave }: {
   initial: ThemeToken; profile: PublicProfileData; blocks: BlockDTO[]; onSave: (t: ThemeToken) => Promise<void>;
 }) {
-  const [theme, setTheme] = useState<ThemeToken>(initial);
+  // Trang Giao diện gộp preset + customTheme bằng spread nông nên theme cũ có thể còn
+  // touchEffect dạng boolean — chuẩn hóa 1 lần khi mở editor (true → "ripple", false → "none").
+  const [theme, setTheme] = useState<ThemeToken>(() => ({
+    ...initial,
+    effects: { ...initial.effects, touchEffect: normalizeTouchEffect((initial.effects as { touchEffect?: unknown } | undefined)?.touchEffect) },
+  }));
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [saved, setSaved] = useState<SavedTheme[]>([]);
@@ -98,17 +104,17 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-4">
           <Section title="🎨 Màu sắc" defaultOpen>
-            <Field label="Màu nền"><input type="color" value={theme.colors.background} onChange={(e) => patchNested("colors", { background: e.target.value })} className="h-10 w-full" /></Field>
-            <Field label="Màu mặt thẻ"><input type="color" value={theme.colors.surface} onChange={(e) => patchNested("colors", { surface: e.target.value })} className="h-10 w-full" /></Field>
-            <Field label="Màu chữ"><input type="color" value={theme.colors.text} onChange={(e) => patchNested("colors", { text: e.target.value })} className="h-10 w-full" /></Field>
-            <Field label="Màu chữ mờ"><input type="color" value={theme.colors.muted} onChange={(e) => patchNested("colors", { muted: e.target.value })} className="h-10 w-full" /></Field>
-            <Field label="Màu nhấn (accent)"><input type="color" value={theme.colors.accent} onChange={(e) => patchNested("colors", { accent: e.target.value })} className="h-10 w-full" /></Field>
-            <Field label="Màu nhấn 2 (gradient)"><input type="color" value={theme.colors.accent2 ?? theme.colors.accent} onChange={(e) => patchNested("colors", { accent2: e.target.value })} className="h-10 w-full" /></Field>
+            <Field label="Màu nền"><input type="color" value={theme.colors.background} onChange={(e) => patchNested("colors", { background: e.target.value })} className="h-11 w-full" /></Field>
+            <Field label="Màu mặt thẻ"><input type="color" value={theme.colors.surface} onChange={(e) => patchNested("colors", { surface: e.target.value })} className="h-11 w-full" /></Field>
+            <Field label="Màu chữ"><input type="color" value={theme.colors.text} onChange={(e) => patchNested("colors", { text: e.target.value })} className="h-11 w-full" /></Field>
+            <Field label="Màu chữ mờ"><input type="color" value={theme.colors.muted} onChange={(e) => patchNested("colors", { muted: e.target.value })} className="h-11 w-full" /></Field>
+            <Field label="Màu nhấn (accent)"><input type="color" value={theme.colors.accent} onChange={(e) => patchNested("colors", { accent: e.target.value })} className="h-11 w-full" /></Field>
+            <Field label="Màu nhấn 2 (gradient)"><input type="color" value={theme.colors.accent2 ?? theme.colors.accent} onChange={(e) => patchNested("colors", { accent2: e.target.value })} className="h-11 w-full" /></Field>
             <div className="sm:col-span-2">
               <span className="mb-1 block text-sm font-semibold text-neutral-600">Bảng màu gợi ý</span>
               <div className="flex flex-wrap gap-2">
                 {ACCENT_SUGGESTIONS.map((c) => (
-                  <button key={c} onClick={() => patchNested("colors", { accent: c })} aria-label={`Accent ${c}`} className="h-8 w-8 rounded-full border" style={{ background: c }} />
+                  <button key={c} onClick={() => patchNested("colors", { accent: c })} aria-label={`Accent ${c}`} className="h-11 w-11 rounded-full border" style={{ background: c }} />
                 ))}
               </div>
             </div>
@@ -137,8 +143,8 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
                 <option value="to right">Ngang →</option><option value="to bottom">Dọc ↓</option><option value="135deg">Chéo 135°</option><option value="45deg">Chéo 45°</option>
               </select>
             </Field>
-            <Field label="Màu cover 1"><input type="color" value={theme.cover.color} onChange={(e) => patchNested("cover", { color: e.target.value })} className="h-10 w-full" /></Field>
-            <Field label="Màu cover 2"><input type="color" value={theme.cover.color2 ?? theme.cover.color} onChange={(e) => patchNested("cover", { color2: e.target.value })} className="h-10 w-full" /></Field>
+            <Field label="Màu cover 1"><input type="color" value={theme.cover.color} onChange={(e) => patchNested("cover", { color: e.target.value })} className="h-11 w-full" /></Field>
+            <Field label="Màu cover 2"><input type="color" value={theme.cover.color2 ?? theme.cover.color} onChange={(e) => patchNested("cover", { color2: e.target.value })} className="h-11 w-full" /></Field>
             <Field label="Họa tiết cover">
               <select value={theme.cover.pattern} onChange={(e) => patchNested("cover", { pattern: e.target.value as ThemeToken["cover"]["pattern"] })} className={inputCls}>
                 {PATTERNS.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -166,8 +172,8 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
             <Field label={`Bo góc nút: ${theme.link.radius}px`}><input type="range" min={0} max={999} value={theme.link.radius} onChange={(e) => patchNested("link", { radius: Number(e.target.value) })} className="w-full" /></Field>
             <Field label={`Bo góc chung (thẻ): ${theme.radius}px`}><input type="range" min={0} max={32} value={theme.radius} onChange={(e) => patchNested("link", { radius: Number(e.target.value) })} className="w-full" /></Field>
             <Field label="Đổ bóng nút"><input type="checkbox" checked={theme.link.shadow} onChange={(e) => patchNested("link", { shadow: e.target.checked })} className={checkCls} /></Field>
-            <Field label="Màu nền nút (để trống = theo accent)"><input type="color" value={theme.link.background ?? theme.colors.accent} onChange={(e) => patchNested("link", { background: e.target.value })} className="h-10 w-full" /></Field>
-            <Field label="Màu chữ nút"><input type="color" value={theme.link.textColor ?? theme.colors.accentText} onChange={(e) => patchNested("link", { textColor: e.target.value })} className="h-10 w-full" /></Field>
+            <Field label="Màu nền nút (để trống = theo accent)"><input type="color" value={theme.link.background ?? theme.colors.accent} onChange={(e) => patchNested("link", { background: e.target.value })} className="h-11 w-full" /></Field>
+            <Field label="Màu chữ nút"><input type="color" value={theme.link.textColor ?? theme.colors.accentText} onChange={(e) => patchNested("link", { textColor: e.target.value })} className="h-11 w-full" /></Field>
             <Field label="Kiểu ngăn cách">
               <select value={theme.divider.style} onChange={(e) => patchNested("divider", { style: e.target.value as ThemeToken["divider"]["style"] })} className={inputCls}>
                 {DIVIDER_STYLES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -187,24 +193,24 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
               </select>
             </Field>
             <Field label="Viền avatar"><input type="checkbox" checked={theme.avatar.ring} onChange={(e) => patchNested("avatar", { ring: e.target.checked })} className={checkCls} /></Field>
-            <Field label="Màu viền avatar"><input type="color" value={theme.avatar.ringColor ?? theme.colors.accent} onChange={(e) => patchNested("avatar", { ringColor: e.target.value })} className="h-10 w-full" /></Field>
+            <Field label="Màu viền avatar"><input type="color" value={theme.avatar.ringColor ?? theme.colors.accent} onChange={(e) => patchNested("avatar", { ringColor: e.target.value })} className="h-11 w-full" /></Field>
             <Field label={`Độ dày viền: ${theme.avatar.ringWidth}px`}><input type="range" min={0} max={6} value={theme.avatar.ringWidth} onChange={(e) => patchNested("avatar", { ringWidth: Number(e.target.value) })} className="w-full" /></Field>
           </Section>
 
           <Section title="✨ Hiệu ứng">
             <Field label="Animation vào trang">
               <select value={theme.effects.animation} onChange={(e) => patchNested("effects", { animation: e.target.value as ThemeToken["effects"]["animation"] })} className={inputCls}>
-                {ANIMATIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                {ANIMATIONS.map((s) => <option key={s} value={s}>{ANIMATION_LABELS[s]}</option>)}
               </select>
             </Field>
             <Field label="Hiệu ứng khi bấm link">
               <select value={theme.effects.clickEffect} onChange={(e) => patchNested("effects", { clickEffect: e.target.value as ThemeToken["effects"]["clickEffect"] })} className={inputCls}>
-                {CLICK_EFFECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+                {CLICK_EFFECTS.map((s) => <option key={s} value={s}>{CLICK_EFFECT_LABELS[s]}</option>)}
               </select>
             </Field>
             <Field label="Hiệu ứng khi hover">
               <select value={theme.effects.hoverEffect} onChange={(e) => patchNested("effects", { hoverEffect: e.target.value as ThemeToken["effects"]["hoverEffect"] })} className={inputCls}>
-                {HOVER_EFFECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+                {HOVER_EFFECTS.map((s) => <option key={s} value={s}>{HOVER_EFFECT_LABELS[s]}</option>)}
               </select>
             </Field>
             <Field label="Tốc độ animation">
@@ -212,7 +218,14 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
                 {SPEEDS.map((s) => <option key={s} value={s}>{s === "slow" ? "Chậm" : s === "normal" ? "Vừa" : "Nhanh"}</option>)}
               </select>
             </Field>
-            <Field label="Hiệu ứng tia sáng khi chạm màn hình"><input type="checkbox" checked={theme.effects.touchEffect} onChange={(e) => patchNested("effects", { touchEffect: e.target.checked })} className={checkCls} /></Field>
+            <Field label="Hiệu ứng khi chạm màn hình">
+              <select value={theme.effects.touchEffect} onChange={(e) => patchNested("effects", { touchEffect: e.target.value as ThemeToken["effects"]["touchEffect"] })} className={inputCls}>
+                {TOUCH_EFFECTS.map((s) => <option key={s} value={s}>{TOUCH_EFFECT_LABELS[s].split(" — ")[0]}</option>)}
+              </select>
+            </Field>
+            <p className="text-sm text-neutral-500 sm:col-span-2">
+              {TOUCH_EFFECT_LABELS[theme.effects.touchEffect]} · Hiệu ứng chạm là của riêng trang bạn — mỗi người chọn 1 kiểu, không ảnh hưởng trang người khác. Bấm vào khung xem trước bên phải để thử ngay.
+            </p>
             <p className="text-sm text-neutral-500 sm:col-span-2">Mọi hiệu ứng tự tắt khi người xem bật chế độ giảm chuyển động (prefers-reduced-motion).</p>
           </Section>
 
@@ -292,7 +305,7 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
         <div id="xem-truoc" className="h-fit scroll-mt-6 xl:sticky xl:top-6">
           <p className="mb-2 text-sm font-semibold text-neutral-500">Xem trước trực tiếp — thử bấm link, nút nhạc, đổi hiệu ứng để xem ngay</p>
           <div className="overflow-hidden rounded-[28px] border border-neutral-200 shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
-            <PublicProfile profile={profile} blocks={blocks.map((b) => ({ ...b, isVisible: true, startsAt: null, endsAt: null, isPinned: false }))} theme={theme} url={publicUrl(`/${profile.username}`)} />
+            <PublicProfile compact profile={profile} blocks={blocks.map((b) => ({ ...b, isVisible: true, startsAt: null, endsAt: null, isPinned: false }))} theme={theme} url={publicUrl(`/${profile.username}`)} />
           </div>
         </div>
       </div>

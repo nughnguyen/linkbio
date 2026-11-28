@@ -1,5 +1,8 @@
 // Ủng hộ — VietQR động qua img.vietqr.io (KHÔNG PayOS ở phase này).
-// Mỗi lần ủng hộ sinh mã mới LB + random, QR đổi theo số tiền + mã đó.
+// Nội dung chuyển khoản CỐ ĐỊNH cho mọi lượt ủng hộ (không sinh mã ngẫu nhiên
+// vào nội dung nữa). Mã LB nội bộ vẫn sinh để lưu DB (cột code unique) và để
+// webhook còn đối chiếu được các QR cũ; QR mới đổi theo số tiền, nội dung giữ nguyên.
+export const DONATION_CONTENT = "Ung Ho GumballZ Bio";
 import { z } from "zod";
 
 export function newDonationCode(): string {
@@ -13,9 +16,12 @@ export const donationAmountSchema = z.number().int().min(1000, "Tối thiểu 1.
 
 export type BankConfig = { bankId: string; accountNo: string; accountName: string };
 
-/** URL ảnh QR VietQR động: https://img.vietqr.io/image/{BANK}-{ACC}-{template}.png?amount=&addInfo=&accountName= */
-export function vietQrDynamicUrl(cfg: BankConfig, amount: number, code: string, template = "compact2"): string {
-  const q = new URLSearchParams({ amount: String(amount), addInfo: code, accountName: cfg.accountName });
+/** URL ảnh QR VietQR động: https://img.vietqr.io/image/{BANK}-{ACC}-{template}.png?amount=&addInfo=&accountName=
+ *  Template "qr_only" = QR trơn kiểu PayOS (chỉ mã QR đen trắng, không banner/
+ *  chữ ngân hàng như compact/compact2) — đúng kiểu mã PayOS hiện ở trang thanh toán.
+ *  addInfo luôn là nội dung cố định DONATION_CONTENT. */
+export function vietQrDynamicUrl(cfg: BankConfig, amount: number, template = "qr_only"): string {
+  const q = new URLSearchParams({ amount: String(amount), addInfo: DONATION_CONTENT, accountName: cfg.accountName });
   return `https://img.vietqr.io/image/${cfg.bankId}-${cfg.accountNo}-${template}.png?${q.toString()}`;
 }
 

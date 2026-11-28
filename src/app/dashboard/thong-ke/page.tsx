@@ -40,16 +40,16 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="text-2xl font-black">Thống kê</h1><p className="text-sm font-semibold text-neutral-500">{days} ngày qua</p></div>
-        <div className="flex gap-2">
-          {[7, 30, 90].map((d) => <a key={d} href={`/dashboard/thong-ke?days=${d}`} className={`border-2 border-black px-4 py-2 text-sm font-bold shadow-[3px_3px_0_#000] ${d === days ? "bg-black text-white" : "bg-white"}`}>{d} ngày</a>)}
+        <div className="flex flex-wrap gap-2">
+          {[7, 30, 90].map((d) => <a key={d} href={`/dashboard/thong-ke?days=${d}`} className={`flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 py-2.5 text-sm font-bold shadow-sm transition ${d === days ? "border-[#4E8A9B] bg-[#4E8A9B] text-white" : "border-neutral-200 bg-white hover:border-[#4E8A9B]/50 hover:text-[#3E7282]"}`}>{d} ngày</a>)}
           {/* Link tải file CSV, không phải điều hướng trang */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/api/subscribers?format=csv" download className="border-2 border-black bg-white px-4 py-2 text-sm font-bold shadow-[3px_3px_0_#000]">Xuất email (CSV)</a>
+          <a href="/api/subscribers?format=csv" download className="flex min-h-11 items-center whitespace-nowrap rounded-full border border-neutral-200 bg-white px-4 py-2.5 text-sm font-bold shadow-sm transition hover:border-[#4E8A9B]/50 hover:text-[#3E7282]"><span className="hidden sm:inline">Xuất email (CSV)</span><span className="sm:hidden">Xuất CSV</span></a>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {[["Lượt xem", views.length, "bg-[#FFD500]", "lg:col-span-2"], ["Lượt nhấp", clicks.length, "bg-white", ""], ["Tỉ lệ nhấp", `${ctr}%`, "bg-white", ""], ["Ủng hộ (bấm nút)", supportClicks, "bg-[#FF6EC7]", ""], ["♥ Lượt yêu thích", favCount, "bg-white", ""], ["⬇ Lượt dùng mẫu", useCount, "bg-[#22D3EE]", ""]].map(([label, v, bg, span]) => (
-          <div key={label as string} className={`${bg} ${span} border-2 border-black p-4 shadow-[4px_4px_0_#000]`}><p className="text-sm font-bold text-neutral-700">{label}</p><p className="mt-1 text-3xl font-black">{typeof v === "number" ? formatNumber(v) : v}</p></div>
+        {[["Lượt xem", views.length, "bg-[#EAF3F5]", "lg:col-span-2"], ["Lượt nhấp", clicks.length, "bg-white", ""], ["Tỉ lệ nhấp", `${ctr}%`, "bg-white", ""], ["Ủng hộ (bấm nút)", supportClicks, "bg-white", ""], ["♥ Lượt yêu thích", favCount, "bg-white", ""], ["⬇ Lượt dùng mẫu", useCount, "bg-white", ""]].map(([label, v, bg, span]) => (
+          <div key={label as string} className={`${bg} ${span} rounded-2xl border border-neutral-200 p-4 shadow-sm`}><p className="text-sm font-bold text-neutral-500">{label}</p><p className="mt-1 text-3xl font-black">{typeof v === "number" ? formatNumber(v) : v}</p></div>
         ))}
       </div>
       <p className="text-sm text-neutral-500">📧 {subs} người đăng ký nhận tin qua form.</p>
@@ -60,7 +60,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <DevicePie data={group(all, "device")} />
-        <div className="border-2 border-black bg-white p-4 shadow-[4px_4px_0_#000]">
+        <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
           <p className="mb-3 font-black">Top liên kết</p>
           <ul className="space-y-2">
             {topBlocks.map((b) => {

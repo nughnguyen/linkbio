@@ -17,16 +17,16 @@ export default async function MyFavoritesPage() {
     orderBy: { createdAt: "desc" },
   });
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-neutral-900">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <Link href="/cong-dong" className="text-2xl font-extrabold">← Cộng đồng</Link>
-        <Link href="/dashboard/lien-ket" className="rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white">Dashboard</Link>
+    <div className="min-h-screen bg-[#FAFAF9] text-neutral-900">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:px-5 sm:py-5">
+        <Link href="/cong-dong" className="shrink-0 whitespace-nowrap text-xl font-extrabold sm:text-2xl">← Cộng đồng</Link>
+        <Link href="/dashboard/lien-ket" className="flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#4E8A9B] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3E7282]">Dashboard</Link>
       </header>
       <main className="mx-auto max-w-6xl px-5 pb-16">
         <h1 className="text-3xl font-extrabold">♥ Mẫu yêu thích</h1>
         <p className="mt-1 text-neutral-500">Các mẫu bạn đã tim — bấm vào để mở trang, hoặc “Dùng mẫu này” để áp theme về trang của bạn.</p>
         {favs.length === 0 ? (
-          <p className="mt-10 rounded-3xl bg-white p-8 text-center text-neutral-500">Bạn chưa tim mẫu nào. Vào <Link href="/cong-dong" className="font-semibold text-violet-600 underline">Cộng đồng</Link> để khám phá.</p>
+          <p className="mt-10 rounded-3xl bg-white p-8 text-center text-neutral-500">Bạn chưa tim mẫu nào. Vào <Link href="/cong-dong" className="font-semibold text-[#3E7282] underline">Cộng đồng</Link> để khám phá.</p>
         ) : (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {favs.map((f) => (

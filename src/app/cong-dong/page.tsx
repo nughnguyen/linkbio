@@ -77,12 +77,12 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-neutral-900">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <Link href="/" className="text-2xl font-extrabold">linkbio</Link>
+    <div className="min-h-screen bg-[#FAFAF9] text-neutral-900">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:px-5 sm:py-5">
+        <Link href="/" className="shrink-0 text-xl font-black tracking-tight sm:text-2xl">GumballZ <span className="text-[#4E8A9B]">Bio</span></Link>
         <div className="flex gap-2">
-          <Link href="/cong-dong/yeu-thich" className="rounded-full bg-white px-4 py-2 text-sm font-semibold shadow">♥ Yêu thích</Link>
-          <Link href="/dang-nhap" className="rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white">Tạo trang của bạn</Link>
+          <Link href="/cong-dong/yeu-thich" className="whitespace-nowrap rounded-full border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold shadow-sm transition hover:border-[#4E8A9B]/50 hover:text-[#3E7282] sm:px-4">♥ Yêu thích</Link>
+          <Link href="/dang-nhap" className="whitespace-nowrap rounded-full bg-[#4E8A9B] px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3E7282] sm:px-4">Tạo trang<span className="hidden sm:inline"> của bạn</span></Link>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 pb-16">
@@ -95,8 +95,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
             <ol className="mt-3 space-y-2">
               {topProfiles.map((p, i) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="font-semibold">{i + 1}. <Link href={`/${p.username}`} className="underline">{p.displayName} (@{p.username})</Link></span>
-                  <span className="text-neutral-500">{topMap.get(p.id) ?? 0} lượt xem</span>
+                  <span className="min-w-0 truncate font-semibold">{i + 1}. <Link href={`/${p.username}`} className="underline">{p.displayName} (@{p.username})</Link></span>
+                  <span className="shrink-0 text-neutral-500">{topMap.get(p.id) ?? 0} lượt xem</span>
                 </li>
               ))}
             </ol>
@@ -104,19 +104,19 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         )}
 
         <form className="mt-6 flex flex-wrap gap-2" action="/cong-dong" method="get">
-          <input name="q" defaultValue={q} placeholder="Tìm tên / username..." className="min-w-52 flex-1 rounded-full border bg-white px-4 py-2.5" />
-          <select name="category" defaultValue={category} className="rounded-full border bg-white px-3 py-2.5">
+          <input name="q" defaultValue={q} placeholder="Tìm tên / username..." className="w-full min-w-0 rounded-full border border-neutral-200 bg-white px-4 py-2.5 outline-none transition focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20 sm:min-w-52 sm:flex-1" />
+          <select name="category" defaultValue={category} className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-full border border-neutral-200 bg-white px-3 py-2.5 outline-none focus:border-[#4E8A9B] sm:basis-auto sm:flex-none">
             <option value="">Mọi danh mục</option>
             {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          <select name="theme" defaultValue={themeId} className="rounded-full border bg-white px-3 py-2.5">
+          <select name="theme" defaultValue={themeId} className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-full border border-neutral-200 bg-white px-3 py-2.5 outline-none focus:border-[#4E8A9B] sm:basis-auto sm:flex-none">
             <option value="">Mọi giao diện</option>
             {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <select name="sort" defaultValue={sort} className="rounded-full border bg-white px-3 py-2.5">
+          <select name="sort" defaultValue={sort} className="min-w-0 flex-1 rounded-full border border-neutral-200 bg-white px-3 py-2.5 outline-none focus:border-[#4E8A9B] sm:flex-none">
             {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
-          <button className="rounded-full bg-neutral-900 px-5 py-2.5 font-semibold text-white">Tìm</button>
+          <button className="min-h-11 rounded-full bg-[#4E8A9B] px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-[#3E7282]">Tìm</button>
         </form>
 
         {pageItems.length === 0 ? (
@@ -130,12 +130,12 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         {totalPages > 1 && (
           <div className="mt-8 flex justify-center gap-2">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-              <Link key={n} href={link({ page: String(n) })} className={`rounded-full px-4 py-2 text-sm font-semibold ${n === page ? "bg-violet-600 text-white" : "bg-white"}`}>{n}</Link>
+              <Link key={n} href={link({ page: String(n) })} className={`flex min-h-11 min-w-11 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold shadow-sm transition ${n === page ? "bg-[#4E8A9B] text-white" : "border border-neutral-200 bg-white hover:border-[#4E8A9B]/50 hover:text-[#3E7282]"}`}>{n}</Link>
             ))}
           </div>
         )}
       </main>
-      <footer className="border-t border-neutral-200 bg-white py-6 text-center text-xs text-neutral-400">
+      <footer className="border-t border-neutral-200 bg-white px-4 py-6 text-center text-xs text-neutral-400">
         © 2026 GumballZ Bio · Made with GumballZ Bio · by <AuthorSupport className="font-semibold text-[#3E7282] underline" />
       </footer>
     </div>

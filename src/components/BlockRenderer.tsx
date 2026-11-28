@@ -68,7 +68,7 @@ function SubscribeForm({ profileId, title, description, collectPhone, buttonText
       {description && <p className="mt-1 text-sm opacity-70">{description}</p>}
       <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email của bạn" className="mt-3 w-full rounded-xl border bg-white px-3 py-2.5 text-neutral-900" />
       {collectPhone && <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Số điện thoại (tùy chọn)" className="mt-2 w-full rounded-xl border bg-white px-3 py-2.5 text-neutral-900" />}
-      <button className="mt-3 w-full rounded-xl bg-violet-600 py-2.5 font-semibold text-white">{buttonText ?? "Đăng ký"}</button>
+      <button className="mt-3 w-full rounded-xl bg-[#4E8A9B] py-2.5 font-semibold text-white transition hover:bg-[#3E7282]">{buttonText ?? "Đăng ký"}</button>
       {msg && <p className="mt-2 text-sm">{msg}</p>}
     </form>
   );
@@ -121,7 +121,7 @@ export default function BlockRenderer({ block, theme, username }: { block: Block
       const maps = str("mapsUrl") || `https://www.google.com/maps/search/${encodeURIComponent(str("address"))}`;
       return <a href={maps} target="_blank" rel="noopener noreferrer" className="block rounded-2xl bg-black/5 p-4">
         <p className="font-bold">{str("address")}</p>{str("openHours") ? <p className="mt-1 text-sm opacity-70">Mở {str("openHours")}</p> : null}
-        <p className="mt-2 text-sm font-semibold text-violet-600 underline">Chỉ đường →</p></a>;
+        <p className="mt-2 text-sm font-semibold text-[#3E7282] underline">Chỉ đường →</p></a>;
     }
     case "embed": {
       const src = embedUrl(str("provider"), str("url"));

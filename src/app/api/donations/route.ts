@@ -5,7 +5,7 @@
 // GET (chủ trang): danh sách donation của mình.
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, jsonError } from "@/lib/server-helpers";
-import { newDonationCode, donationAmountSchema, vietQrDynamicUrl, resolveBankConfig } from "@/lib/donation";
+import { newDonationCode, donationAmountSchema, vietQrDynamicUrl, resolveBankConfig, DONATION_CONTENT } from "@/lib/donation";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { z } from "zod";
 
@@ -33,13 +33,13 @@ export async function POST(req: Request) {
     bank = resolveBankConfig(undefined);
   }
   if (!bank) return jsonError("Chủ trang chưa cấu hình ngân hàng nhận ủng hộ.", 503);
-  const code = newDonationCode();
+  const code = newDonationCode(); // mã nội bộ (DB unique + đối chiếu QR cũ); KHÔNG đưa vào nội dung CK nữa.
   const donation = await prisma.donation.create({
-    data: { profileId: profile?.id ?? null, code, amount: amount.data, status: "pending", description: code },
+    data: { profileId: profile?.id ?? null, code, amount: amount.data, status: "pending", description: DONATION_CONTENT },
   });
   return Response.json({
-    donationId: donation.id, code, amount: amount.data,
-    qrUrl: vietQrDynamicUrl(bank, amount.data, code),
+    donationId: donation.id, code, content: DONATION_CONTENT, amount: amount.data,
+    qrUrl: vietQrDynamicUrl(bank, amount.data),
     bankName: bank.bankId, accountNo: bank.accountNo, accountName: bank.accountName,
   });
 }

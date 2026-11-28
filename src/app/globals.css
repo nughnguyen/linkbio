@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
 :root { --background: #faf9f5; --foreground: #1f1e1d; }
+/* Mobile: chặn tràn ngang từ nội dung lạc (clip — không phá sticky như hidden). */
+html, body { overflow-x: clip; }
 body { background: var(--background); color: var(--foreground); font-family: "Be Vietnam Pro", system-ui, sans-serif; }
 
-/* ---- Linkbio theme engine: mọi kiểu nút suy ra từ CSS vars của token ---- */
+/* ---- GumballZ Bio theme engine: mọi kiểu nút suy ra từ CSS vars của token ---- */
 .lb-link {
   display: flex; align-items: center; justify-content: center; gap: 10px;
   width: 100%; min-height: 52px; padding: 12px 18px;
@@ -65,6 +67,26 @@ body { background: var(--background); color: var(--foreground); font-family: "Be
 .lb-touch-ring { position: fixed; z-index: 60; width: 90px; height: 90px; border-radius: 50%; border: 2px solid var(--lb-accent, #7C3AED); pointer-events: none; animation: lb-touch-ring .6s ease-out forwards; }
 @keyframes lb-float-up { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-56px) scale(.6); opacity: 0; } }
 .lb-fx-particle { position: fixed; z-index: 61; pointer-events: none; animation: lb-float-up .8s ease-out forwards; font-size: 18px; }
+/* Bong bóng bay lên, tuyết rơi chậm — hạt click mới */
+@keyframes lb-bubble-up { 0% { transform: translateY(0) scale(.6); opacity: .9; } 100% { transform: translateY(-72px) scale(1.15); opacity: 0; } }
+.lb-fx-bubble { animation: lb-bubble-up 1s ease-out forwards; opacity: .75; }
+@keyframes lb-snow-fall { 0% { transform: translateY(-8px) rotate(0deg); opacity: 1; } 100% { transform: translateY(64px) rotate(120deg); opacity: 0; } }
+.lb-fx-snow { animation: lb-snow-fall 1.3s ease-in forwards; }
+/* Tia sáng khi chạm: chấm sáng tỏa ra rồi mờ */
+@keyframes lb-touch-beam { from { transform: translate(-50%,-50%) scale(.2); opacity: .85; } to { transform: translate(-50%,-50%) scale(1); opacity: 0; } }
+.lb-touch-beam { position: fixed; z-index: 60; width: 110px; height: 110px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--lb-accent, #7C3AED) 55%, white) 0%, color-mix(in srgb, var(--lb-accent, #7C3AED) 18%, transparent) 55%, transparent 70%);
+  animation: lb-touch-beam .55s ease-out forwards; }
+
+/* ---- Animation vào trang mới: trượt ngang + mờ phóng to ---- */
+@keyframes lb-slide-left { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+@keyframes lb-slide-right { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+@keyframes lb-fade-zoom { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+.lb-enter-slide-left > * { animation: lb-slide-left var(--lb-anim-duration, .55s) ease both; animation-delay: calc(var(--lb-anim-index, 0) * 70ms); }
+.lb-enter-slide-right > * { animation: lb-slide-right var(--lb-anim-duration, .55s) ease both; animation-delay: calc(var(--lb-anim-index, 0) * 70ms); }
+.lb-enter-fade-zoom > * { animation: lb-fade-zoom var(--lb-anim-duration, .55s) ease both; animation-delay: calc(var(--lb-anim-index, 0) * 70ms); }
+.lb-hover-zoom .lb-link:hover { transform: scale(1.03); }
+.lb-hover-tilt .lb-link:hover { transform: translateY(-2px) rotate(-.8deg); }
 
 /* ---- Background động (CSS thuần, transform/opacity) ---- */
 .lb-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -87,8 +109,9 @@ body { background: var(--background); color: var(--foreground); font-family: "Be
 /* ---- Tôn trọng prefers-reduced-motion: tắt hết hiệu ứng ---- */
 @media (prefers-reduced-motion: reduce) {
   .lb-enter-fade > *, .lb-enter-slide > *, .lb-enter-pop > *, .lb-enter-bounce > *,
-  .lb-enter-zoom > *, .lb-enter-flip > *, .lb-enter-stagger > * { animation: none !important; }
+  .lb-enter-zoom > *, .lb-enter-flip > *, .lb-enter-stagger > *,
+  .lb-enter-slide-left > *, .lb-enter-slide-right > *, .lb-enter-fade-zoom > * { animation: none !important; }
   .lb-bg-gradient, .lb-bg-blobs i, .lb-bg-waves, .lb-bg-bubbles i, .lb-bg-aurora, .lb-bg-canvas { animation: none !important; display: none !important; }
-  .lb-link, .lb-hover-lift .lb-link:hover, .lb-hover-glow .lb-link:hover { transition: none !important; transform: none !important; }
-  .lb-fx-ripple, .lb-touch-ring, .lb-fx-particle { display: none !important; }
+  .lb-link, .lb-hover-lift .lb-link:hover, .lb-hover-glow .lb-link:hover, .lb-hover-zoom .lb-link:hover, .lb-hover-tilt .lb-link:hover { transition: none !important; transform: none !important; }
+  .lb-fx-ripple, .lb-touch-ring, .lb-touch-beam, .lb-fx-particle { display: none !important; }
 }

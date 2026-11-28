@@ -66,7 +66,7 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
                   <span>👁 {formatNumber(viewCount)} lượt xem</span>
                   <FavoriteButton profileId={profile.id} initialLiked={favorited} initialCount={favoriteCount} loggedIn={loggedIn} />
                 </div>
-                <div className="mt-4"><ShareButtons url={url} title={`${profile.displayName} — Linkbio`} /></div>
+                <div className="mt-4"><ShareButtons url={url} title={`${profile.displayName} — GumballZ Bio`} /></div>
                 {socials.length > 0 && (
                   <div className={`mt-5 flex gap-3 ${socialCol ? "flex-col items-center" : "flex-row flex-wrap justify-center"}`}>
                     {socials.map((b) => <BlockRenderer key={b.id} block={b} theme={theme} username={profile.username} />)}
@@ -88,7 +88,7 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
                     <p className="mt-1 text-sm" style={{ color: "var(--lb-muted)" }}>Tạo link bio của riêng bạn — miễn phí, chỉ mất 1 phút.</p>
                     <Link href="/dang-nhap?mode=register" className="mt-4 inline-block rounded-full px-6 py-3 text-sm font-bold shadow-sm transition hover:opacity-90" style={{ background: "var(--lb-accent)", color: "var(--lb-accent-text)" }}>Tạo trang của bạn →</Link>
                   </div>
-                  <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs font-semibold" style={{ color: "var(--lb-muted)" }}>
+                  <p className="mt-5 flex flex-wrap items-center justify-center gap-1.5 px-2 text-center text-xs font-semibold" style={{ color: "var(--lb-muted)" }}>
                     <span className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black" style={{ background: "var(--lb-accent)", color: "var(--lb-accent-text)" }}>G</span>
                     Made with <Link href="/" className="font-bold underline" style={{ color: "var(--lb-text)" }}>GumballZ Bio</Link> · by <AuthorSupport className="font-bold underline" />
                   </p>

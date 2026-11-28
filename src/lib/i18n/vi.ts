@@ -1,5 +1,5 @@
 export const vi = {
-  appName: "Linkbio",
+  appName: "GumballZ Bio",
   tagline: "Mọi liên kết của bạn, trong một trang.",
   links: "Liên kết", appearance: "Giao diện", stats: "Thống kê", settings: "Cài đặt",
   addLink: "Thêm liên kết", views: "Lượt xem", clicks: "Lượt nhấp", ctr: "Tỉ lệ nhấp",

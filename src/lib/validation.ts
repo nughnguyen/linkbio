@@ -39,12 +39,12 @@ export const supportConfigSchema = z.object({
 });
 export type SupportConfig = z.infer<typeof supportConfigSchema>;
 
-/** URL ảnh VietQR tự sinh từ ngân hàng + số TK (img.vietqr.io). */
+/** URL ảnh VietQR tự sinh từ ngân hàng + số TK (img.vietqr.io, template qr_only kiểu PayOS: QR trơn). */
 export function vietQrImageUrl(cfg: SupportConfig, username: string): string | null {
   if (cfg.vietQrUrl) return cfg.vietQrUrl;
   if (cfg.bank && cfg.accountNumber) {
     const q = new URLSearchParams({ addInfo: `Ung ho ${username}`, accountName: cfg.accountName ?? "" });
-    return `https://img.vietqr.io/image/${cfg.bank}-${cfg.accountNumber}-compact2.png?${q.toString()}`;
+    return `https://img.vietqr.io/image/${cfg.bank}-${cfg.accountNumber}-qr_only.png?${q.toString()}`;
   }
   return null;
 }
@@ -151,11 +151,11 @@ export function isBlockActive(b: { isVisible: boolean; startsAt: Date | null; en
   return true;
 }
 
-/** Thêm UTM tự động cho link (utm_source=linkbio...). */
+/** Thêm UTM tự động cho link (utm_source=gumballzbio...). */
 export function withUtm(url: string, username: string): string {
   try {
     const u = new URL(url);
-    u.searchParams.set("utm_source", "linkbio");
+    u.searchParams.set("utm_source", "gumballzbio");
     u.searchParams.set("utm_medium", "bio");
     u.searchParams.set("utm_campaign", username);
     return u.toString();

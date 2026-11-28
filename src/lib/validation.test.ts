@@ -19,8 +19,8 @@ describe("validation", () => {
     expect(isBlockActive({ isVisible: true, startsAt: new Date("2026-12-01T00:00:00Z"), endsAt: null }, now)).toBe(false);
     expect(isBlockActive({ isVisible: true, startsAt: null, endsAt: new Date("2026-11-01T00:00:00Z") }, now)).toBe(false);
   });
-  it("withUtm thêm utm_source=linkbio", () => {
-    expect(withUtm("https://shop.vn", "minhanh")).toContain("utm_source=linkbio");
+  it("withUtm thêm utm_source=gumballzbio", () => {
+    expect(withUtm("https://shop.vn", "minhanh")).toContain("utm_source=gumballzbio");
   });
   it("vietQrImageUrl: ưu tiên ảnh upload, rồi tự sinh từ ngân hàng + số TK", () => {
     const cfg = { enabled: true, bank: "OCB", accountNumber: "0123456789", accountName: "NGUYEN VAN A" };

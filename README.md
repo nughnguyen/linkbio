@@ -1,4 +1,4 @@
-# Linkbio — Mọi liên kết của bạn, trong một trang
+# GumballZ Bio — Mọi liên kết của bạn, trong một trang
 
 Trang link-in-bio tiếng Việt: Next.js 16 (App Router) + TypeScript + Tailwind 4 + Prisma 7 + PostgreSQL + Auth.js. Theme là **JSON token** — không hard-code CSS theo mẫu.
 
@@ -40,7 +40,7 @@ Hiện tại **mọi preset và mọi tùy chọn đều dùng free hết**, kh�
   - Lưu ý: wording thông báo MB Bank chưa kiểm chứng với thông báo thật — pattern nhận diện số tiền/mã đơn cần chỉnh theo 1 mẫu thật trước khi tin hoàn toàn.
 - **SePay**: có route `/api/webhook/sepay` (HMAC-SHA256, `SEPAY_WEBHOOK_SECRET` ưu tiên hơn `SEPAY_API_KEY`).
 - Lượt bấm nút ủng hộ được ghi vào thống kê như loại click riêng (`support_click`).
-- Link mặc định “Ủng hộ nhà phát triển Linkbio” trỏ tới **https://zypage.com/gumballz** (link của tác giả Linkbio) trong footer landing/dashboard, và footer trang công khai có dòng nhỏ: “Made with Linkbio · by GumballZ”.
+- Link mặc định “Ủng hộ nhà phát triển GumballZ Bio” trỏ tới **https://zypage.com/gumballz** (link của tác giả GumballZ Bio) trong footer landing/dashboard, và footer trang công khai có dòng nhỏ: “Made with GumballZ Bio · by GumballZ”.
 
 ## Chạy local
 
@@ -50,11 +50,11 @@ docker compose up -d db     # Postgres 16
 npm install
 npx prisma generate         # cần DATABASE_URL (CLI không tự đọc .env ở đây)
 npx prisma db push
-npm run db:seed             # user demo: minhanh@demo.linkbio.vn / demo1234 (+ linhchi, khoi cho Cộng đồng)
+npm run db:seed             # user demo: minhanh@demo.gumballzbio.vercel.app / demo1234 (+ linhchi, khoi cho Cộng đồng)
 npm run dev                 # http://localhost:3000
 ```
 
-Tài khoản demo: `minhanh@demo.linkbio.vn` / `demo1234` (theme Neon tối), `linhchi@demo.linkbio.vn` / `demo1234` (Tiệm bánh), `khoi@demo.linkbio.vn` / `demo1234` (Game).
+Tài khoản demo: `minhanh@demo.gumballzbio.vercel.app` / `demo1234` (theme Neon tối), `linhchi@demo.gumballzbio.vercel.app` / `demo1234` (Tiệm bánh), `khoi@demo.gumballzbio.vercel.app` / `demo1234` (Game).
 
 ## Biến môi trường (`.env`)
 
@@ -77,7 +77,7 @@ Tài khoản demo: `minhanh@demo.linkbio.vn` / `demo1234` (theme Neon tối), `l
 git init
 git remote add origin https://github.com/nughnguyen/linkbio.git
 git add .
-git commit -m "Linkbio v1: 20 preset, 20 block, Cộng đồng, VietQR + webhook iPhone"
+git commit -m "GumballZ Bio v1: 20 preset, 20 block, Cộng đồng, VietQR + webhook iPhone"
 git branch -M main
 git push -u origin main
 ```

@@ -11,10 +11,10 @@ export default function ShareButtons({ url, title }: { url: string; title: strin
     else copy();
   };
   return (
-    <div className="flex items-center justify-center gap-2">
-      <button onClick={copy} className="rounded-full bg-black/10 px-4 py-2 text-sm font-semibold backdrop-blur hover:bg-black/20">{copied ? "Đã sao chép ✓" : "Sao chép link"}</button>
-      <button onClick={share} className="rounded-full bg-black/10 px-4 py-2 text-sm font-semibold backdrop-blur hover:bg-black/20">Chia sẻ</button>
-      <button onClick={() => setShowQr((v) => !v)} className="rounded-full bg-black/10 px-4 py-2 text-sm font-semibold backdrop-blur hover:bg-black/20">QR</button>
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      <button onClick={copy} className="flex min-h-11 items-center rounded-full bg-black/10 px-4 py-2.5 text-sm font-semibold backdrop-blur hover:bg-black/20">{copied ? "Đã sao chép ✓" : "Sao chép link"}</button>
+      <button onClick={share} className="flex min-h-11 items-center rounded-full bg-black/10 px-4 py-2.5 text-sm font-semibold backdrop-blur hover:bg-black/20">Chia sẻ</button>
+      <button onClick={() => setShowQr((v) => !v)} className="flex min-h-11 items-center rounded-full bg-black/10 px-4 py-2.5 text-sm font-semibold backdrop-blur hover:bg-black/20">QR</button>
       {showQr && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setShowQr(false)}>
         <div className="rounded-3xl bg-white p-6" onClick={(e) => e.stopPropagation()}><QRCode url={url} label={`QR trang ${title}`} /></div>
       </div>}

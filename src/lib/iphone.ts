@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { prisma } from "./prisma";
 import { notifyDonationCompleted } from "./discord";
 
-/** Mã ủng hộ Linkbio: LB + 6 ký tự (tương tự pattern GZ... trong gumballz-website). */
+/** Mã ủng hộ GumballZ Bio: LB + 6 ký tự (tương tự pattern GZ... trong gumballz-website). */
 export const ORDER_CODE_RE = /\b((?:LB[A-Z0-9]{4,10}|GZ[A-Z0-9]{4,10}|MC[A-Z0-9]{4,10}|KEY[A-Z0-9]{4,20}|TOOL[A-Z0-9]{4,20}))\b/i;
 export const MIN_NOTIF_AMOUNT = 1000;
 export const MAX_NOTIF_AMOUNT = 50_000_000;
@@ -61,7 +61,10 @@ async function claimEvent(eventId: string): Promise<"claimed" | "processed" | "p
   }
 }
 
-/** Xử lý 1 thông báo ngân hàng: dedupe → match donation pending → flip status (UPDATE có điều kiện) → Discord. */
+/** Xử lý 1 thông báo ngân hàng: dedupe → match donation pending → flip status (UPDATE có điều kiện) → Discord.
+ *  Khớp theo 2 cách: (1) QR cũ có mã LB trong nội dung → khớp theo mã;
+ *  (2) QR mới nội dung cố định "Ung Ho GumballZ Bio" (không có mã) → khớp
+ *  donation pending MỚI NHẤT cùng số tiền trong 60 phút. */
 export async function processIphoneNotification(content: string): Promise<IphoneOutcome> {
   const eventId = eventIdFor(content);
   const claim = await claimEvent(eventId);
@@ -73,13 +76,19 @@ export async function processIphoneNotification(content: string): Promise<Iphone
       await prisma.webhookEvent.update({ where: { eventId }, data: { status: "processed", processedAt: new Date() } });
       return { outcome: "ignored" };
     }
-    if (!code) {
-      await prisma.donation.create({ data: { profileId: null, code: `IGNORED-${eventId.slice(0, 12)}`, amount, status: "ignored_code_not_found", description: content, transactionId: eventId } }).catch(() => {});
-      await prisma.webhookEvent.update({ where: { eventId }, data: { status: "processed", processedAt: new Date() } });
-      return { outcome: "ignored" };
+    let pending = null;
+    if (code) {
+      pending = await prisma.donation.findFirst({ where: { code, status: "pending" }, include: { profile: true } });
+      if (pending && pending.amount !== amount) pending = null;
     }
-    const pending = await prisma.donation.findFirst({ where: { code, status: "pending" }, include: { profile: true } });
-    if (pending && pending.amount === amount) {
+    if (!pending) {
+      pending = await prisma.donation.findFirst({
+        where: { amount, status: "pending", createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) } },
+        orderBy: { createdAt: "desc" },
+        include: { profile: true },
+      });
+    }
+    if (pending) {
       const late = Date.now() - new Date(pending.createdAt).getTime() > LATE_AFTER_MS;
       const status = late ? "late_payment" : "success";
       const updated = await prisma.donation.updateMany({
@@ -89,12 +98,12 @@ export async function processIphoneNotification(content: string): Promise<Iphone
       await prisma.webhookEvent.update({ where: { eventId }, data: { status: "processed", processedAt: new Date() } });
       if (updated.count === 0) return { outcome: "already_completed" };
       await notifyDonationCompleted({
-        userId: pending.profile?.username ?? pending.profileId ?? "unknown", amount, orderCode: code,
+        userId: pending.profile?.username ?? pending.profileId ?? "unknown", amount, orderCode: pending.code,
         transactionId: pending.id, status: "approved", autoCompletedVia: "iphone", timestamp: new Date().toISOString(),
       });
       return { outcome: "completed", status };
     }
-    await prisma.donation.create({ data: { profileId: pending?.profileId ?? null, code, amount, status: "ignored_code_not_found", description: content, transactionId: eventId, metadata: { source: "iphone", original_desc: content } } }).catch(() => {});
+    await prisma.donation.create({ data: { profileId: null, code: code ?? `IGNORED-${eventId.slice(0, 12)}`, amount, status: "ignored_code_not_found", description: content, transactionId: eventId, metadata: { source: "iphone", original_desc: content } } }).catch(() => {});
     await prisma.webhookEvent.update({ where: { eventId }, data: { status: "processed", processedAt: new Date() } });
     return { outcome: "ignored" };
   } catch (e) {

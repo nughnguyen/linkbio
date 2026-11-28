@@ -38,10 +38,10 @@ export function siteBaseUrl(): string {
 export function publicUrl(path: string): string {
   return `${siteBaseUrl()}${path}`;
 }
-/** Host hiển thị của trang (không scheme), lấy từ NEXT_PUBLIC_APP_URL; fallback linkbio.vn. */
+/** Host hiển thị của trang (không scheme), lấy từ NEXT_PUBLIC_APP_URL; fallback gumballzbio.vercel.app. */
 export function siteHost(): string {
   const base = siteBaseUrl();
-  if (base === "http://localhost:3000") return "linkbio.vn";
+  if (base === "http://localhost:3000") return "gumballzbio.vercel.app";
   return base.replace(/^https?:\/\//, "");
 }
 export function absoluteUrl(req: Request, path: string): string {

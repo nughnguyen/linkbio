@@ -1,5 +1,5 @@
 export const en = {
-  appName: "Linkbio", tagline: "All your links, in one page.",
+  appName: "GumballZ Bio", tagline: "All your links, in one page.",
   links: "Links", appearance: "Appearance", stats: "Analytics", settings: "Settings",
   addLink: "Add link", views: "Views", clicks: "Clicks", ctr: "Click rate",
   save: "Save", cancel: "Cancel", delete: "Delete", edit: "Edit", share: "Share", copy: "Copy",

@@ -1,4 +1,4 @@
-// Linkbio — Theme engine: theme là JSON token, KHÔNG hard-code CSS theo mẫu.
+// GumballZ Bio — Theme engine: theme là JSON token, KHÔNG hard-code CSS theo mẫu.
 // Mọi màu/font/cover/avatar/nút/bố cục/hiệu ứng/nhạc/âm thanh đều suy ra từ token.
 // 22 preset, 10 font, 12 kiểu nút — tất cả đều FREE, không khóa (isVip chỉ là flag kiến trúc cho phase sau).
 import { z } from "zod";
@@ -31,11 +31,42 @@ export const SPACINGS = ["compact", "comfortable", "roomy"] as const;
 export const ALIGNS = ["center", "left"] as const;
 export const SOCIAL_STYLES = ["circle", "pill", "square", "hidden"] as const;
 
-export const ANIMATIONS = ["none", "fade", "slideUp", "pop", "bounce", "zoom", "flip", "stagger"] as const;
+export const ANIMATIONS = ["none", "fade", "slideUp", "pop", "bounce", "zoom", "flip", "stagger", "slideLeft", "slideRight", "fadeZoom"] as const;
 export type AnimationId = (typeof ANIMATIONS)[number];
-export const CLICK_EFFECTS = ["none", "ripple", "scale", "sparkle", "heart", "confetti", "firework"] as const;
+export const ANIMATION_LABELS: Record<AnimationId, string> = {
+  none: "Không hiệu ứng", fade: "Mờ dần", slideUp: "Trượt lên", pop: "Nảy lên", bounce: "Nảy tưng",
+  zoom: "Phóng to", flip: "Lật", stagger: "Lần lượt từng mục", slideLeft: "Trượt từ trái", slideRight: "Trượt từ phải",
+  fadeZoom: "Mờ + phóng to",
+};
+export const CLICK_EFFECTS = ["none", "ripple", "scale", "sparkle", "heart", "confetti", "firework", "bubble", "star", "snow", "lightning", "magic"] as const;
 export type ClickEffectId = (typeof CLICK_EFFECTS)[number];
-export const HOVER_EFFECTS = ["none", "lift", "glow", "shine"] as const;
+export const CLICK_EFFECT_LABELS: Record<ClickEffectId, string> = {
+  none: "Không hiệu ứng", ripple: "Gợn sóng", scale: "Nhấn xuống", sparkle: "Lấp lánh ✦", heart: "Trái tim ♥",
+  confetti: "Giấy màu", firework: "Pháo hoa", bubble: "Bong bóng ○", star: "Ngôi sao ★", snow: "Tuyết rơi ❄",
+  lightning: "Tia sét ⚡", magic: "Phép thuật ✧",
+};
+/** Kiểu hiệu ứng chạm màn hình — mỗi người dùng chọn 1 kiểu cho trang của mình. */
+export const TOUCH_EFFECTS = ["none", "ripple", "beam", "sparkle", "rings", "stars"] as const;
+export type TouchEffectId = (typeof TOUCH_EFFECTS)[number];
+export const TOUCH_EFFECT_LABELS: Record<TouchEffectId, string> = {
+  none: "Tắt",
+  ripple: "Vòng lan — một vòng tròn lan ra từ điểm chạm",
+  beam: "Tia sáng — chấm sáng tỏa ra như đèn pin",
+  sparkle: "Lấp lánh — tia sáng nhỏ bung ra quanh điểm chạm",
+  rings: "Vòng đồng tâm — 3 vòng tròn lan nối tiếp nhau",
+  stars: "Ngôi sao — sao nhỏ bay ra từ điểm chạm",
+};
+/** Dữ liệu cũ lưu touchEffect dạng boolean: true → "ripple", false → "none". Không cần migration DB. */
+export function normalizeTouchEffect(v: unknown): TouchEffectId {
+  if (v === true) return "ripple";
+  if (v === false) return "none";
+  return (TOUCH_EFFECTS as readonly string[]).includes(v as string) ? (v as TouchEffectId) : "ripple";
+}
+export const HOVER_EFFECTS = ["none", "lift", "glow", "shine", "zoom", "tilt"] as const;
+export type HoverEffectId = (typeof HOVER_EFFECTS)[number];
+export const HOVER_EFFECT_LABELS: Record<HoverEffectId, string> = {
+  none: "Không hiệu ứng", lift: "Nâng lên", glow: "Phát sáng", shine: "Ánh quét", zoom: "Phóng to nhẹ", tilt: "Nghiêng nhẹ",
+};
 export const BG_ANIMATIONS = ["none", "gradient", "blobs", "particles", "stars", "waves", "grid", "bubbles", "aurora"] as const;
 export type BgAnimationId = (typeof BG_ANIMATIONS)[number];
 export const SPEEDS = ["slow", "normal", "fast"] as const;
@@ -96,10 +127,10 @@ export const ThemeTokenSchema = z.object({
   effects: z.object({
     animation: z.enum(ANIMATIONS).default("fade"),
     clickEffect: z.enum(CLICK_EFFECTS).default("ripple"),
-    touchEffect: z.boolean().default(true),
+    touchEffect: z.preprocess((v) => normalizeTouchEffect(v), z.enum(TOUCH_EFFECTS)).default("ripple"),
     hoverEffect: z.enum(HOVER_EFFECTS).default("lift"),
     speed: z.enum(SPEEDS).default("normal"),
-  }).default({ animation: "fade", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "normal" }),
+  }).default({ animation: "fade", clickEffect: "ripple", touchEffect: "ripple", hoverEffect: "lift", speed: "normal" }),
   background: z.object({
     animation: z.enum(BG_ANIMATIONS).default("none"),
     speed: z.enum(SPEEDS).default("normal"),
@@ -134,7 +165,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "fill", radius: 999, background: "#1F1E1D", textColor: "#FFFFFF", shadow: false },
     radius: 16, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 16 },
-    effects: { animation: "fade", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "normal" },
+    effects: { animation: "fade", clickEffect: "ripple", touchEffect: "ripple", hoverEffect: "lift", speed: "normal" },
     background: { animation: "none", speed: "normal" },
     align: "center", social: { style: "circle" } }),
   base({ id: "neon-toi", name: "Neon tối",
@@ -145,7 +176,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "neon", radius: 16, background: "#15152B", textColor: "#FFFFFF", borderColor: "#22D3EE", shadow: true },
     radius: 16, divider: { style: "dots" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 16 },
-    effects: { animation: "pop", clickEffect: "sparkle", touchEffect: true, hoverEffect: "glow", speed: "normal" },
+    effects: { animation: "pop", clickEffect: "sparkle", touchEffect: "ripple", hoverEffect: "glow", speed: "normal" },
     background: { animation: "stars", speed: "normal" },
     align: "center", social: { style: "circle" } }),
   base({ id: "keo-pastel", name: "Kẹo pastel",
@@ -156,7 +187,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "softShadow", radius: 24, background: "#FFFFFF", textColor: "#5B2333", shadow: true },
     radius: 24, divider: { style: "dots" }, spacing: "roomy",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 24 },
-    effects: { animation: "bounce", clickEffect: "heart", touchEffect: true, hoverEffect: "lift", speed: "normal" },
+    effects: { animation: "bounce", clickEffect: "heart", touchEffect: "ripple", hoverEffect: "lift", speed: "normal" },
     background: { animation: "blobs", speed: "slow" },
     align: "center", social: { style: "circle" } }),
   base({ id: "brutalist-vang", name: "Brutalist vàng",
@@ -167,7 +198,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "brutalist", radius: 0, background: "#FFFFFF", textColor: "#000000", borderColor: "#000000", shadow: true },
     radius: 0, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 0 },
-    effects: { animation: "none", clickEffect: "scale", touchEffect: false, hoverEffect: "none", speed: "fast" },
+    effects: { animation: "none", clickEffect: "scale", touchEffect: "none", hoverEffect: "none", speed: "fast" },
     background: { animation: "grid", speed: "normal" },
     align: "center", social: { style: "square" } }),
   base({ id: "brutalist", name: "Brutalist",
@@ -178,7 +209,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "brutalist", radius: 0, background: "#FFD500", textColor: "#000000", borderColor: "#000000", shadow: true },
     radius: 0, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 0 },
-    effects: { animation: "pop", clickEffect: "scale", touchEffect: true, hoverEffect: "none", speed: "fast" },
+    effects: { animation: "pop", clickEffect: "scale", touchEffect: "ripple", hoverEffect: "none", speed: "fast" },
     background: { animation: "grid", speed: "normal" },
     align: "center", social: { style: "square" } }),
   base({ id: "toi-sang", name: "Tối sang",
@@ -189,7 +220,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "outline", radius: 8, background: "#1C1C1C", textColor: "#C9A227", borderColor: "#C9A227", shadow: false },
     radius: 8, divider: { style: "line" }, spacing: "roomy",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 8 },
-    effects: { animation: "fade", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "slow" },
+    effects: { animation: "fade", clickEffect: "ripple", touchEffect: "ripple", hoverEffect: "lift", speed: "slow" },
     background: { animation: "none", speed: "normal" },
     align: "center", social: { style: "circle" } }),
   base({ id: "rung-xanh", name: "Rừng xanh",
@@ -200,7 +231,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "fill", radius: 999, background: "#2D6A4F", textColor: "#FFFFFF", shadow: false },
     radius: 16, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 16 },
-    effects: { animation: "slideUp", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "normal" },
+    effects: { animation: "slideUp", clickEffect: "ripple", touchEffect: "ripple", hoverEffect: "lift", speed: "normal" },
     background: { animation: "waves", speed: "slow" },
     align: "center", social: { style: "circle" } }),
   base({ id: "bien", name: "Biển",
@@ -211,7 +242,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "softShadow", radius: 16, background: "#FFFFFF", textColor: "#0C4A6E", shadow: true },
     radius: 16, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 16 },
-    effects: { animation: "fade", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "normal" },
+    effects: { animation: "fade", clickEffect: "ripple", touchEffect: "ripple", hoverEffect: "lift", speed: "normal" },
     background: { animation: "waves", speed: "normal" },
     align: "center", social: { style: "circle" } }),
   base({ id: "bien-diu", name: "Biển dịu",
@@ -222,7 +253,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "softShadow", radius: 16, background: "#FFFFFF", textColor: "#1F3D47", shadow: true },
     radius: 16, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 16 },
-    effects: { animation: "fade", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "slow" },
+    effects: { animation: "fade", clickEffect: "ripple", touchEffect: "ripple", hoverEffect: "lift", speed: "slow" },
     background: { animation: "waves", speed: "slow" },
     align: "center", social: { style: "circle" } }),
   base({ id: "hoang-hon", name: "Hoàng hôn",
@@ -233,7 +264,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "glass", radius: 999, background: "#FFFFFF", textColor: "#FFFFFF", shadow: false },
     radius: 24, divider: { style: "dots" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 24 },
-    effects: { animation: "slideUp", clickEffect: "sparkle", touchEffect: true, hoverEffect: "glow", speed: "normal" },
+    effects: { animation: "slideUp", clickEffect: "sparkle", touchEffect: "ripple", hoverEffect: "glow", speed: "normal" },
     background: { animation: "gradient", speed: "slow" },
     align: "center", social: { style: "circle" } }),
   base({ id: "retro-90s", name: "Retro 90s",
@@ -244,7 +275,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "brutalist", radius: 12, background: "#FF6EC7", textColor: "#FFFFFF", borderColor: "#000000", shadow: true },
     radius: 12, divider: { style: "dashed" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 12 },
-    effects: { animation: "pop", clickEffect: "confetti", touchEffect: true, hoverEffect: "lift", speed: "normal" },
+    effects: { animation: "pop", clickEffect: "confetti", touchEffect: "ripple", hoverEffect: "lift", speed: "normal" },
     background: { animation: "grid", speed: "normal" },
     align: "center", social: { style: "square" } }),
   base({ id: "mono-den-trang", name: "Mono đen trắng",
@@ -255,7 +286,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "outline", radius: 4, background: "#FFFFFF", textColor: "#000000", borderColor: "#000000", shadow: false },
     radius: 4, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 4 },
-    effects: { animation: "none", clickEffect: "none", touchEffect: false, hoverEffect: "none", speed: "fast" },
+    effects: { animation: "none", clickEffect: "none", touchEffect: "none", hoverEffect: "none", speed: "fast" },
     background: { animation: "none", speed: "normal" },
     align: "left", social: { style: "circle" } }),
   base({ id: "cyberpunk", name: "Cyberpunk",
@@ -266,7 +297,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "neon", radius: 4, background: "#1A0B2E", textColor: "#00F0FF", borderColor: "#00F0FF", shadow: true },
     radius: 4, divider: { style: "dashed" }, spacing: "compact",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 4 },
-    effects: { animation: "zoom", clickEffect: "firework", touchEffect: true, hoverEffect: "glow", speed: "fast" },
+    effects: { animation: "zoom", clickEffect: "firework", touchEffect: "ripple", hoverEffect: "glow", speed: "fast" },
     background: { animation: "grid", speed: "fast" },
     align: "center", social: { style: "square" } }),
   base({ id: "giay-kraft", name: "Giấy Kraft",
@@ -277,7 +308,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "outline", radius: 12, background: "#FFFDF8", textColor: "#4A3728", borderColor: "#8B5E3C", shadow: false },
     radius: 12, divider: { style: "dashed" }, spacing: "roomy",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 12 },
-    effects: { animation: "fade", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "slow" },
+    effects: { animation: "fade", clickEffect: "ripple", touchEffect: "ripple", hoverEffect: "lift", speed: "slow" },
     background: { animation: "none", speed: "normal" },
     align: "center", social: { style: "circle" } }),
   base({ id: "hong-dao", name: "Hồng đào",
@@ -288,7 +319,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "pill", radius: 999, background: "#FB7185", textColor: "#FFFFFF", shadow: true },
     radius: 20, divider: { style: "dots" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 20 },
-    effects: { animation: "bounce", clickEffect: "heart", touchEffect: true, hoverEffect: "lift", speed: "normal" },
+    effects: { animation: "bounce", clickEffect: "heart", touchEffect: "ripple", hoverEffect: "lift", speed: "normal" },
     background: { animation: "blobs", speed: "slow" },
     align: "center", social: { style: "circle" } }),
   base({ id: "tim-mong", name: "Tím mộng",
@@ -299,7 +330,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "gradient", radius: 16, background: "#A855F7", textColor: "#FFFFFF", shadow: true },
     radius: 16, divider: { style: "dots" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 16 },
-    effects: { animation: "fade", clickEffect: "sparkle", touchEffect: true, hoverEffect: "glow", speed: "normal" },
+    effects: { animation: "fade", clickEffect: "sparkle", touchEffect: "ripple", hoverEffect: "glow", speed: "normal" },
     background: { animation: "aurora", speed: "slow" },
     align: "center", social: { style: "circle" } }),
   base({ id: "xanh-mint", name: "Xanh mint",
@@ -310,7 +341,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "fill", radius: 999, background: "#10B981", textColor: "#FFFFFF", shadow: false },
     radius: 16, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 16 },
-    effects: { animation: "slideUp", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "normal" },
+    effects: { animation: "slideUp", clickEffect: "ripple", touchEffect: "ripple", hoverEffect: "lift", speed: "normal" },
     background: { animation: "bubbles", speed: "normal" },
     align: "center", social: { style: "circle" } }),
   base({ id: "do-do", name: "Đỏ đô",
@@ -321,7 +352,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "outline", radius: 12, background: "#5B1111", textColor: "#FCA5A5", borderColor: "#DC2626", shadow: false },
     radius: 12, divider: { style: "line" }, spacing: "roomy",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 12 },
-    effects: { animation: "fade", clickEffect: "ripple", touchEffect: true, hoverEffect: "lift", speed: "slow" },
+    effects: { animation: "fade", clickEffect: "ripple", touchEffect: "ripple", hoverEffect: "lift", speed: "slow" },
     background: { animation: "stars", speed: "slow" },
     align: "center", social: { style: "circle" } }),
   base({ id: "cam-chay", name: "Cam cháy",
@@ -332,7 +363,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "fill", radius: 12, background: "#EA580C", textColor: "#FFFFFF", shadow: true },
     radius: 12, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 12 },
-    effects: { animation: "pop", clickEffect: "sparkle", touchEffect: true, hoverEffect: "lift", speed: "normal" },
+    effects: { animation: "pop", clickEffect: "sparkle", touchEffect: "ripple", hoverEffect: "lift", speed: "normal" },
     background: { animation: "waves", speed: "normal" },
     align: "center", social: { style: "circle" } }),
   base({ id: "xanh-navy", name: "Xanh navy",
@@ -343,7 +374,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "outline", radius: 8, background: "#1E293B", textColor: "#38BDF8", borderColor: "#38BDF8", shadow: false },
     radius: 8, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 8 },
-    effects: { animation: "fade", clickEffect: "ripple", touchEffect: true, hoverEffect: "glow", speed: "normal" },
+    effects: { animation: "fade", clickEffect: "ripple", touchEffect: "ripple", hoverEffect: "glow", speed: "normal" },
     background: { animation: "grid", speed: "slow" },
     align: "center", social: { style: "circle" } }),
   base({ id: "galaxy", name: "Galaxy",
@@ -354,7 +385,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "gradient", radius: 16, background: "#7C3AED", textColor: "#FFFFFF", borderColor: "#22D3EE", shadow: true },
     radius: 16, divider: { style: "dots" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 16 },
-    effects: { animation: "zoom", clickEffect: "firework", touchEffect: true, hoverEffect: "glow", speed: "normal" },
+    effects: { animation: "zoom", clickEffect: "firework", touchEffect: "ripple", hoverEffect: "glow", speed: "normal" },
     background: { animation: "particles", speed: "slow" },
     align: "center", social: { style: "circle" } }),
   base({ id: "giang-sinh", name: "Giáng sinh",
@@ -365,7 +396,7 @@ export const PRESETS: ThemeToken[] = [
     link: { style: "fill", radius: 12, background: "#DC2626", textColor: "#FFFFFF", shadow: true },
     radius: 12, divider: { style: "dots" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 12 },
-    effects: { animation: "bounce", clickEffect: "confetti", touchEffect: true, hoverEffect: "lift", speed: "normal" },
+    effects: { animation: "bounce", clickEffect: "confetti", touchEffect: "ripple", hoverEffect: "lift", speed: "normal" },
     background: { animation: "bubbles", speed: "slow" },
     align: "center", social: { style: "circle" } }),
 ];
@@ -511,6 +542,9 @@ export function entranceClass(t: ThemeToken): string {
     case "zoom": return "lb-enter-zoom";
     case "flip": return "lb-enter-flip";
     case "stagger": return "lb-enter-stagger";
+    case "slideLeft": return "lb-enter-slide-left";
+    case "slideRight": return "lb-enter-slide-right";
+    case "fadeZoom": return "lb-enter-fade-zoom";
     default: return "";
   }
 }
@@ -520,6 +554,8 @@ export function hoverClass(t: ThemeToken): string {
     case "lift": return "lb-hover-lift";
     case "glow": return "lb-hover-glow";
     case "shine": return "lb-hover-shine";
+    case "zoom": return "lb-hover-zoom";
+    case "tilt": return "lb-hover-tilt";
     default: return "";
   }
 }

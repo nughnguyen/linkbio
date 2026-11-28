@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 async function main() {
-  const email = "minhanh@demo.linkbio.vn";
+  const email = "minhanh@demo.gumballzbio.vercel.app";
   const passwordHash = await bcrypt.hash("demo1234", 12);
   const user = await prisma.user.upsert({
     where: { email },
@@ -29,8 +29,8 @@ async function main() {
   });
   // Thêm 2 profile mẫu cho Cộng đồng (shop + game), theme khác nhau, hiển thị công khai.
   const extra = [
-    { email: "linhchi@demo.linkbio.vn", name: "Linh Chi", username: "linhchi", displayName: "Linh Chi — Tiệm bánh", bio: "Tiệm bánh handmade · Hà Nội", themeId: "keo-pastel", category: "am-thuc", tags: ["banh", "handmade"] },
-    { email: "khoi@demo.linkbio.vn", name: "Minh Khôi", username: "khoi", displayName: "Minh Khôi — Game thủ", bio: "Stream game mỗi tối · Valorant", themeId: "cyberpunk", category: "game", tags: ["valorant", "stream"] },
+    { email: "linhchi@demo.gumballzbio.vercel.app", name: "Linh Chi", username: "linhchi", displayName: "Linh Chi — Tiệm bánh", bio: "Tiệm bánh handmade · Hà Nội", themeId: "keo-pastel", category: "am-thuc", tags: ["banh", "handmade"] },
+    { email: "khoi@demo.gumballzbio.vercel.app", name: "Minh Khôi", username: "khoi", displayName: "Minh Khôi — Game thủ", bio: "Stream game mỗi tối · Valorant", themeId: "cyberpunk", category: "game", tags: ["valorant", "stream"] },
   ];
   for (const e of extra) {
     const u = await prisma.user.upsert({ where: { email: e.email }, update: {}, create: { email: e.email, name: e.name, passwordHash } });

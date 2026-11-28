@@ -9,7 +9,7 @@ export default function QRCode({ url, size = 180, label }: { url: string; size?:
   return (
     <div className="text-center">
       <img src={src} alt={label ?? `QR code ${url}`} width={size} height={size} className="mx-auto rounded-xl bg-white p-2" />
-      <a href={src} download={`linkbio-qr.png`} className="mt-2 inline-block text-xs font-semibold text-violet-600 underline">Tải QR (PNG)</a>
+      <a href={src} download={`gumballzbio-qr.png`} className="mt-2 inline-flex min-h-11 items-center px-2 py-2 text-xs font-semibold text-[#3E7282] underline">Tải QR (PNG)</a>
     </div>
   );
 }

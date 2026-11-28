@@ -1,5 +1,5 @@
-// Landing: hero + 22 preset + tính năng + footer (có link ủng hộ tác giả Linkbio).
-// Style: bento grid tối giản — nền trung tính, viền mỏng, bóng mờ nhẹ, 1 accent tím.
+// Landing: hero + 22 preset + tính năng + footer (có link ủng hộ tác giả GumballZ Bio).
+// Style: bento grid tối giản — nền trung tính, viền mỏng, bóng mờ nhẹ, 1 accent ocean.
 import Link from "next/link";
 import { PRESETS } from "@/lib/theme";
 import AuthorSupport from "@/components/AuthorSupport";
@@ -21,11 +21,11 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-[#FAFAF9] text-neutral-900">
       <header className="border-b border-neutral-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-          <span className="text-2xl font-black tracking-tight">linkbio</span>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-5 sm:py-4">
+          <span className="shrink-0 text-xl font-black tracking-tight sm:text-2xl">GumballZ Bio</span>
           <div className="flex gap-2">
-            <Link href="/dang-nhap" className={BTN}>Đăng nhập</Link>
-            <Link href="/dang-nhap?mode=register" className="rounded-full bg-[#4E8A9B] px-5 py-2.5 font-bold text-white shadow-sm transition hover:bg-[#3E7282]">Tạo trang miễn phí</Link>
+            <Link href="/dang-nhap" className={`${BTN} whitespace-nowrap px-3 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base`}>Đăng nhập</Link>
+            <Link href="/dang-nhap?mode=register" className="whitespace-nowrap rounded-full bg-[#4E8A9B] px-3 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#3E7282] sm:px-5 sm:py-2.5 sm:text-base">Tạo trang<span className="hidden sm:inline"> miễn phí</span></Link>
           </div>
         </div>
       </header>
@@ -108,7 +108,7 @@ export default function Landing() {
             <AuthorSupport label="♥ Ủng hộ GumballZ" className="mt-4 inline-block rounded-full bg-[#4E8A9B] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3E7282]" />
           </div>
         </div>
-        <div className="border-t border-neutral-100 py-4 text-center text-xs text-neutral-400">
+        <div className="border-t border-neutral-100 px-4 py-4 text-center text-xs text-neutral-400">
           © 2026 GumballZ Bio · Made with GumballZ Bio · by <AuthorSupport className="font-bold text-[#3E7282] underline" />
         </div>
       </footer>

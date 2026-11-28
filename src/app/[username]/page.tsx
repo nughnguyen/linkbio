@@ -19,10 +19,10 @@ async function loadProfile(username: string) {
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
   const profile = await loadProfile(username);
-  if (!profile) return { title: "Không tìm thấy — Linkbio" };
+  if (!profile) return { title: "Không tìm thấy — GumballZ Bio" };
   const url = publicUrl(`/${profile.username}`);
   return {
-    title: `${profile.displayName} — Linkbio`,
+    title: `${profile.displayName} — GumballZ Bio`,
     description: profile.bio ?? `Trang liên kết của ${profile.displayName}`,
     openGraph: {
       title: profile.displayName, description: profile.bio ?? undefined, url,

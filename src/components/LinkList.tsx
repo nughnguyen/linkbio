@@ -13,22 +13,28 @@ function Row({ item, onToggle, onEdit, onDelete, onMove, isFirst, isLast }: {
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`flex items-center gap-3 border-2 border-black bg-white p-4 shadow-[3px_3px_0_#000] ${isDragging ? "opacity-50" : ""}`}>
+    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm sm:gap-3 sm:p-4 ${isDragging ? "opacity-50" : ""}`}>
       <button {...attributes} {...listeners} aria-label="Kéo để sắp xếp" className="hidden cursor-grab touch-none text-neutral-400 sm:block">⋮⋮</button>
       <div className="flex flex-col sm:hidden">
-        <button onClick={() => onMove(item.id, -1)} disabled={isFirst} aria-label="Lên" className="px-1 disabled:opacity-30">▲</button>
-        <button onClick={() => onMove(item.id, 1)} disabled={isLast} aria-label="Xuống" className="px-1 disabled:opacity-30">▼</button>
+        <button onClick={() => onMove(item.id, -1)} disabled={isFirst} aria-label="Lên" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg py-2 disabled:opacity-30">▲</button>
+        <button onClick={() => onMove(item.id, 1)} disabled={isLast} aria-label="Xuống" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg py-2 disabled:opacity-30">▼</button>
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold">{item.isPinned ? "📌 " : ""}{item.title}</p>
         <p className="truncate text-sm text-neutral-500">{item.subtitle} · {item.clicks} nhấp</p>
       </div>
-      <button onClick={() => onEdit(item)} className="border-2 border-black bg-white px-3 py-1.5 text-sm font-bold shadow-[2px_2px_0_#000]">Sửa</button>
-      <button onClick={() => onDelete(item.id)} aria-label="Xóa" className="border-2 border-black bg-red-100 px-3 py-1.5 text-sm font-bold text-red-600 shadow-[2px_2px_0_#000]">Xóa</button>
-      <button role="switch" aria-checked={item.isVisible} onClick={() => onToggle(item.id, !item.isVisible)}
-        className={`h-7 w-12 shrink-0 rounded-full p-1 transition ${item.isVisible ? "bg-violet-600" : "bg-neutral-300"}`}>
-        <span className={`block h-5 w-5 rounded-full bg-white transition ${item.isVisible ? "translate-x-5" : ""}`} />
+      {/* Công tắc: nút bọc ngoài đạt 44px, track giữ nguyên kích thước */}
+      <button role="switch" aria-checked={item.isVisible} onClick={() => onToggle(item.id, !item.isVisible)} aria-label={item.isVisible ? "Ẩn liên kết" : "Hiện liên kết"}
+        className="flex min-h-11 min-w-14 shrink-0 items-center justify-center">
+        <span className={`flex h-7 w-12 rounded-full p-1 transition ${item.isVisible ? "bg-[#4E8A9B]" : "bg-neutral-300"}`}>
+          <span className={`block h-5 w-5 rounded-full bg-white transition ${item.isVisible ? "translate-x-5" : ""}`} />
+        </span>
       </button>
+      {/* Mobile: nút Sửa/Xóa xuống hàng riêng, căn phải — tiêu đề có chỗ thở */}
+      <div className="flex basis-full justify-end gap-2 sm:basis-auto sm:justify-start">
+        <button onClick={() => onEdit(item)} className="flex min-h-11 items-center rounded-full border border-neutral-200 bg-white px-3.5 py-2.5 text-sm font-bold shadow-sm transition hover:border-[#4E8A9B]/50 hover:text-[#3E7282]">Sửa</button>
+        <button onClick={() => onDelete(item.id)} aria-label="Xóa" className="flex min-h-11 items-center rounded-full border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-600 shadow-sm transition hover:bg-red-100">Xóa</button>
+      </div>
     </div>
   );
 }

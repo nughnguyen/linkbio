@@ -2,7 +2,7 @@
 // Tất cả tôn trọng prefers-reduced-motion (CSS đã tắt hẳn) + chỉ dùng transform/opacity.
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { ThemeToken, ClickEffectId } from "@/lib/theme";
+import type { ThemeToken, ClickEffectId, TouchEffectId } from "@/lib/theme";
 import { playClickSound } from "@/lib/sound";
 
 function reducedMotion(): boolean {
@@ -70,21 +70,46 @@ export function BackgroundFX({ theme }: { theme: ThemeToken }) {
   );
 }
 
-/* ---------------- Touch ripple ---------------- */
-function TouchRipple({ enabled }: { enabled: boolean }) {
+/* ---------------- Hiệu ứng chạm màn hình (theo từng trang: theme.effects.touchEffect) ---------------- */
+function spawnTouchSpan(x: number, y: number, className: string, text = "", delayMs = 0, lifeMs = 650): void {
+  setTimeout(() => {
+    const el = document.createElement("span");
+    el.className = className;
+    if (text) el.textContent = text;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), lifeMs);
+  }, delayMs);
+}
+
+function TouchFX({ effect }: { effect: TouchEffectId }) {
   useEffect(() => {
-    if (!enabled || reducedMotion()) return;
+    if (effect === "none" || reducedMotion()) return;
     const onDown = (e: PointerEvent) => {
-      const ring = document.createElement("span");
-      ring.className = "lb-touch-ring";
-      ring.style.left = `${e.clientX}px`;
-      ring.style.top = `${e.clientY}px`;
-      document.body.appendChild(ring);
-      setTimeout(() => ring.remove(), 650);
+      const { clientX: x, clientY: y } = e;
+      if (effect === "ripple") spawnTouchSpan(x, y, "lb-touch-ring");
+      else if (effect === "beam") spawnTouchSpan(x, y, "lb-touch-beam");
+      else if (effect === "rings") { // 3 vòng đồng tâm lan nối tiếp
+        spawnTouchSpan(x, y, "lb-touch-ring", "", 0, 650);
+        spawnTouchSpan(x, y, "lb-touch-ring", "", 130, 650);
+        spawnTouchSpan(x, y, "lb-touch-ring", "", 260, 650);
+      } else if (effect === "sparkle") {
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          spawnTouchSpan(x + Math.cos(a) * 26, y + Math.sin(a) * 26, "lb-fx-particle", "✦", i * 30, 700);
+        }
+      } else if (effect === "stars") {
+        const chars = ["★", "☆", "✦"];
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 + 0.4;
+          spawnTouchSpan(x + Math.cos(a) * 30, y + Math.sin(a) * 30, "lb-fx-particle", chars[i % chars.length], i * 40, 800);
+        }
+      }
     };
     window.addEventListener("pointerdown", onDown);
     return () => window.removeEventListener("pointerdown", onDown);
-  }, [enabled]);
+  }, [effect]);
   return null;
 }
 
@@ -94,6 +119,16 @@ const FX_CHARS: Record<Exclude<ClickEffectId, "none" | "ripple" | "scale">, stri
   heart: ["♥", "💗"],
   confetti: ["🎉", "✦", "●", "■"],
   firework: ["✦", "✺", "✹", "●"],
+  bubble: ["○", "◌", "●"],
+  star: ["★", "☆", "✦"],
+  snow: ["❄", "✻", "❆"],
+  lightning: ["⚡", "ϟ", "⚡"],
+  magic: ["✦", "✧", "✶", "✷"],
+};
+/** Class animation riêng cho vài kiểu hạt (mặc định dùng lb-float-up). */
+const FX_ANIM_CLASS: Partial<Record<ClickEffectId, string>> = {
+  bubble: "lb-fx-bubble",
+  snow: "lb-fx-snow",
 };
 
 export function spawnClickEffect(e: React.MouseEvent, effect: ClickEffectId): void {
@@ -120,15 +155,16 @@ export function spawnClickEffect(e: React.MouseEvent, effect: ClickEffectId): vo
     return;
   }
   const chars = FX_CHARS[effect] ?? ["✦"];
+  const animCls = FX_ANIM_CLASS[effect] ?? "";
   for (let i = 0; i < 8; i++) {
     const s = document.createElement("span");
-    s.className = "lb-fx-particle";
+    s.className = `lb-fx-particle${animCls ? ` ${animCls}` : ""}`;
     s.textContent = chars[i % chars.length];
     s.style.left = `${e.clientX + (Math.random() - 0.5) * 60}px`;
     s.style.top = `${e.clientY + (Math.random() - 0.5) * 20}px`;
     s.style.animationDelay = `${Math.random() * 0.15}s`;
     document.body.appendChild(s);
-    setTimeout(() => s.remove(), 1000);
+    setTimeout(() => s.remove(), effect === "snow" ? 1400 : 1000);
   }
 }
 
@@ -207,7 +243,7 @@ export function EffectsProvider({ theme, children }: { theme: ThemeToken; childr
   return (
     <Ctx.Provider value={{ theme, soundOn, setSoundOn }}>
       <BackgroundFX theme={theme} />
-      <TouchRipple enabled={theme.effects.touchEffect} />
+      <TouchFX effect={theme.effects.touchEffect} />
       {children}
       <MusicButton theme={theme} />
       <SoundToggle theme={theme} soundOn={soundOn} setSoundOn={setSoundOn} />
