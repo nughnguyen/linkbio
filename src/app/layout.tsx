@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteBaseUrl } from "@/lib/utils";
 import { Be_Vietnam_Pro, Inter, Space_Grotesk, Playfair_Display, Noto_Serif, JetBrains_Mono, Roboto, Montserrat, Oswald, Dancing_Script, Nunito } from "next/font/google";
 import "./globals.css";
 
@@ -17,7 +18,7 @@ const nunito = Nunito({ subsets: ["vietnamese", "latin"], weight: ["400", "600",
 export const metadata: Metadata = {
   title: "Linkbio — Mọi liên kết của bạn, trong một trang",
   description: "Tạo trang link-in-bio đẹp, nhanh, miễn phí: 21 giao diện, QR, thống kê, form thu email, ủng hộ VietQR.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteBaseUrl()),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

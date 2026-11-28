@@ -15,15 +15,24 @@ export function deviceFromUa(ua: string | null): string {
 export function countryFromHeaders(req: Request): string | undefined {
   return req.headers.get("x-vercel-ip-country") ?? req.headers.get("cf-ipcountry") ?? undefined;
 }
+/** URL gốc của site, đã kiểm chứng hợp lệ — giá trị NEXT_PUBLIC_APP_URL sai
+ *  (vd: lỡ dán secret vào) sẽ rơi về localhost thay vì làm chết build ở `new URL()`. */
+export function siteBaseUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_APP_URL ?? "").trim();
+  try {
+    const u = new URL(raw);
+    if (u.protocol === "http:" || u.protocol === "https:") return u.toString().replace(/\/$/, "");
+  } catch { /* rơi xuống fallback */ }
+  return "http://localhost:3000";
+}
 export function publicUrl(path: string): string {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  return `${base.replace(/\/$/, "")}${path}`;
+  return `${siteBaseUrl()}${path}`;
 }
 /** Host hiển thị của trang (không scheme), lấy từ NEXT_PUBLIC_APP_URL; fallback linkbio.vn. */
 export function siteHost(): string {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "";
-  const host = base.replace(/^https?:\/\//, "").replace(/\/$/, "");
-  return host || "linkbio.vn";
+  const base = siteBaseUrl();
+  if (base === "http://localhost:3000") return "linkbio.vn";
+  return base.replace(/^https?:\/\//, "");
 }
 export function absoluteUrl(req: Request, path: string): string {
   return new URL(path, req.url).toString();

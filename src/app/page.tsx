@@ -2,7 +2,6 @@
 // Style: neo-brutalism + bento grid — viền đen đậm, hard shadow, màu accent tươi, nút vuông.
 import Link from "next/link";
 import { PRESETS } from "@/lib/theme";
-import { siteHost } from "@/lib/utils";
 import { AUTHOR_SUPPORT_URL } from "@/components/SupportButton";
 
 const FEATURES = [
@@ -38,10 +37,8 @@ export default function Landing() {
             <p className="mt-4 max-w-xl text-lg font-semibold text-neutral-600">Trang link-in-bio tiếng Việt: nhanh, đẹp, 21 phong cách, QR, thống kê và nút ủng hộ VietQR — miễn phí, không paywall.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/dang-nhap?mode=register" className={`${BTN} bg-[#FFD500] px-7 py-3.5`}>Tạo trang của bạn →</Link>
-              <Link href="/minhanh" className={`${BTN} bg-white px-7 py-3.5`}>Xem trang mẫu</Link>
               <Link href="/cong-dong" className={`${BTN} bg-black px-7 py-3.5 text-white`}>🌍 Khám phá Cộng đồng</Link>
             </div>
-            <p className="mt-6 inline-block border-2 border-black bg-[#FFF9DB] px-3 py-1.5 font-mono text-sm font-bold">{siteHost()}/minhanh</p>
           </div>
           {/* Ô demo trang mẫu */}
           <div className="border-2 border-black bg-[#FF6EC7] p-5 shadow-[6px_6px_0_#000]">
