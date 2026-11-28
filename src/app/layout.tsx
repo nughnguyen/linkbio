@@ -16,7 +16,7 @@ const nunito = Nunito({ subsets: ["vietnamese", "latin"], weight: ["400", "600",
 
 export const metadata: Metadata = {
   title: "Linkbio — Mọi liên kết của bạn, trong một trang",
-  description: "Tạo trang link-in-bio đẹp, nhanh, miễn phí: 20 giao diện, QR, thống kê, form thu email, ủng hộ VietQR.",
+  description: "Tạo trang link-in-bio đẹp, nhanh, miễn phí: 21 giao diện, QR, thống kê, form thu email, ủng hộ VietQR.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
 };
 

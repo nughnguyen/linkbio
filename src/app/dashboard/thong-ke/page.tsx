@@ -39,17 +39,17 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-2xl font-extrabold">Thống kê</h1><p className="text-sm text-neutral-500">{days} ngày qua</p></div>
+        <div><h1 className="text-2xl font-black">Thống kê</h1><p className="text-sm font-semibold text-neutral-500">{days} ngày qua</p></div>
         <div className="flex gap-2">
-          {[7, 30, 90].map((d) => <a key={d} href={`/dashboard/thong-ke?days=${d}`} className={`rounded-full px-4 py-2 text-sm font-semibold ${d === days ? "bg-violet-600 text-white" : "bg-white"}`}>{d} ngày</a>)}
+          {[7, 30, 90].map((d) => <a key={d} href={`/dashboard/thong-ke?days=${d}`} className={`border-2 border-black px-4 py-2 text-sm font-bold shadow-[3px_3px_0_#000] ${d === days ? "bg-black text-white" : "bg-white"}`}>{d} ngày</a>)}
           {/* Link tải file CSV, không phải điều hướng trang */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/api/subscribers?format=csv" download className="rounded-full bg-white px-4 py-2 text-sm font-semibold">Xuất email (CSV)</a>
+          <a href="/api/subscribers?format=csv" download className="border-2 border-black bg-white px-4 py-2 text-sm font-bold shadow-[3px_3px_0_#000]">Xuất email (CSV)</a>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {[["Lượt xem", views.length], ["Lượt nhấp", clicks.length], ["Tỉ lệ nhấp", `${ctr}%`], ["Ủng hộ (bấm nút)", supportClicks], ["♥ Lượt yêu thích", favCount], ["⬇ Lượt dùng mẫu", useCount]].map(([label, v]) => (
-          <div key={label as string} className="rounded-2xl bg-white p-4"><p className="text-sm text-neutral-500">{label}</p><p className="mt-1 text-3xl font-extrabold">{typeof v === "number" ? formatNumber(v) : v}</p></div>
+        {[["Lượt xem", views.length, "bg-[#FFD500]", "lg:col-span-2"], ["Lượt nhấp", clicks.length, "bg-white", ""], ["Tỉ lệ nhấp", `${ctr}%`, "bg-white", ""], ["Ủng hộ (bấm nút)", supportClicks, "bg-[#FF6EC7]", ""], ["♥ Lượt yêu thích", favCount, "bg-white", ""], ["⬇ Lượt dùng mẫu", useCount, "bg-[#22D3EE]", ""]].map(([label, v, bg, span]) => (
+          <div key={label as string} className={`${bg} ${span} border-2 border-black p-4 shadow-[4px_4px_0_#000]`}><p className="text-sm font-bold text-neutral-700">{label}</p><p className="mt-1 text-3xl font-black">{typeof v === "number" ? formatNumber(v) : v}</p></div>
         ))}
       </div>
       <p className="text-sm text-neutral-500">📧 {subs} người đăng ký nhận tin qua form.</p>
@@ -60,8 +60,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <DevicePie data={group(all, "device")} />
-        <div className="rounded-2xl bg-white p-4">
-          <p className="mb-3 font-bold">Top liên kết</p>
+        <div className="border-2 border-black bg-white p-4 shadow-[4px_4px_0_#000]">
+          <p className="mb-3 font-black">Top liên kết</p>
           <ul className="space-y-2">
             {topBlocks.map((b) => {
               const c = b.config as Record<string, unknown>;

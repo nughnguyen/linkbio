@@ -66,7 +66,7 @@ model Profile {
   coverUrl     String?
   address      String?
   openHours    String?
-  themeId      String       @default("sang-toi-gian")
+  themeId      String       @default("brutalist")
   customTheme  Json?
   gaId         String?
   metaPixelId  String?

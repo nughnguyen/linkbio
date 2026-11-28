@@ -19,6 +19,12 @@ export function publicUrl(path: string): string {
   const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   return `${base.replace(/\/$/, "")}${path}`;
 }
+/** Host hiển thị của trang (không scheme), lấy từ NEXT_PUBLIC_APP_URL; fallback linkbio.vn. */
+export function siteHost(): string {
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const host = base.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  return host || "linkbio.vn";
+}
 export function absoluteUrl(req: Request, path: string): string {
   return new URL(path, req.url).toString();
 }

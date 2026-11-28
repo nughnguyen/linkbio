@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   if (emailTaken) return jsonError("Email đã được đăng ký.", 409);
   const user = await prisma.user.create({
     data: { email, name: displayName, passwordHash: await hashPassword(password),
-      profile: { create: { username, displayName, themeId: "sang-toi-gian" } } },
+      profile: { create: { username, displayName, themeId: "brutalist" } } },
   });
   return Response.json({ id: user.id }, { status: 201 });
 }

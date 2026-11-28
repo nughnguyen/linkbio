@@ -6,7 +6,7 @@ const COLORS = ["#7C3AED", "#22D3EE", "#F59E0B", "#10B981", "#EF4444", "#EC4899"
 
 export function DailyChart({ data }: { data: Array<{ date: string; views: number; clicks: number }> }) {
   return (
-    <div className="h-64 w-full rounded-2xl bg-white p-4">
+    <div className="h-64 w-full border-2 border-black bg-white p-4 shadow-[4px_4px_0_#000]">
       <p className="mb-2 font-bold">Lượt xem & nhấp theo ngày</p>
       <ResponsiveContainer width="100%" height="85%">
         <LineChart data={data}>
@@ -24,7 +24,7 @@ export function DailyChart({ data }: { data: Array<{ date: string; views: number
 
 export function BreakdownBar({ data, title }: { data: Array<{ name: string; value: number }>; title: string }) {
   return (
-    <div className="h-64 w-full rounded-2xl bg-white p-4">
+    <div className="h-64 w-full border-2 border-black bg-white p-4 shadow-[4px_4px_0_#000]">
       <p className="mb-2 font-bold">{title}</p>
       <ResponsiveContainer width="100%" height="85%">
         <BarChart data={data} layout="vertical">
@@ -40,7 +40,7 @@ export function BreakdownBar({ data, title }: { data: Array<{ name: string; valu
 
 export function DevicePie({ data }: { data: Array<{ name: string; value: number }> }) {
   return (
-    <div className="h-64 w-full rounded-2xl bg-white p-4">
+    <div className="h-64 w-full border-2 border-black bg-white p-4 shadow-[4px_4px_0_#000]">
       <p className="mb-2 font-bold">Thiết bị</p>
       <ResponsiveContainer width="100%" height="85%">
         <PieChart>

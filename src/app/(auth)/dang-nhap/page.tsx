@@ -4,6 +4,7 @@ import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { siteHost } from "@/lib/utils";
 
 function Form() {
   const sp = useSearchParams();
@@ -30,25 +31,25 @@ function Form() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAF9F5] px-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-lg">
-        <Link href="/" className="text-2xl font-extrabold">linkbio</Link>
-        <h1 className="mt-4 text-2xl font-bold">{mode === "login" ? "Chào mừng trở lại" : "Tạo trang của bạn"}</h1>
-        <p className="mt-1 text-sm text-neutral-500">{mode === "login" ? "Đăng nhập để quản lý trang link-in-bio." : "Miễn phí — chỉ mất 1 phút."}</p>
+    <div className="flex min-h-screen items-center justify-center bg-[#FFD500] px-4 py-10">
+      <div className="w-full max-w-md border-2 border-black bg-white p-8 shadow-[8px_8px_0_#000]">
+        <Link href="/" className="inline-block bg-black px-2 py-1 text-2xl font-black text-[#FFD500]">linkbio</Link>
+        <h1 className="mt-5 text-2xl font-black">{mode === "login" ? "Chào mừng trở lại" : "Tạo trang của bạn"}</h1>
+        <p className="mt-1 text-sm font-semibold text-neutral-600">{mode === "login" ? "Đăng nhập để quản lý trang link-in-bio." : "Miễn phí — chỉ mất 1 phút."}</p>
         <form onSubmit={submit} className="mt-6 space-y-3">
           {mode === "register" && (<>
-            <input required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Tên hiển thị (vd: Minh Anh)" className="w-full rounded-xl border px-4 py-3" />
-            <div className="flex items-center rounded-xl border px-4"><span className="text-neutral-400">linkbio.vn/</span><input required value={username} onChange={(e) => setUsername(e.target.value.toLowerCase())} placeholder="username" className="w-full py-3 outline-none" /></div>
+            <input required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Tên hiển thị (vd: Minh Anh)" className="w-full border-2 border-black px-4 py-3 font-semibold outline-none focus:shadow-[4px_4px_0_#000]" />
+            <div className="flex items-center border-2 border-black px-4 focus-within:shadow-[4px_4px_0_#000]"><span className="font-bold text-neutral-500">{siteHost()}/</span><input required value={username} onChange={(e) => setUsername(e.target.value.toLowerCase())} placeholder="username" className="w-full py-3 font-semibold outline-none" /></div>
           </>)}
-          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="w-full rounded-xl border px-4 py-3" />
-          <input required type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mật khẩu (≥ 6 ký tự)" className="w-full rounded-xl border px-4 py-3" />
-          {err && <p className="text-sm font-semibold text-red-600">{err}</p>}
-          <button disabled={busy} className="w-full rounded-full bg-violet-600 py-3 font-bold text-white disabled:opacity-50">{busy ? "Đang xử lý..." : mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}</button>
+          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="w-full border-2 border-black px-4 py-3 font-semibold outline-none focus:shadow-[4px_4px_0_#000]" />
+          <input required type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mật khẩu (≥ 6 ký tự)" className="w-full border-2 border-black px-4 py-3 font-semibold outline-none focus:shadow-[4px_4px_0_#000]" />
+          {err && <p className="border-2 border-black bg-red-100 px-3 py-2 text-sm font-bold text-red-700">{err}</p>}
+          <button disabled={busy} className="w-full border-2 border-black bg-[#FFD500] py-3 font-black text-black shadow-[4px_4px_0_#000] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#000] disabled:opacity-50">{busy ? "Đang xử lý..." : mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}</button>
         </form>
-        <button onClick={() => signIn("google", { callbackUrl: "/dashboard/lien-ket" })} className="mt-3 w-full rounded-full border py-3 font-semibold">Tiếp tục với Google</button>
-        <p className="mt-4 text-center text-sm text-neutral-500">
+        <button onClick={() => signIn("google", { callbackUrl: "/dashboard/lien-ket" })} className="mt-3 w-full border-2 border-black bg-white py-3 font-bold shadow-[4px_4px_0_#000] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#000]">Tiếp tục với Google</button>
+        <p className="mt-4 text-center text-sm font-semibold text-neutral-600">
           {mode === "login" ? "Chưa có tài khoản? " : "Đã có tài khoản? "}
-          <button onClick={() => setMode(mode === "login" ? "register" : "login")} className="font-semibold text-violet-600 underline">{mode === "login" ? "Đăng ký" : "Đăng nhập"}</button>
+          <button onClick={() => setMode(mode === "login" ? "register" : "login")} className="font-black text-black underline">{mode === "login" ? "Đăng ký" : "Đăng nhập"}</button>
         </p>
       </div>
     </div>

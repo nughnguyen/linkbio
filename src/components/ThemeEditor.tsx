@@ -1,4 +1,4 @@
-// Trình chỉnh giao diện: 20 preset + chỉnh từng token theo nhóm có thể cuộn
+// Trình chỉnh giao diện: 21 preset + chỉnh từng token theo nhóm có thể cuộn
 // (Màu, Font, Nền, Nút, Avatar, Hiệu ứng, Âm thanh, Nhạc, Bố cục) + xem trước live.
 // Nút Random theme + Đặt lại + lưu tối đa 5 theme riêng (đặt tên, đổi qua lại, xóa).
 "use client";
@@ -9,18 +9,19 @@ import {
   ACCENT_SUGGESTIONS, randomTheme, coverCss, type ThemeToken,
 } from "@/lib/theme";
 import { playClickSound } from "@/lib/sound";
+import { publicUrl } from "@/lib/utils";
 import PublicProfile, { type PublicProfileData } from "./PublicProfile";
 import type { BlockDTO } from "./BlockRenderer";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <label className="block text-sm"><span className="mb-1 block font-semibold text-neutral-600">{label}</span>{children}</label>;
 }
-const inputCls = "w-full rounded-xl border px-3 py-2 bg-white";
+const inputCls = "w-full border-2 border-black px-3 py-2 bg-white outline-none focus:shadow-[3px_3px_0_#000]";
 const checkCls = "h-5 w-5 accent-violet-600";
 
 function Section({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   return (
-    <details open={defaultOpen} className="rounded-2xl bg-white p-4">
+    <details open={defaultOpen} className="border-2 border-black bg-white p-4 shadow-[4px_4px_0_#000]">
       <summary className="cursor-pointer text-base font-bold">{title}</summary>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div>
     </details>
@@ -72,7 +73,7 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {PRESETS.map((p) => (
-              <button key={p.id} onClick={() => setTheme(p)} className={`overflow-hidden rounded-2xl border-2 text-left ${theme.id === p.id ? "border-violet-600" : "border-transparent"}`}>
+              <button key={p.id} onClick={() => setTheme(p)} className={`overflow-hidden border-2 text-left ${theme.id === p.id ? "border-black shadow-[4px_4px_0_#000]" : "border-black/60 hover:shadow-[3px_3px_0_#000]"}`}>
                 <div className="h-16" style={{ background: coverCss(p) }}>
                   <div className="mx-auto h-8 w-8 translate-y-8 rounded-full" style={{ background: p.colors.accent }} />
                 </div>
@@ -270,13 +271,13 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
           )}
         </section>
 
-        <button onClick={save} disabled={saving} className="w-full rounded-full bg-violet-600 py-3 font-bold text-white disabled:opacity-50">{saving ? "Đang lưu..." : "Lưu giao diện"}</button>
+        <button onClick={save} disabled={saving} className="w-full border-2 border-black bg-[#FFD500] py-3 font-black shadow-[4px_4px_0_#000] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#000] disabled:opacity-50">{saving ? "Đang lưu..." : "Lưu giao diện"}</button>
         {msg && <p className="text-center text-sm font-semibold text-green-600">{msg}</p>}
       </div>
       <div className="h-fit xl:sticky xl:top-6">
         <p className="mb-2 text-sm font-semibold text-neutral-500">Xem trước trực tiếp — thử bấm link, nút nhạc, đổi hiệu ứng để xem ngay</p>
         <div className="overflow-hidden rounded-[28px] border shadow-xl">
-          <PublicProfile profile={profile} blocks={blocks.map((b) => ({ ...b, isVisible: true, startsAt: null, endsAt: null, isPinned: false }))} theme={theme} url={`https://linkbio.vn/${profile.username}`} />
+          <PublicProfile profile={profile} blocks={blocks.map((b) => ({ ...b, isVisible: true, startsAt: null, endsAt: null, isPinned: false }))} theme={theme} url={publicUrl(`/${profile.username}`)} />
         </div>
       </div>
     </div>

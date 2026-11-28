@@ -1,6 +1,6 @@
 // Linkbio — Theme engine: theme là JSON token, KHÔNG hard-code CSS theo mẫu.
 // Mọi màu/font/cover/avatar/nút/bố cục/hiệu ứng/nhạc/âm thanh đều suy ra từ token.
-// 20 preset, 10 font, 12 kiểu nút — tất cả đều FREE, không khóa (isVip chỉ là flag kiến trúc cho phase sau).
+// 21 preset, 10 font, 12 kiểu nút — tất cả đều FREE, không khóa (isVip chỉ là flag kiến trúc cho phase sau).
 import { z } from "zod";
 
 export const FONT_FAMILIES = {
@@ -168,6 +168,17 @@ export const PRESETS: ThemeToken[] = [
     radius: 0, divider: { style: "line" }, spacing: "comfortable",
     layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 0 },
     effects: { animation: "none", clickEffect: "scale", touchEffect: false, hoverEffect: "none", speed: "fast" },
+    background: { animation: "grid", speed: "normal" },
+    align: "center", social: { style: "square" } }),
+  base({ id: "brutalist", name: "Brutalist",
+    colors: { background: "#FFF9DB", surface: "#FFFFFF", text: "#000000", muted: "#5A5A5A", accent: "#FF5C00", accentText: "#FFFFFF", accent2: "#FFD500" },
+    font: { family: "space-grotesk", headingWeight: 800, bodyWeight: 700, uppercase: true, letterSpacing: 0.02 },
+    cover: { type: "pattern", color: "#FFD500", color2: "#000000", pattern: "grid" },
+    avatar: { shape: "square", ring: true, ringColor: "#000000", ringWidth: 3 },
+    link: { style: "brutalist", radius: 0, background: "#FFD500", textColor: "#000000", borderColor: "#000000", shadow: true },
+    radius: 0, divider: { style: "line" }, spacing: "comfortable",
+    layout: { avatarPosition: "center", columns: 1, socialLayout: "row", cardRadius: 0 },
+    effects: { animation: "pop", clickEffect: "scale", touchEffect: true, hoverEffect: "none", speed: "fast" },
     background: { animation: "grid", speed: "normal" },
     align: "center", social: { style: "square" } }),
   base({ id: "toi-sang", name: "Tối sang",

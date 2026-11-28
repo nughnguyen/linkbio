@@ -3,6 +3,7 @@
 import { useState } from "react";
 import LinkList, { type LinkItem } from "@/components/LinkList";
 import { BLOCK_TYPES, type BlockType } from "@/lib/validation";
+import { siteHost } from "@/lib/utils";
 
 type BlockRow = { id: string; type: string; config: Record<string, unknown>; isVisible: boolean; isPinned: boolean; clicks: number };
 
@@ -112,16 +113,16 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">Liên kết</h1>
-          <p className="text-sm text-neutral-500">linkbio.vn/{username} — kéo thả để sắp xếp (mobile: nút ▲ ▼)</p>
+          <h1 className="text-2xl font-black">Liên kết</h1>
+          <p className="text-sm font-semibold text-neutral-500">{siteHost()}/{username} — kéo thả để sắp xếp (mobile: nút ▲ ▼)</p>
         </div>
-        <button onClick={openAdd} className="rounded-full bg-violet-600 px-5 py-2.5 font-bold text-white">+ Thêm liên kết</button>
+        <button onClick={openAdd} className="border-2 border-black bg-[#FFD500] px-5 py-2.5 font-black shadow-[4px_4px_0_#000] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#000]">+ Thêm liên kết</button>
       </div>
       {msg && <p className="text-sm font-semibold text-green-600">{msg}</p>}
       <LinkList initial={listItems} onReorder={reorder} onToggle={toggle} onEdit={openEdit} onDelete={remove} />
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setFormOpen(false)}>
-          <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 sm:rounded-3xl">
+          <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="max-h-[90vh] w-full max-w-lg overflow-y-auto border-2 border-black bg-white p-6 shadow-[8px_8px_0_#000]">
             <h2 className="text-lg font-bold">{editing ? "Sửa block" : "Thêm block mới"}</h2>
             <div className="mt-4 space-y-3">
               <label className="block text-sm font-semibold">Loại block
@@ -146,8 +147,8 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
               </div>
             </div>
             <div className="mt-5 flex gap-2">
-              <button type="submit" className="flex-1 rounded-full bg-violet-600 py-3 font-bold text-white">Lưu</button>
-              <button type="button" onClick={() => setFormOpen(false)} className="rounded-full bg-neutral-100 px-6 py-3 font-semibold">Hủy</button>
+              <button type="submit" className="flex-1 border-2 border-black bg-[#FFD500] py-3 font-black shadow-[4px_4px_0_#000] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#000]">Lưu</button>
+              <button type="button" onClick={() => setFormOpen(false)} className="border-2 border-black bg-white px-6 py-3 font-bold shadow-[4px_4px_0_#000]">Hủy</button>
             </div>
           </form>
         </div>

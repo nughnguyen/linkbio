@@ -13,7 +13,7 @@ function Row({ item, onToggle, onEdit, onDelete, onMove, isFirst, isLast }: {
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ${isDragging ? "opacity-50" : ""}`}>
+    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`flex items-center gap-3 border-2 border-black bg-white p-4 shadow-[3px_3px_0_#000] ${isDragging ? "opacity-50" : ""}`}>
       <button {...attributes} {...listeners} aria-label="Kéo để sắp xếp" className="hidden cursor-grab touch-none text-neutral-400 sm:block">⋮⋮</button>
       <div className="flex flex-col sm:hidden">
         <button onClick={() => onMove(item.id, -1)} disabled={isFirst} aria-label="Lên" className="px-1 disabled:opacity-30">▲</button>
@@ -23,8 +23,8 @@ function Row({ item, onToggle, onEdit, onDelete, onMove, isFirst, isLast }: {
         <p className="truncate font-bold">{item.isPinned ? "📌 " : ""}{item.title}</p>
         <p className="truncate text-sm text-neutral-500">{item.subtitle} · {item.clicks} nhấp</p>
       </div>
-      <button onClick={() => onEdit(item)} className="rounded-full bg-neutral-100 px-3 py-1.5 text-sm font-semibold">Sửa</button>
-      <button onClick={() => onDelete(item.id)} aria-label="Xóa" className="rounded-full bg-red-50 px-3 py-1.5 text-sm font-semibold text-red-600">Xóa</button>
+      <button onClick={() => onEdit(item)} className="border-2 border-black bg-white px-3 py-1.5 text-sm font-bold shadow-[2px_2px_0_#000]">Sửa</button>
+      <button onClick={() => onDelete(item.id)} aria-label="Xóa" className="border-2 border-black bg-red-100 px-3 py-1.5 text-sm font-bold text-red-600 shadow-[2px_2px_0_#000]">Xóa</button>
       <button role="switch" aria-checked={item.isVisible} onClick={() => onToggle(item.id, !item.isVisible)}
         className={`h-7 w-12 shrink-0 rounded-full p-1 transition ${item.isVisible ? "bg-violet-600" : "bg-neutral-300"}`}>
         <span className={`block h-5 w-5 rounded-full bg-white transition ${item.isVisible ? "translate-x-5" : ""}`} />

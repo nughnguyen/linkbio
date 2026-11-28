@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { PRESETS, FONT_FAMILIES, LINK_STYLES, ANIMATIONS, CLICK_EFFECTS, BG_ANIMATIONS, getPreset, resolveTheme, themeToCssVars, coverCss, linkStyleClass, randomTheme } from "./theme";
 
 describe("theme engine", () => {
-  it("có đủ 20 preset, id duy nhất, đều free", () => {
-    expect(PRESETS).toHaveLength(20);
-    expect(new Set(PRESETS.map((p) => p.id)).size).toBe(20);
+  it("có đủ 21 preset, id duy nhất, đều free", () => {
+    expect(PRESETS).toHaveLength(21);
+    expect(new Set(PRESETS.map((p) => p.id)).size).toBe(21);
     expect(PRESETS.every((p) => p.isVip !== true)).toBe(true);
   });
   it("10 font, 12 kiểu nút, 8 animation, 7 click effect, 9 background động", () => {
@@ -21,12 +21,12 @@ describe("theme engine", () => {
     expect(t.sound.enabled).toBe(false);
     expect(t.effects.touchEffect).toBe(true);
   });
-  it("randomTheme trả 1 trong 20 preset", () => {
+  it("randomTheme trả 1 trong 21 preset", () => {
     const t = randomTheme();
     expect(PRESETS.some((p) => p.id === t.id)).toBe(true);
   });
-  it("4 preset gốc phải có mặt", () => {
-    for (const id of ["sang-toi-gian", "neon-toi", "keo-pastel", "brutalist-vang"]) {
+  it("5 preset gốc phải có mặt", () => {
+    for (const id of ["sang-toi-gian", "neon-toi", "keo-pastel", "brutalist-vang", "brutalist"]) {
       expect(PRESETS.some((p) => p.id === id)).toBe(true);
     }
   });
@@ -58,8 +58,10 @@ describe("theme engine", () => {
     expect(coverCss({ ...PRESETS[0], cover: { ...PRESETS[0].cover, type: "image", imageUrl: "https://x/y.jpg" } })).toContain("url(https://x/y.jpg)");
   });
   it("linkStyleClass map đúng 9 kiểu nút", () => {
-    expect(linkStyleClass(PRESETS[0])).toContain("lb-link-fill");
-    expect(linkStyleClass(PRESETS[3])).toContain("lb-link-brutalist");
-    expect(linkStyleClass(PRESETS[7])).toContain("lb-link-glass");
+    const byId = (id: string) => PRESETS.find((p) => p.id === id) ?? PRESETS[0];
+    expect(linkStyleClass(byId("sang-toi-gian"))).toContain("lb-link-fill");
+    expect(linkStyleClass(byId("brutalist-vang"))).toContain("lb-link-brutalist");
+    expect(linkStyleClass(byId("brutalist"))).toContain("lb-link-brutalist");
+    expect(linkStyleClass(byId("hoang-hon"))).toContain("lb-link-glass");
   });
 });
