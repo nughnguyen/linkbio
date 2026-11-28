@@ -25,7 +25,10 @@ export function vietQrDynamicUrl(cfg: BankConfig, amount: number, template = "pa
   return `https://img.vietqr.io/image/${cfg.bankId}-${cfg.accountNo}-${template}.svg?${q.toString()}`;
 }
 
-/** Bank config ưu tiên: Cài đặt của user → env BANK_ID/BANK_ACCOUNT_NO/BANK_ACCOUNT_NAME. */
+/** Bank config: mọi lượt ủng hộ đều về NGÂN HÀNG ADMIN từ env
+ *  BANK_ID/BANK_ACCOUNT_NO/BANK_ACCOUNT_NAME. userCfg là đường cũ (cấu hình
+ *  riêng của từng user) — không còn dùng để sinh QR nữa, giữ tham số cho
+ *  tương thích; chỉ truyền undefined để lấy ngân hàng admin. */
 export function resolveBankConfig(userCfg?: { bank?: string | null; accountNumber?: string | null; accountName?: string | null }): BankConfig | null {
   const bankId = userCfg?.bank || process.env.BANK_ID || "";
   const accountNo = userCfg?.accountNumber || process.env.BANK_ACCOUNT_NO || "";

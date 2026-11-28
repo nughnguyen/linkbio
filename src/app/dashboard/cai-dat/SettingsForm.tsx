@@ -1,5 +1,8 @@
 "use client";
-// Cài đặt: hồ sơ, username (kiểm tra trùng), tên miền riêng, pixel/UTM, Ủng hộ, xóa tài khoản.
+// Cài đặt: hồ sơ, username (kiểm tra trùng), tên miền riêng, pixel/UTM, webhook iPhone, xóa tài khoản.
+// LƯU Ý: không còn mục cấu hình Ủng hộ — mọi nút Ủng hộ trên mọi trang công khai
+// đều dùng mã QR của NHÀ PHÁT TRIỂN (ngân hàng admin từ env BANK_*), user không
+// tự chỉnh được mã donate nữa.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/validation";
@@ -9,7 +12,6 @@ type Profile = {
   username: string; displayName: string; bio: string | null; avatarUrl: string | null; coverUrl: string | null;
   address: string | null; openHours: string | null; gaId: string | null; metaPixelId: string | null;
   tiktokPixelId: string | null; customDomain: string | null;
-  supportConfig: { enabled?: boolean; bank?: string | null; accountNumber?: string | null; accountName?: string | null; momo?: string | null; momoName?: string | null; vietQrUrl?: string | null; note?: string | null } | null;
   isPublic: boolean; showInCommunity: boolean; category: string | null; tags: string[];
 };
 
@@ -45,7 +47,6 @@ function ImageField({ label, value, onChange, onUpload, busy, status }: {
 export default function SettingsForm({ initial }: { initial: Profile }) {
   const router = useRouter();
   const [f, setF] = useState<Profile>(initial);
-  const [sup, setSup] = useState(initial.supportConfig ?? { enabled: false });
   const [msg, setMsg] = useState(""); const [userCheck, setUserCheck] = useState("");
   const [tagsText, setTagsText] = useState((initial.tags ?? []).join(", "));
   // Trạng thái cấu hình webhook iPhone (không hiện key thật).
@@ -91,7 +92,7 @@ export default function SettingsForm({ initial }: { initial: Profile }) {
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    const r = await fetch("/api/profiles", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, tags: tagsText.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 10), supportConfig: sup }) });
+    const r = await fetch("/api/profiles", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, tags: tagsText.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 10) }) });
     const d = await r.json().catch(() => ({}));
     setMsg(r.ok ? "Đã lưu cài đặt ✓" : (d.error ?? "Lưu thất bại"));
     if (r.ok) router.refresh();
@@ -150,23 +151,6 @@ export default function SettingsForm({ initial }: { initial: Profile }) {
           <label className="text-sm font-semibold">Google Analytics (G-...)<input value={f.gaId ?? ""} onChange={(e) => set("gaId", e.target.value)} className={inputCls} /></label>
           <label className="text-sm font-semibold">Meta Pixel ID<input value={f.metaPixelId ?? ""} onChange={(e) => set("metaPixelId", e.target.value)} className={inputCls} /></label>
           <label className="text-sm font-semibold">TikTok Pixel ID<input value={f.tiktokPixelId ?? ""} onChange={(e) => set("tiktokPixelId", e.target.value)} className={inputCls} /></label>
-        </div>
-      </section>
-
-      <section className="mm-card mm-card-sm p-5">
-        <h2 className="font-bold">♥ Ủng hộ — cấu hình nút “Ủng hộ” trên trang của bạn</h2>
-        <p className="mt-1 text-sm text-[#6E6A7A]">Điền thông tin CỦA BẠN. Để trống là nút không hiện. GumballZ Bio không tự điền số tài khoản nào.</p>
-        <label className="mt-3 flex min-h-11 items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={Boolean(sup.enabled)} onChange={(e) => setSup((s) => ({ ...s, enabled: e.target.checked }))} className="h-5 w-5 shrink-0 accent-[#FF5FA2]" /> Bật nút Ủng hộ trên trang công khai
-        </label>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="text-sm font-semibold">Ngân hàng (mã VietQR, vd: OCB, VCB, TCB)<input value={sup.bank ?? ""} onChange={(e) => setSup((s) => ({ ...s, bank: e.target.value.toUpperCase() }))} className={inputCls} /></label>
-          <label className="text-sm font-semibold">Số tài khoản<input value={sup.accountNumber ?? ""} onChange={(e) => setSup((s) => ({ ...s, accountNumber: e.target.value }))} className={inputCls} /></label>
-          <label className="text-sm font-semibold">Tên chủ TK<input value={sup.accountName ?? ""} onChange={(e) => setSup((s) => ({ ...s, accountName: e.target.value }))} className={inputCls} /></label>
-          <label className="text-sm font-semibold">Số MoMo<input value={sup.momo ?? ""} onChange={(e) => setSup((s) => ({ ...s, momo: e.target.value }))} className={inputCls} /></label>
-          <label className="text-sm font-semibold">Tên MoMo<input value={sup.momoName ?? ""} onChange={(e) => setSup((s) => ({ ...s, momoName: e.target.value }))} className={inputCls} /></label>
-          <label className="text-sm font-semibold">Ảnh QR VietQR (URL, tùy chọn)<input value={sup.vietQrUrl ?? ""} onChange={(e) => setSup((s) => ({ ...s, vietQrUrl: e.target.value }))} placeholder="https://... (để trống sẽ tự sinh từ ngân hàng + số TK)" className={inputCls} /></label>
-          <label className="text-sm font-semibold sm:col-span-2">Lời cảm ơn<input value={sup.note ?? ""} onChange={(e) => setSup((s) => ({ ...s, note: e.target.value }))} placeholder="Cảm ơn bạn đã ủng hộ!" className={inputCls} /></label>
         </div>
       </section>
 

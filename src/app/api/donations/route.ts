@@ -22,17 +22,15 @@ export async function POST(req: Request) {
   const amount = donationAmountSchema.safeParse(parsed.data.amount);
   if (!amount.success) return jsonError(amount.error.issues[0]?.message ?? "Số tiền không hợp lệ");
   const profileId = parsed.data.profileId;
-  let bank;
-  let profile: { id: string; supportConfig: unknown } | null = null;
+  let profile: { id: string } | null = null;
   if (profileId) {
-    profile = await prisma.profile.findUnique({ where: { id: profileId } });
+    profile = await prisma.profile.findUnique({ where: { id: profileId }, select: { id: true } });
     if (!profile) return jsonError("Trang không tồn tại.", 404);
-    bank = resolveBankConfig((profile.supportConfig as { bank?: string | null; accountNumber?: string | null; accountName?: string | null } | null) ?? undefined);
-  } else {
-    // Ủng hộ admin (footer): ngân hàng của chủ site từ env BANK_*.
-    bank = resolveBankConfig(undefined);
   }
-  if (!bank) return jsonError("Chủ trang chưa cấu hình ngân hàng nhận ủng hộ.", 503);
+  // Mọi lượt ủng hộ (kể cả từ trang công khai của user khác) đều về NGÂN HÀNG
+  // ADMIN từ env BANK_* — không đọc supportConfig của chủ trang nữa.
+  const bank = resolveBankConfig(undefined);
+  if (!bank) return jsonError("Nhà phát triển chưa cấu hình ngân hàng nhận ủng hộ.", 503);
   const code = newDonationCode(); // mã nội bộ (DB unique + đối chiếu QR cũ); KHÔNG đưa vào nội dung CK nữa.
   const donation = await prisma.donation.create({
     data: { profileId: profile?.id ?? null, code, amount: amount.data, status: "pending", description: DONATION_CONTENT },

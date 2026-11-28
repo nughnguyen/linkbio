@@ -20,7 +20,6 @@ export default async function SettingsPage() {
         customDomain: domain?.domain ?? null,
         isPublic: p.isPublic, showInCommunity: p.showInCommunity,
         category: p.category, tags: p.tags,
-        supportConfig: (p.supportConfig as never) ?? null,
       }} />
     </div>
   );

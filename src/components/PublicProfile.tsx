@@ -15,15 +15,16 @@ import QRCode from "./QRCode";
 import FavoriteButton from "./FavoriteButton";
 import { EffectsProvider } from "./Effects";
 import ViewTracker from "./ViewTracker";
-import type { SupportConfig } from "@/lib/validation";
+import LiveBlocksRefresh from "./LiveBlocksRefresh";
+import type { BankConfig } from "@/lib/donation";
 
 export type PublicProfileData = {
   id: string; username: string; displayName: string; bio: string | null;
   avatarUrl: string | null; coverUrl: string | null; address: string | null;
-  verified: boolean; supportConfig: SupportConfig | null;
+  verified: boolean;
 };
 
-export default function PublicProfile({ profile, blocks, theme, url, viewCount = 0, favoriteCount = 0, favorited = false, loggedIn = false, compact = false }: {
+export default function PublicProfile({ profile, blocks, theme, url, viewCount = 0, favoriteCount = 0, favorited = false, loggedIn = false, compact = false, authorBank = null }: {
   profile: PublicProfileData;
   blocks: Array<BlockDTO & { isVisible: boolean; startsAt: Date | null; endsAt: Date | null; isPinned: boolean }>;
   theme: ThemeToken; url: string;
@@ -31,6 +32,9 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
   // compact: dùng trong khung xem trước của ThemeEditor — ẩn panel QR/chia sẻ
   // bên cạnh (rộng 256px) để khung điện thoại không bị bóp trong cột preview hẹp.
   compact?: boolean;
+  // Ngân hàng ADMIN (env BANK_*) — mọi nút Ủng hộ trên trang này đều dùng mã QR
+  // của nhà phát triển; user không tự chỉnh được mã donate nữa.
+  authorBank?: BankConfig | null;
 }) {
   const vars = themeToCssVars(theme);
   const active = blocks.filter((b) => isBlockActive(b)).sort((a, b) => Number(b.isPinned) - Number(a.isPinned));
@@ -46,6 +50,9 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
   return (
     <EffectsProvider theme={theme}>
       <ViewTracker profileId={profile.id} />
+      {/* Đồng bộ live: KHÔNG gắn khi compact (xem trước trong ThemeEditor) để
+          refresh không chạm tới trang dashboard đang chỉnh theme. */}
+      {!compact && <LiveBlocksRefresh username={profile.username} />}
       <div className={`relative overflow-hidden ${compact ? "" : "min-h-screen"}`} style={{ background: "var(--lb-bg)", color: "var(--lb-text)", fontFamily: "var(--lb-font)", ...vars } as React.CSSProperties}>
         <div className="relative mx-auto flex max-w-5xl justify-center gap-8 px-3 py-0 lg:py-8">
           <main className="relative w-full max-w-[480px] overflow-hidden rounded-none shadow-none sm:my-0 lg:rounded-[28px] lg:shadow-2xl" style={{ background: "var(--lb-bg)" }}>
@@ -69,18 +76,18 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
                 <div className="mt-4"><ShareButtons url={url} title={`${profile.displayName} — GumballZ Bio`} /></div>
                 {socials.length > 0 && (
                   <div className={`mt-5 flex gap-3 ${socialCol ? "flex-col items-center" : "flex-row flex-wrap justify-center"}`}>
-                    {socials.map((b) => <BlockRenderer key={b.id} block={b} theme={theme} username={profile.username} />)}
+                    {socials.map((b) => <BlockRenderer key={b.id} block={b} theme={theme} authorBank={authorBank} />)}
                   </div>
                 )}
                 <div className={`mt-5 grid ${twoCol ? "sm:grid-cols-2" : "grid-cols-1"} ${entranceClass(theme)} ${hoverClass(theme)}`} style={{ gap: "var(--lb-gap)" }}>
                   {rest.map((b, i) => (
                     <div key={b.id} style={{ "--lb-anim-index": i } as React.CSSProperties}>
-                      <BlockRenderer block={b} theme={theme} username={profile.username} />
+                      <BlockRenderer block={b} theme={theme} authorBank={authorBank} />
                     </div>
                   ))}
                 </div>
                 <div className="mt-6">
-                  <SupportButton config={profile.supportConfig} username={profile.username} profileId={profile.id} label="♥ Ủng hộ" variant="small" />
+                  <SupportButton bank={authorBank ?? null} profileId={profile.id} label="♥ Ủng hộ" variant="small" />
                 </div>
                 <div className="mt-8">
                   <div className="rounded-3xl p-5 text-center shadow-sm" style={{ background: "var(--lb-surface)" }}>

@@ -105,7 +105,7 @@ export const blockConfigSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("link"), title: z.string().min(1).max(80), url: safeUrl, thumbnailUrl: safeUrl.optional().or(z.literal("")), utm: z.boolean().optional(), color: hex.optional(), badge: z.enum(["Mới", "Hot", "Giảm giá"]).optional(), icon: z.string().max(8).optional(), effect: z.string().max(20).optional() }),
   z.object({ type: z.literal("card"), title: z.string().min(1).max(80), subtitle: z.string().max(120).optional(), url: safeUrl, imageUrl: safeUrl.optional().or(z.literal("")), price: z.string().max(30).optional() }),
   z.object({ type: z.literal("social"), platform: z.enum(["instagram", "tiktok", "youtube", "facebook", "x", "zalo", "whatsapp", "telegram", "messenger", "linkedin", "github", "spotify"]), handle: z.string().min(1).max(100), url: safeUrl }),
-  z.object({ type: z.literal("divider"), label: z.string().max(60).optional() }),
+  z.object({ type: z.literal("divider"), label: z.string().max(60).optional(), style: z.enum(["solid", "dashed", "dotted", "double", "dots", "stars", "label"]).optional() }),
   z.object({ type: z.literal("text"), content: z.string().min(1).max(2000) }),
   z.object({ type: z.literal("map"), address: z.string().min(1).max(200), openHours: z.string().max(100).optional(), mapsUrl: safeUrl.optional().or(z.literal("")) }),
   z.object({ type: z.literal("embed"), provider: z.enum(["youtube", "spotify", "tiktok", "soundcloud"]), url: safeUrl }),

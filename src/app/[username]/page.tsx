@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { resolveTheme } from "@/lib/theme";
+import { resolveBankConfig } from "@/lib/donation";
 import { publicUrl } from "@/lib/utils";
 import PublicProfile from "@/components/PublicProfile";
 
@@ -47,14 +48,17 @@ export default async function PublicPage({ params }: { params: Promise<{ usernam
     session?.user?.id ? prisma.favorite.findUnique({ where: { userId_profileId: { userId: session.user.id, profileId: profile.id } } }).then(Boolean) : Promise.resolve(false),
   ]);
   const theme = resolveTheme(profile.themeId, profile.customTheme);
+  // Ngân hàng ADMIN (env BANK_*) — mọi nút Ủng hộ trên trang này (kể cả block
+  // Tip) đều dùng mã QR của nhà phát triển; không dùng supportConfig của chủ trang nữa.
+  const authorBank = resolveBankConfig(undefined);
   return (
     <PublicProfile
       profile={{
         id: profile.id, username: profile.username, displayName: profile.displayName,
         bio: profile.bio, avatarUrl: profile.avatarUrl, coverUrl: profile.coverUrl,
         address: profile.address, verified: profile.verified,
-        supportConfig: (profile.supportConfig as never) ?? null,
       }}
+      authorBank={authorBank}
       blocks={profile.blocks.map((b) => ({ id: b.id, type: b.type, config: b.config as Record<string, unknown>, profileId: b.profileId, isVisible: b.isVisible, startsAt: b.startsAt, endsAt: b.endsAt, isPinned: b.isPinned }))}
       theme={theme}
       url={publicUrl(`/${profile.username}`)}

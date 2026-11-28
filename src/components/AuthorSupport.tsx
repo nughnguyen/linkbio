@@ -5,11 +5,11 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { SupportModal } from "./SupportButton";
-import type { SupportConfig } from "@/lib/validation";
+import type { BankConfig } from "@/lib/donation";
 
 export default function AuthorSupport({ className = "", label = "GumballZ" }: { className?: string; label?: string }) {
   const [open, setOpen] = useState(false);
-  const [config, setConfig] = useState<SupportConfig>({ enabled: true });
+  const [bank, setBank] = useState<BankConfig | null>(null);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export default function AuthorSupport({ className = "", label = "GumballZ" }: { 
       .then((r) => r.json())
       .then((d) => {
         if (d.enabled) {
-          setConfig({ enabled: true, bank: d.bank, accountNumber: d.accountNumber, accountName: d.accountName });
+          setBank({ bankId: d.bank, accountNo: d.accountNumber, accountName: d.accountName });
         }
       })
       .catch(() => {});
@@ -28,7 +28,7 @@ export default function AuthorSupport({ className = "", label = "GumballZ" }: { 
       <button type="button" onClick={() => setOpen(true)} className={className}>
         {label}
       </button>
-      {open && <SupportModal config={config} username="GumballZ" author onClose={close} />}
+      {open && <SupportModal bank={bank} author onClose={close} />}
     </>
   );
 }

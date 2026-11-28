@@ -177,12 +177,14 @@ export function useEffects(): EffectsCtx {
   return ctx;
 }
 
-/** Bấm link: phát hiệu ứng + âm thanh rồi mới đi qua /r/{blockId} (delay ~240ms, bỏ qua khi bấm chuột giữa/phím tắt). */
-export function handleEffectClick(e: React.MouseEvent<HTMLAnchorElement>, theme: ThemeToken, soundOn: boolean, href: string): void {
+/** Bấm link: phát hiệu ứng + âm thanh rồi mới đi qua /r/{blockId} (delay ~240ms, bỏ qua khi bấm chuột giữa/phím tắt).
+    effectOverride: hiệu ứng riêng của block (vd link có field effect) thắng hiệu ứng của theme. */
+export function handleEffectClick(e: React.MouseEvent<HTMLAnchorElement>, theme: ThemeToken, soundOn: boolean, href: string, effectOverride?: ClickEffectId): void {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-  if (theme.effects.clickEffect === "none" && !(theme.sound.enabled && soundOn)) return;
+  const effect = effectOverride ?? theme.effects.clickEffect;
+  if (effect === "none" && !(theme.sound.enabled && soundOn)) return;
   e.preventDefault();
-  spawnClickEffect(e, theme.effects.clickEffect);
+  spawnClickEffect(e, effect);
   if (theme.sound.enabled && soundOn) playClickSound(theme.sound.clickSound, theme.sound.volume);
   setTimeout(() => { window.location.href = href; }, 240);
 }

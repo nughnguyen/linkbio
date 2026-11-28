@@ -1,6 +1,6 @@
 "use client";
 // Danh sách liên kết: kéo thả dnd-kit (desktop) + nút lên/xuống (mobile), bật/tắt, sửa, xóa — optimistic update.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, SortableContext, verticalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -47,6 +47,22 @@ export default function LinkList({ initial, onReorder, onToggle, onEdit, onDelet
   onDelete: (id: string) => void;
 }) {
   const [items, setItems] = useState(initial);
+  // Đồng bộ khi parent (LinkManager) thêm/sửa/xóa/bật-tắt: useState(initial) chỉ
+  // lấy giá trị lần đầu, nên không có effect này thì block mới lưu xong không hiện
+  // trong danh sách tới khi refresh (đã đo thật). So sánh nội dung để không phá
+  // thứ tự kéo-thả local khi parent chỉ re-render. setTimeout để qua lint rule
+  // set-state-in-effect (như SettingsForm/ModalPortal).
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setItems((cur) => {
+        const same = cur.length === initial.length && cur.every((c, i) =>
+          c.id === initial[i].id && c.title === initial[i].title && c.subtitle === initial[i].subtitle &&
+          c.isVisible === initial[i].isVisible && c.isPinned === initial[i].isPinned && c.clicks === initial[i].clicks);
+        return same ? cur : initial;
+      });
+    }, 0);
+    return () => clearTimeout(t);
+  }, [initial]);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const handleDragEnd = (e: DragEndEvent) => {
     const { active, over } = e;

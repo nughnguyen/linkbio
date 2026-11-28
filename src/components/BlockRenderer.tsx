@@ -3,10 +3,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { ThemeToken } from "@/lib/theme";
-import { linkStyleClass } from "@/lib/theme";
+import { linkStyleClass, CLICK_EFFECTS, type ClickEffectId } from "@/lib/theme";
 import SupportButton from "@/components/SupportButton";
 import { handleEffectClick, useEffects } from "@/components/Effects";
-import type { SupportConfig } from "@/lib/validation";
+import type { BankConfig } from "@/lib/donation";
 
 export type BlockDTO = { id: string; type: string; config: Record<string, unknown>; profileId?: string };
 
@@ -41,7 +41,7 @@ function embedUrl(provider: string, url: string): string | null {
   } catch { return null; }
 }
 
-function Countdown({ targetAt, title }: { targetAt: string; title: string }) {
+function Countdown({ targetAt, title, note }: { targetAt: string; title: string; note?: string }) {
   const [left, setLeft] = useState("");
   useEffect(() => {
     const tick = () => {
@@ -53,7 +53,7 @@ function Countdown({ targetAt, title }: { targetAt: string; title: string }) {
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, [targetAt]);
-  return <div className="rounded-2xl bg-black/5 p-4 text-center"><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-lg font-bold tabular-nums">{left}</p></div>;
+  return <div className="rounded-2xl bg-black/5 p-4 text-center"><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-lg font-bold tabular-nums">{left}</p>{note ? <p className="mt-1 text-sm opacity-70">{note}</p> : null}</div>;
 }
 
 function SubscribeForm({ profileId, title, description, collectPhone, buttonText }: { profileId?: string; title: string; description?: string; collectPhone?: boolean; buttonText?: string }) {
@@ -74,11 +74,11 @@ function SubscribeForm({ profileId, title, description, collectPhone, buttonText
   );
 }
 
-export default function BlockRenderer({ block, theme, username }: { block: BlockDTO; theme: ThemeToken; username: string }) {
+export default function BlockRenderer({ block, theme, authorBank = null }: { block: BlockDTO; theme: ThemeToken; authorBank?: BankConfig | null }) {
   const { soundOn } = useEffects();
   const c = block.config as Record<string, string | number | boolean | string[] | Array<{ q: string; a: string }> | Array<{ name: string; price: string; desc?: string }> | undefined>;
   const linkCls = linkStyleClass(theme);
-  const click = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => handleEffectClick(e, theme, soundOn, href);
+  const click = (href: string, effectOverride?: ClickEffectId) => (e: React.MouseEvent<HTMLAnchorElement>) => handleEffectClick(e, theme, soundOn, href, effectOverride);
   const str = (k: string): string => (typeof c[k] === "string" ? (c[k] as string) : "");
 
   switch (block.type) {
@@ -86,8 +86,10 @@ export default function BlockRenderer({ block, theme, username }: { block: Block
       // Màu riêng / badge / icon từng link (tùy chọn trong dashboard).
       const style: React.CSSProperties = {};
       if (typeof c.color === "string" && c.color) { style.background = c.color; style.borderColor = c.color; }
+      // Hiệu ứng riêng của block thắng hiệu ứng của theme (field effect, nếu hợp lệ).
+      const eff = (CLICK_EFFECTS as readonly string[]).includes(str("effect")) ? (str("effect") as ClickEffectId) : undefined;
       return (
-        <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`)} className={`${linkCls} relative`} target="_blank" rel="noopener noreferrer" style={style}>
+        <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`, eff)} className={`${linkCls} relative`} target="_blank" rel="noopener noreferrer" style={style}>
           {str("icon") ? <span aria-hidden>{str("icon")}</span> : null}
           {str("thumbnailUrl") ? <img src={str("thumbnailUrl")} alt="" className="h-7 w-7 rounded-full object-cover" /> : null}
           <span className="truncate">{str("title") || "Liên kết"}</span>
@@ -111,10 +113,22 @@ export default function BlockRenderer({ block, theme, username }: { block: Block
     }
     case "divider": {
       const label = str("label");
-      const style = theme.divider.style;
+      // Kiểu riêng của block thắng kiểu chung của theme; block cũ không có style
+      // thì fallback về theme (theme dùng "line" thay cho "solid").
+      const raw = str("style");
+      const style = ["solid", "dashed", "dotted", "double", "dots", "stars", "label"].includes(raw)
+        ? raw
+        : theme.divider.style === "line" ? "solid"
+        : theme.divider.style === "dashed" ? "dashed"
+        : theme.divider.style === "dots" ? "dots"
+        : theme.divider.style === "label" ? "label" : "solid";
       if (style === "dots") return <div className="py-1 text-center tracking-[0.5em] opacity-60">•••</div>;
+      if (style === "stars") return <div className="py-1 text-center tracking-[0.5em] opacity-60">✦ ✦ ✦</div>;
       if (style === "label" && label) return <div className="flex items-center gap-3 py-1"><span className="h-px flex-1 bg-current opacity-30" /><span className="text-xs font-bold uppercase tracking-widest opacity-70">{label}</span><span className="h-px flex-1 bg-current opacity-30" /></div>;
-      return <hr className="my-1 border-t opacity-30" style={{ borderTopStyle: style === "dashed" ? "dashed" : "solid" }} />;
+      if (style === "dashed") return <hr className="my-1 border-t-2 border-dashed opacity-30" />;
+      if (style === "dotted") return <hr className="my-1 border-t-2 border-dotted opacity-30" />;
+      if (style === "double") return <hr className="my-1 border-t-4 opacity-30" style={{ borderTopStyle: "double" }} />;
+      return <hr className="my-1 border-t opacity-30" style={{ borderTopStyle: "solid" }} />;
     }
     case "text": return <p className="whitespace-pre-wrap rounded-2xl bg-black/5 p-4 text-[15px] leading-relaxed">{str("content")}</p>;
     case "map": {
@@ -131,15 +145,21 @@ export default function BlockRenderer({ block, theme, username }: { block: Block
     case "form":
       return <SubscribeForm profileId={block.profileId} title={str("title") || "Nhận tin mới"} description={str("description") || undefined} collectPhone={Boolean(c.collectPhone)} buttonText={str("buttonText") || undefined} />;
     case "tip": {
-      const cfg: SupportConfig = { enabled: true, bank: "", accountNumber: "", accountName: "", momo: "", vietQrUrl: str("qrUrl"), note: str("description") || undefined };
-      if (str("bankInfo")) { const [bank, num, name] = str("bankInfo").split("|"); cfg.bank = bank; cfg.accountNumber = num; cfg.accountName = name; }
-      return <SupportButton config={cfg} username={username} profileId={block.profileId} label={str("title") || "Ủng hộ"} variant="button" />;
+      // Nút ủng hộ luôn về NHÀ PHÁT TRIỂN (authorBank từ env BANK_*) — bankInfo/qrUrl
+      // cũ của block (nếu có trong DB) không dùng nữa. Tiêu đề/mô tả vẫn là của chủ trang.
+      const desc = str("description");
+      return (
+        <div className="space-y-2">
+          {desc ? <p className="text-sm opacity-70">{desc}</p> : null}
+          <SupportButton bank={authorBank} profileId={block.profileId} label={str("title") || "Ủng hộ"} variant="button" />
+        </div>
+      );
     }
     case "chat": {
       const icons: Record<string, string> = { zalo: "Zalo", whatsapp: "WhatsApp", telegram: "Telegram", messenger: "Messenger", phone: "Gọi điện" };
       return <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`)} target="_blank" rel="noopener noreferrer" className={linkCls}><span>{icons[str("platform")] ?? "Chat"}</span><span>{str("label")}</span></a>;
     }
-    case "countdown": return <Countdown targetAt={str("targetAt")} title={str("title") || "Đếm ngược"} />;
+    case "countdown": return <Countdown targetAt={str("targetAt")} title={str("title") || "Đếm ngược"} note={str("note") || undefined} />;
     case "image": {
       const img = <img src={str("imageUrl")} alt={str("caption")} className="w-full rounded-2xl object-cover" loading="lazy" />;
       return <figure>{str("url") ? <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`)} target="_blank" rel="noopener noreferrer">{img}</a> : img}{str("caption") ? <figcaption className="mt-2 text-center text-sm opacity-70">{str("caption")}</figcaption> : null}</figure>;
