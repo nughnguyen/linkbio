@@ -11,7 +11,7 @@ import type { LinkItem } from "@/components/LinkList";
 // tác bằng JS nên render client-only.
 const LinkList = dynamic(() => import("@/components/LinkList"), { ssr: false });
 import type { BlockType } from "@/lib/validation";
-import { LINK_ANIMS, LINK_ANIM_LABELS } from "@/lib/validation";
+import { LINK_ANIMS, LINK_ANIM_LABELS, BTN_SIZES, BTN_TEXT_SIZES, BTN_BORDERS, BTN_BGS, BTN_SHADOWS, BTN_ALIGNS, BTN_ICON_POS, BTN_HOVERS, BTN_SPACINGS, BTN_ICON_SIZES, BTN_WIDTHS, BTN_FONTS, BTN_SIZE_LABELS, BTN_TEXT_SIZE_LABELS, BTN_BORDER_LABELS, BTN_BG_LABELS, BTN_SHADOW_LABELS, BTN_ALIGN_LABELS, BTN_ICON_POS_LABELS, BTN_HOVER_LABELS, BTN_SPACING_LABELS, BTN_ICON_SIZE_LABELS, BTN_WIDTH_LABELS, BTN_FONT_LABELS, IMG_KENBURNS, IMG_KENBURNS_SPEEDS, IMG_REVEALS, IMG_HOVERS, IMG_FILTERS, IMG_RATIOS, IMG_SHADOWS, IMG_OVERLAYS, IMG_KENBURNS_LABELS, IMG_KENBURNS_SPEED_LABELS, IMG_REVEAL_LABELS, IMG_HOVER_LABELS, IMG_FILTER_LABELS, IMG_RATIO_LABELS, IMG_SHADOW_LABELS, IMG_OVERLAY_LABELS } from "@/lib/validation";
 import { CLICK_EFFECTS, CLICK_EFFECT_LABELS } from "@/lib/theme";
 import { siteHost } from "@/lib/utils";
 
@@ -112,17 +112,30 @@ function toLocalInput(iso: unknown): string {
 
 // Field "kiểu hiển thị" riêng từng loại (theo blockConfigSchema) — chỉ hiện control
 // nào loại đó dùng; đổi loại thì reset về rỗng, trừ lúc mở sửa thì prefill từ block cũ.
+// Nhóm btn* là tuỳ chỉnh riêng của block dạng nút (link/chat/file/tip) — rỗng = theo theme.
 type StyleState = {
   thumbUrl: string; color: string; badge: string; icon: string; effect: string; anim: string; utm: boolean;
   cardImage: string; cardPrice: string; mapsUrl: string; collectPhone: boolean; buttonText: string;
   tipDesc: string; note: string; imgLink: string; role: string; priceDesc: string;
   divStyle: string;
+  btnSize: string; btnTextColor: string; btnRadius: string; btnBorder: string; btnBorderColor: string; btnBg: string; btnColor2: string;
+  btnShadow: string; btnAlign: string; btnIconPos: string; btnBold: boolean; btnTextSize: string; btnHover: string;
+  btnUpper: boolean; btnItalic: boolean; btnSpacing: string; btnHoverBg: string; btnHoverText: string;
+  btnIconSize: string; btnHideIcon: boolean; btnWidth: string; btnFont: string; btnOpacity: string;
+  imgKenBurns: string; imgKenBurnsSpeed: string; imgReveal: string; imgParallax: boolean; imgHover: string;
+  imgFilter: string; imgRatio: string; imgRadius: string; imgShadow: string; imgOverlay: string;
 };
 const EMPTY_STYLE: StyleState = {
   thumbUrl: "", color: "", badge: "", icon: "", effect: "", anim: "", utm: false,
   cardImage: "", cardPrice: "", mapsUrl: "", collectPhone: false, buttonText: "",
   tipDesc: "", note: "", imgLink: "", role: "", priceDesc: "",
   divStyle: "",
+  btnSize: "", btnTextColor: "", btnRadius: "", btnBorder: "", btnBorderColor: "", btnBg: "", btnColor2: "",
+  btnShadow: "", btnAlign: "", btnIconPos: "", btnBold: false, btnTextSize: "", btnHover: "",
+  btnUpper: false, btnItalic: false, btnSpacing: "", btnHoverBg: "", btnHoverText: "",
+  btnIconSize: "", btnHideIcon: false, btnWidth: "", btnFont: "", btnOpacity: "",
+  imgKenBurns: "", imgKenBurnsSpeed: "", imgReveal: "", imgParallax: false, imgHover: "",
+  imgFilter: "", imgRatio: "", imgRadius: "", imgShadow: "", imgOverlay: "",
 };
 const COLOR_SWATCHES = ["#FF5FA2", "#FFD53D", "#2ED296", "#3B4DFF", "#D8CFFF", "#FF8A5C", "#211D33", "#FFFFFF"];
 const BADGE_OPTIONS = ["", "Mới", "Hot", "Giảm giá"];
@@ -138,6 +151,39 @@ const DIVIDER_STYLE_OPTIONS = [
   { id: "stars", name: "Ngôi sao" },
   { id: "label", name: "Chữ ở giữa" },
 ];
+// Nhóm pill chọn 1 lựa chọn (tuỳ chỉnh nút): bấm lại lựa chọn đang chọn thì bỏ
+// chọn (= theo theme). Gọn 1 hàng, dùng chung cho các option của nút.
+function PillOpts({ value, options, onPick, ariaLabel }: { value: string; options: { id: string; name: string }[]; onPick: (id: string) => void; ariaLabel: string }) {
+  return (
+    <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label={ariaLabel}>
+      {options.map((o) => (
+        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onPick(value === o.id ? "" : o.id)}
+          className={`rounded-full border-2 border-[#211D33] px-2.5 py-1 text-xs font-black shadow-[2px_2px_0_#211D33] ${value === o.id ? "bg-[#FF5FA2] text-white" : "bg-white"}`}>{o.name}</button>
+      ))}
+    </div>
+  );
+}
+
+// Ô chọn màu dùng chung cho các tuỳ chỉnh nút mới (màu viền / màu hover):
+// swatch + ô hex + nút "Theo theme". Các ô màu cũ giữ nguyên markup cũ.
+function ColorPick({ value, onChange, ariaLabel, placeholder }: { value: string; onChange: (v: string) => void; ariaLabel: string; placeholder: string }) {
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-2 lg:flex-nowrap lg:gap-1">
+      {COLOR_SWATCHES.map((hex) => {
+        const sel = value.toUpperCase() === hex;
+        return (
+          <button key={hex} type="button" aria-label={`${ariaLabel} ${hex}`} aria-pressed={sel} onClick={() => onChange(sel ? "" : hex)}
+            className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#211D33] lg:h-6 lg:w-6 ${sel ? "shadow-[2px_2px_0_#211D33]" : ""}`} style={{ background: hex }}>
+            {sel && <span className="text-xs font-black" style={{ color: ["#FFFFFF", "#FFD53D", "#D8CFFF", "#2ED296"].includes(hex) ? "#211D33" : "#fff" }}>✓</span>}
+          </button>
+        );
+      })}
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} maxLength={7} className="mm-input w-20" aria-label={ariaLabel} />
+      {value && <button type="button" onClick={() => onChange("")} className="text-xs font-bold underline">Theo theme</button>}
+    </div>
+  );
+}
+
 // Vẽ thu nhỏ đúng kiểu vạch trong ô chọn.
 function DividerPreview({ style }: { style: string }) {
   if (style === "") return <span className="text-[11px] font-bold text-[#6E6A7A]">Theo theme</span>;
@@ -153,20 +199,56 @@ function prefillStyleFor(row: BlockRow): StyleState {
   const s = (v: unknown) => (typeof v === "string" ? v : "");
   const firstItem = Array.isArray(c.items) ? (c.items[0] as Record<string, unknown> | undefined) : undefined;
   const base = { ...EMPTY_STYLE };
+  // Tuỳ chỉnh nút (btn*) dùng chung cho link/chat/file/tip.
+  const btn = {
+    btnSize: s(c.btnSize), btnTextColor: s(c.btnTextColor),
+    btnRadius: typeof c.btnRadius === "number" ? String(c.btnRadius) : "",
+    btnBorder: s(c.btnBorder), btnBorderColor: s(c.btnBorderColor), btnBg: s(c.btnBg), btnColor2: s(c.btnColor2),
+    btnShadow: s(c.btnShadow), btnAlign: s(c.btnAlign), btnIconPos: s(c.btnIconPos),
+    btnBold: c.btnBold === true, btnTextSize: s(c.btnTextSize), btnHover: s(c.btnHover),
+    btnUpper: c.btnUpper === true, btnItalic: c.btnItalic === true, btnSpacing: s(c.btnSpacing),
+    btnHoverBg: s(c.btnHoverBg), btnHoverText: s(c.btnHoverText),
+    btnIconSize: s(c.btnIconSize), btnHideIcon: c.btnHideIcon === true,
+    btnWidth: s(c.btnWidth), btnFont: s(c.btnFont),
+    btnOpacity: typeof c.btnOpacity === "number" ? String(c.btnOpacity) : "",
+  };
+  // Tuỳ chỉnh hiệu ứng ảnh (img*) dùng chung cho image/gallery/card.
+  const img = {
+    imgKenBurns: s(c.imgKenBurns), imgKenBurnsSpeed: s(c.imgKenBurnsSpeed), imgReveal: s(c.imgReveal),
+    imgParallax: c.imgParallax === true, imgHover: s(c.imgHover), imgFilter: s(c.imgFilter),
+    imgRatio: s(c.imgRatio),
+    imgRadius: typeof c.imgRadius === "number" ? String(c.imgRadius) : "",
+    imgShadow: s(c.imgShadow), imgOverlay: s(c.imgOverlay),
+  };
   switch (row.type as BlockType) {
-    case "link": return { ...base, thumbUrl: s(c.thumbnailUrl), color: s(c.color), badge: s(c.badge), icon: s(c.icon), effect: s(c.effect), anim: s(c.anim) === "none" ? "" : s(c.anim), utm: c.utm === true };
-    case "card": return { ...base, cardImage: s(c.imageUrl), cardPrice: s(c.price) };
+    case "link": return { ...base, ...btn, thumbUrl: s(c.thumbnailUrl), color: s(c.color), badge: s(c.badge), icon: s(c.icon), effect: s(c.effect), anim: s(c.anim) === "none" ? "" : s(c.anim), utm: c.utm === true };
+    case "card": return { ...base, ...img, cardImage: s(c.imageUrl), cardPrice: s(c.price) };
     case "map": return { ...base, mapsUrl: s(c.mapsUrl) };
     case "form": return { ...base, collectPhone: c.collectPhone === true, buttonText: s(c.buttonText) };
-    case "tip": return { ...base, tipDesc: s(c.description) };
+    case "tip": return { ...base, ...btn, tipDesc: s(c.description) };
+    case "chat": return { ...base, ...btn };
+    case "file": return { ...base, ...btn };
     case "countdown": return { ...base, note: s(c.note) };
-    case "image": return { ...base, imgLink: s(c.url) };
+    case "image": return { ...base, ...img, imgLink: s(c.url) };
+    case "gallery": return { ...base, ...img };
     case "schedule": return { ...base, note: s(c.note) };
     case "testimonial": return { ...base, role: s(c.role) };
     case "price": return { ...base, priceDesc: s(firstItem?.desc) };
     case "divider": return { ...base, divStyle: s(c.style) };
     default: return base;
   }
+}
+
+// Block có tuỳ chỉnh nút nào không — để mở sẵn mục "Tuỳ chỉnh nút nâng cao" khi sửa.
+function hasBtnStyle(row: BlockRow): boolean {
+  const c = row.config as Record<string, unknown>;
+  return ["btnSize", "btnTextColor", "btnRadius", "btnBorder", "btnBorderColor", "btnBg", "btnColor2", "btnShadow", "btnAlign", "btnIconPos", "btnBold", "btnTextSize", "btnHover", "btnUpper", "btnItalic", "btnSpacing", "btnHoverBg", "btnHoverText", "btnIconSize", "btnHideIcon", "btnWidth", "btnFont", "btnOpacity"].some((k) => c[k] !== undefined && c[k] !== "" && c[k] !== false);
+}
+
+// Block có tuỳ chỉnh hiệu ứng ảnh nào không — để mở sẵn mục "Hiệu ứng ảnh" khi sửa.
+function hasImgStyle(row: BlockRow): boolean {
+  const c = row.config as Record<string, unknown>;
+  return ["imgKenBurns", "imgKenBurnsSpeed", "imgReveal", "imgParallax", "imgHover", "imgFilter", "imgRatio", "imgRadius", "imgShadow", "imgOverlay"].some((k) => c[k] !== undefined && c[k] !== "" && c[k] !== false && c[k] !== "none" && c[k] !== "free");
 }
 
 // Prefill đúng field cho từng loại khi sửa block cũ (config mỗi loại đặt field khác nhau).
@@ -206,6 +288,12 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
   const [extra, setExtra] = useState("");
   const [style, setStyle] = useState<StyleState>(EMPTY_STYLE);
   const setS = (k: keyof StyleState, v: string | boolean) => setStyle((s) => ({ ...s, [k]: v }));
+  // Mục "Tuỳ chỉnh nút nâng cao" trong form: mặc định đóng để modal vừa 90vh
+  // không cuộn (mở sẵn chỉ khi sửa block đã có tuỳ chỉnh nút).
+  const [btnAdvOpen, setBtnAdvOpen] = useState(false);
+  // Mục "Hiệu ứng ảnh" trong form: mặc định đóng để modal vừa 90vh không cuộn
+  // (mở sẵn chỉ khi sửa block đã có tuỳ chỉnh ảnh).
+  const [imgAdvOpen, setImgAdvOpen] = useState(false);
   const [startsAt, setStartsAt] = useState(""); const [endsAt, setEndsAt] = useState("");
   const [msg, setMsg] = useState("");
 
@@ -230,14 +318,66 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
     return d;
   };
 
-  const openAdd = () => { setEditing(null); setType("link"); setTitle(""); setUrl(""); setExtra(""); setStyle(EMPTY_STYLE); setStartsAt(""); setEndsAt(""); setFormOpen(true); };
+  const openAdd = () => { setEditing(null); setType("link"); setTitle(""); setUrl(""); setExtra(""); setStyle(EMPTY_STYLE); setBtnAdvOpen(false); setImgAdvOpen(false); setStartsAt(""); setEndsAt(""); setFormOpen(true); };
   const openEdit = (it: LinkItem) => {
     const row = items.find((i) => i.id === it.id)!;
     setEditing(row); setType(row.type as BlockType);
     const p = prefillFor(row);
     setTitle(p.title); setUrl(p.url); setExtra(p.extra);
     setStyle(prefillStyleFor(row));
+    setBtnAdvOpen(hasBtnStyle(row));
+    setImgAdvOpen(hasImgStyle(row));
     setStartsAt(""); setEndsAt(""); setFormOpen(true);
+  };
+
+  // Tuỳ chỉnh nút (btn*): chỉ lưu field nào khác rỗng — block cũ không có thì
+  // render theo theme như trước. btnRadius lưu dạng số (schema bắt int 0..60).
+  const btnCfg = (): Record<string, unknown> => {
+    const r = style.btnRadius.trim() === "" ? NaN : parseInt(style.btnRadius, 10);
+    const op = style.btnOpacity.trim() === "" ? NaN : parseInt(style.btnOpacity, 10);
+    return {
+      ...(style.btnSize ? { btnSize: style.btnSize } : {}),
+      ...(style.btnTextColor ? { btnTextColor: style.btnTextColor } : {}),
+      ...(!Number.isNaN(r) ? { btnRadius: Math.max(0, Math.min(60, r)) } : {}),
+      ...(style.btnBorder ? { btnBorder: style.btnBorder } : {}),
+      ...(style.btnBorderColor ? { btnBorderColor: style.btnBorderColor } : {}),
+      ...(style.btnBg ? { btnBg: style.btnBg } : {}),
+      ...(style.btnColor2 ? { btnColor2: style.btnColor2 } : {}),
+      ...(style.btnShadow ? { btnShadow: style.btnShadow } : {}),
+      ...(style.btnAlign ? { btnAlign: style.btnAlign } : {}),
+      ...(style.btnIconPos ? { btnIconPos: style.btnIconPos } : {}),
+      ...(style.btnBold ? { btnBold: true } : {}),
+      ...(style.btnTextSize ? { btnTextSize: style.btnTextSize } : {}),
+      ...(style.btnHover ? { btnHover: style.btnHover } : {}),
+      ...(style.btnUpper ? { btnUpper: true } : {}),
+      ...(style.btnItalic ? { btnItalic: true } : {}),
+      ...(style.btnSpacing ? { btnSpacing: style.btnSpacing } : {}),
+      ...(style.btnHoverBg ? { btnHoverBg: style.btnHoverBg } : {}),
+      ...(style.btnHoverText ? { btnHoverText: style.btnHoverText } : {}),
+      ...(style.btnIconSize ? { btnIconSize: style.btnIconSize } : {}),
+      ...(style.btnHideIcon ? { btnHideIcon: true } : {}),
+      ...(style.btnWidth ? { btnWidth: style.btnWidth } : {}),
+      ...(style.btnFont ? { btnFont: style.btnFont } : {}),
+      ...(!Number.isNaN(op) ? { btnOpacity: Math.max(50, Math.min(100, op)) } : {}),
+    };
+  };
+
+  // Tuỳ chỉnh hiệu ứng ảnh (img*): chỉ lưu field nào khác rỗng — block cũ
+  // không có thì render như trước. imgRadius lưu dạng số (schema bắt int 0..40).
+  const imgCfg = (): Record<string, unknown> => {
+    const r = style.imgRadius.trim() === "" ? NaN : parseInt(style.imgRadius, 10);
+    return {
+      ...(style.imgKenBurns ? { imgKenBurns: style.imgKenBurns } : {}),
+      ...(style.imgKenBurnsSpeed ? { imgKenBurnsSpeed: style.imgKenBurnsSpeed } : {}),
+      ...(style.imgReveal ? { imgReveal: style.imgReveal } : {}),
+      ...(style.imgParallax ? { imgParallax: true } : {}),
+      ...(style.imgHover ? { imgHover: style.imgHover } : {}),
+      ...(style.imgFilter ? { imgFilter: style.imgFilter } : {}),
+      ...(style.imgRatio ? { imgRatio: style.imgRatio } : {}),
+      ...(!Number.isNaN(r) ? { imgRadius: Math.max(0, Math.min(40, r)) } : {}),
+      ...(style.imgShadow ? { imgShadow: style.imgShadow } : {}),
+      ...(style.imgOverlay ? { imgOverlay: style.imgOverlay } : {}),
+    };
   };
 
   const buildConfig = (): Record<string, unknown> => {
@@ -249,10 +389,10 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
         ...(style.badge ? { badge: style.badge } : {}),
         ...(style.icon ? { icon: style.icon } : {}),
         ...(style.effect ? { effect: style.effect } : {}),
-        ...(style.anim && style.anim !== "none" ? { anim: style.anim } : {}) };
+        ...(style.anim && style.anim !== "none" ? { anim: style.anim } : {}), ...btnCfg() };
       case "card": return { type, title, url, subtitle: extra,
         ...(style.cardImage ? { imageUrl: style.cardImage } : {}),
-        ...(style.cardPrice ? { price: style.cardPrice } : {}) };
+        ...(style.cardPrice ? { price: style.cardPrice } : {}), ...imgCfg() };
       case "social": return { type, platform: extra || "instagram", handle: title, url };
       case "divider": return { type, label: title, ...(style.divStyle ? { style: style.divStyle } : {}) };
       case "text": return { type, content: title };
@@ -262,18 +402,18 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
         ...(style.collectPhone ? { collectPhone: true } : {}),
         ...(style.buttonText ? { buttonText: style.buttonText } : {}) };
       case "tip": return { type, title,
-        ...(style.tipDesc ? { description: style.tipDesc } : {}) };
-      case "chat": return { type, platform: extra || "zalo", label: title, url };
+        ...(style.tipDesc ? { description: style.tipDesc } : {}), ...btnCfg() };
+      case "chat": return { type, platform: extra || "zalo", label: title, url, ...btnCfg() };
       case "countdown": return { type, title, targetAt: new Date(extra || Date.now() + 86400000).toISOString(), ...(style.note ? { note: style.note } : {}) };
-      case "image": return { type, imageUrl: url, caption: title, ...(style.imgLink ? { url: style.imgLink } : {}) };
+      case "image": return { type, imageUrl: url, caption: title, ...(style.imgLink ? { url: style.imgLink } : {}), ...imgCfg() };
       case "faq": return { type, items: [{ q: title, a: extra }] };
-      case "gallery": return { type, images: url.split(",").map((s) => s.trim()).filter(Boolean), caption: title };
+      case "gallery": return { type, images: url.split(",").map((s) => s.trim()).filter(Boolean), caption: title, ...imgCfg() };
       case "video": return { type, videoUrl: url, title };
       case "audio": return { type, audioUrl: url, title };
       case "schedule": return { type, title, days: extra, ...(style.note ? { note: style.note } : {}) };
       case "testimonial": return { type, quote: title, author: extra, ...(style.role ? { role: style.role } : {}) };
       case "price": return { type, items: [{ name: title, price: extra, ...(style.priceDesc ? { desc: style.priceDesc } : {}) }] };
-      case "file": return { type, fileUrl: url, fileName: title, fileSize: extra };
+      case "file": return { type, fileUrl: url, fileName: title, fileSize: extra, ...btnCfg() };
       default: return { type, title, url };
     }
   };
@@ -281,7 +421,8 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     // Schema bắt color là hex 6 ký tự — chặn sớm với thông báo rõ thay vì lỗi zod chung.
-    if (type === "link" && style.color && !/^#[0-9a-fA-F]{6}$/.test(style.color)) { setMsg("Màu phải là mã hex 6 ký tự, vd #FF5FA2"); return; }
+    const hexFields = [style.color, style.btnTextColor, style.btnColor2, style.btnBorderColor, style.btnHoverBg, style.btnHoverText];
+    if (hexFields.some((v) => v && !/^#[0-9a-fA-F]{6}$/.test(v))) { setMsg("Màu phải là mã hex 6 ký tự, vd #FF5FA2"); return; }
     try {
       const config = buildConfig();
       const payload = { type, config, startsAt: startsAt || null, endsAt: endsAt || null };
@@ -308,6 +449,37 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
     setItems((xs) => xs.filter((x) => x.id !== id));
     try { await api(`/api/blocks/${id}`, "DELETE"); notifyBlocksChanged(); } catch { setItems(prev); }
   };
+  // Nhân đôi: tạo bản sao y hệt qua đúng API tạo block (POST /api/blocks), rồi
+  // dời bản sao về ngay sau gốc bằng API reorder (POST tạo block ở cuối danh sách).
+  // Tiêu đề thêm " (bản sao)" — chỉ field tiêu đề (title/label/fileName); các
+  // loại không có tiêu đề (text, social...) giữ nguyên config.
+  const duplicate = async (id: string) => {
+    const src = items.find((x) => x.id === id);
+    if (!src) return;
+    try {
+      const config = { ...(src.config as Record<string, unknown>) };
+      const TITLE_KEYS: { key: string; max: number }[] = [
+        { key: "title", max: 80 }, { key: "label", max: 60 }, { key: "fileName", max: 100 },
+      ];
+      for (const { key, max } of TITLE_KEYS) {
+        const v = config[key];
+        if (typeof v === "string" && v) {
+          const suffix = " (bản sao)";
+          config[key] = v.length + suffix.length > max ? v.slice(0, max - suffix.length) + suffix : v + suffix;
+          break;
+        }
+      }
+      const d = await api("/api/blocks", "POST", { type: src.type, config });
+      const idx = items.findIndex((x) => x.id === id);
+      const ids = items.map((x) => x.id);
+      ids.splice(idx + 1, 0, d.id);
+      await api("/api/blocks/reorder", "POST", { ids });
+      const row: BlockRow = { id: d.id, type: src.type, config, isVisible: src.isVisible, isPinned: false, clicks: 0 };
+      setItems((xs) => { const next = [...xs]; next.splice(idx + 1, 0, row); return next; });
+      notifyBlocksChanged();
+      setMsg("Đã nhân đôi ✓"); setTimeout(() => setMsg(""), 2000);
+    } catch (err) { setMsg(err instanceof Error ? err.message : "Lỗi khi nhân đôi"); }
+  };
   const reorder = async (ids: string[]) => {
     try { await api("/api/blocks/reorder", "POST", { ids }); notifyBlocksChanged(); } catch { /* giữ thứ tự local */ }
   };
@@ -325,7 +497,7 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
         <button onClick={openAdd} className="mm-btn mm-btn-pink px-5 py-3">+ Thêm liên kết</button>
       </div>
       {msg && <p className="text-sm font-bold text-[#2ED296]">{msg}</p>}
-      <LinkList initial={listItems} onReorder={reorder} onToggle={toggle} onEdit={openEdit} onDelete={remove} />
+      <LinkList initial={listItems} onReorder={reorder} onToggle={toggle} onEdit={openEdit} onDelete={remove} onDuplicate={duplicate} />
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-4" onClick={() => setFormOpen(false)}>
           <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="mm-card link-modal-form relative max-h-[90vh] w-full max-w-6xl overflow-y-auto p-4 sm:p-5">
@@ -364,7 +536,10 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
               </div>
               <div className="mt-6 space-y-3 lg:mt-0 lg:space-y-2">
               {/* Kiểu hiển thị riêng theo loại đang chọn — chỉ hiện control loại đó dùng. */}
-              {["link", "card", "map", "form", "tip", "countdown", "image", "schedule", "testimonial", "price", "divider"].includes(type) && (
+              {/* Kiểu hiển thị riêng theo loại đang chọn — chỉ hiện control loại đó dùng.
+                  "chat"/"file" phải có trong danh sách này thì mục "Tuỳ chỉnh nút nâng
+                  cao" (nằm trong section này) mới hiện cho 2 loại nút đó. */}
+              {["link", "card", "map", "form", "tip", "chat", "file", "countdown", "image", "gallery", "schedule", "testimonial", "price", "divider"].includes(type) && (
                 <div className="space-y-2 border-t-2 border-dashed border-[#211D33]/20 pt-2">
                   <p className="text-xs font-black uppercase tracking-wider"><span className="mm-hl mm-hl-pink">Kiểu hiển thị</span></p>
                   <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-x-4 lg:gap-y-1.5">
@@ -514,6 +689,211 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
                       </label>
                     )}
                   </>)}
+                  {/* Tuỳ chỉnh nút nâng cao (link/chat/file/tip): mặc định đóng để modal
+                      vừa 90vh không cuộn; mở ra thì form dài thêm và cuộn trong modal
+                      (người dùng chủ động mở). Mở sẵn khi sửa block đã có tuỳ chỉnh.
+                      Dùng nút + div có điều kiện thay cho <details> native: <details>
+                      controlled bằng React dễ lệch trạng thái với toggle của trình duyệt. */}
+                  {["link", "chat", "file", "tip"].includes(type) && (
+                    <div className="lg:col-span-2">
+                      <button type="button" onClick={() => setBtnAdvOpen((v) => !v)} aria-expanded={btnAdvOpen} className="text-sm font-bold text-[#D6336C] underline underline-offset-2">Tuỳ chỉnh nút nâng cao {btnAdvOpen ? "▾" : "▸"}</button>
+                      {btnAdvOpen && (
+                      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {type === "chat" && (
+                          <p className="text-xs font-medium leading-snug text-[#6E6A7A] sm:col-span-2">Mặc định nút chat có màu theo nền tảng (Zalo/WhatsApp/Telegram/Messenger). Chọn Kiểu nền Gradient hoặc Chỉ viền để ghi đè màu nền tảng; không đặt gì thì giữ màu nền tảng.</p>
+                        )}
+                        <div>
+                          <p className="text-sm font-semibold">Cỡ nút</p>
+                          <PillOpts value={style.btnSize} options={BTN_SIZES.map((id) => ({ id, name: BTN_SIZE_LABELS[id] }))} onPick={(v) => setS("btnSize", v)} ariaLabel="Cỡ nút" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Cỡ chữ</p>
+                          <PillOpts value={style.btnTextSize} options={BTN_TEXT_SIZES.map((id) => ({ id, name: BTN_TEXT_SIZE_LABELS[id] }))} onPick={(v) => setS("btnTextSize", v)} ariaLabel="Cỡ chữ" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Màu chữ riêng</p>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 lg:flex-nowrap lg:gap-1">
+                            {COLOR_SWATCHES.map((hex) => {
+                              const sel = style.btnTextColor.toUpperCase() === hex;
+                              return (
+                                <button key={hex} type="button" aria-label={`Màu chữ ${hex}`} aria-pressed={sel} onClick={() => setS("btnTextColor", sel ? "" : hex)}
+                                  className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#211D33] lg:h-6 lg:w-6 ${sel ? "shadow-[2px_2px_0_#211D33]" : ""}`} style={{ background: hex }}>
+                                  {sel && <span className="text-xs font-black" style={{ color: ["#FFFFFF", "#FFD53D", "#D8CFFF", "#2ED296"].includes(hex) ? "#211D33" : "#fff" }}>✓</span>}
+                                </button>
+                              );
+                            })}
+                            <input value={style.btnTextColor} onChange={(e) => setS("btnTextColor", e.target.value)} placeholder="#211D33" maxLength={7} className="mm-input w-20" aria-label="Mã màu chữ hex" />
+                            {style.btnTextColor && <button type="button" onClick={() => setS("btnTextColor", "")} className="text-xs font-bold underline">Theo theme</button>}
+                          </div>
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Bo góc riêng {style.btnRadius ? `(${style.btnRadius}px)` : "(theo theme)"}</p>
+                          <div className="mt-1 flex items-center gap-2">
+                            <input type="range" min={0} max={40} value={style.btnRadius === "" ? 16 : Number(style.btnRadius)} onChange={(e) => setS("btnRadius", e.target.value)} className="w-full accent-[#FF5FA2]" aria-label="Bo góc riêng" />
+                            {style.btnRadius && <button type="button" onClick={() => setS("btnRadius", "")} className="text-xs font-bold underline">Theo theme</button>}
+                          </div>
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Kiểu viền</p>
+                          <PillOpts value={style.btnBorder} options={BTN_BORDERS.map((id) => ({ id, name: BTN_BORDER_LABELS[id] }))} onPick={(v) => setS("btnBorder", v)} ariaLabel="Kiểu viền" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Màu viền riêng <span className="font-medium text-[#6E6A7A]">(không đặt = theo màu nút/theme)</span></p>
+                          <ColorPick value={style.btnBorderColor} onChange={(v) => setS("btnBorderColor", v)} ariaLabel="Mã màu viền hex" placeholder="#211D33" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Kiểu nền</p>
+                          <PillOpts value={style.btnBg} options={BTN_BGS.map((id) => ({ id, name: BTN_BG_LABELS[id] }))} onPick={(v) => setS("btnBg", v)} ariaLabel="Kiểu nền" />
+                        </div>
+                        {style.btnBg === "gradient" && (
+                          <div>
+                            <p className="text-sm font-semibold">Màu gradient 2 <span className="font-medium text-[#6E6A7A]">(màu 1 {type === "link" ? "= Màu riêng của nút" : "lấy theo theme"})</span></p>
+                            <div className="mt-1 flex flex-wrap items-center gap-2 lg:flex-nowrap lg:gap-1">
+                              {COLOR_SWATCHES.map((hex) => {
+                                const sel = style.btnColor2.toUpperCase() === hex;
+                                return (
+                                  <button key={hex} type="button" aria-label={`Màu gradient 2 ${hex}`} aria-pressed={sel} onClick={() => setS("btnColor2", sel ? "" : hex)}
+                                    className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#211D33] lg:h-6 lg:w-6 ${sel ? "shadow-[2px_2px_0_#211D33]" : ""}`} style={{ background: hex }}>
+                                    {sel && <span className="text-xs font-black" style={{ color: ["#FFFFFF", "#FFD53D", "#D8CFFF", "#2ED296"].includes(hex) ? "#211D33" : "#fff" }}>✓</span>}
+                                  </button>
+                                );
+                              })}
+                              <input value={style.btnColor2} onChange={(e) => setS("btnColor2", e.target.value)} placeholder="#FFD53D" maxLength={7} className="mm-input w-20" aria-label="Mã màu gradient 2 hex" />
+                              {style.btnColor2 && <button type="button" onClick={() => setS("btnColor2", "")} className="text-xs font-bold underline">Theo theme</button>}
+                            </div>
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-sm font-semibold">Bóng đổ</p>
+                          <PillOpts value={style.btnShadow} options={BTN_SHADOWS.map((id) => ({ id, name: BTN_SHADOW_LABELS[id] }))} onPick={(v) => setS("btnShadow", v)} ariaLabel="Bóng đổ" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Căn chữ</p>
+                          <PillOpts value={style.btnAlign} options={BTN_ALIGNS.map((id) => ({ id, name: BTN_ALIGN_LABELS[id] }))} onPick={(v) => setS("btnAlign", v)} ariaLabel="Căn chữ" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Vị trí icon</p>
+                          <PillOpts value={style.btnIconPos} options={BTN_ICON_POS.map((id) => ({ id, name: BTN_ICON_POS_LABELS[id] }))} onPick={(v) => setS("btnIconPos", v)} ariaLabel="Vị trí icon" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Cỡ icon</p>
+                          <PillOpts value={style.btnIconSize} options={BTN_ICON_SIZES.map((id) => ({ id, name: BTN_ICON_SIZE_LABELS[id] }))} onPick={(v) => setS("btnIconSize", v)} ariaLabel="Cỡ icon" />
+                        </div>
+                        <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold lg:self-center">
+                          <input type="checkbox" checked={style.btnBold} onChange={(e) => setS("btnBold", e.target.checked)} className="h-5 w-5 accent-[#FF5FA2]" />
+                          Chữ đậm
+                        </label>
+                        <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold lg:self-center">
+                          <input type="checkbox" checked={style.btnHideIcon} onChange={(e) => setS("btnHideIcon", e.target.checked)} className="h-5 w-5 accent-[#FF5FA2]" />
+                          Ẩn icon
+                        </label>
+                        <div>
+                          <p className="text-sm font-semibold">Kiểu chữ</p>
+                          <div className="mt-1 flex flex-wrap gap-4">
+                            <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+                              <input type="checkbox" checked={style.btnUpper} onChange={(e) => setS("btnUpper", e.target.checked)} className="h-5 w-5 accent-[#FF5FA2]" />
+                              In hoa
+                            </label>
+                            <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+                              <input type="checkbox" checked={style.btnItalic} onChange={(e) => setS("btnItalic", e.target.checked)} className="h-5 w-5 accent-[#FF5FA2]" />
+                              Nghiêng
+                            </label>
+                          </div>
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Hiệu ứng khi di chuột qua</p>
+                          <PillOpts value={style.btnHover} options={BTN_HOVERS.map((id) => ({ id, name: BTN_HOVER_LABELS[id] }))} onPick={(v) => setS("btnHover", v)} ariaLabel="Hiệu ứng khi di chuột qua" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Khoảng cách chữ</p>
+                          <PillOpts value={style.btnSpacing} options={BTN_SPACINGS.map((id) => ({ id, name: BTN_SPACING_LABELS[id] }))} onPick={(v) => setS("btnSpacing", v)} ariaLabel="Khoảng cách chữ" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Màu nền khi di chuột qua</p>
+                          <ColorPick value={style.btnHoverBg} onChange={(v) => setS("btnHoverBg", v)} ariaLabel="Mã màu nền khi di chuột qua hex" placeholder="#00FF00" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Màu chữ khi di chuột qua</p>
+                          <ColorPick value={style.btnHoverText} onChange={(v) => setS("btnHoverText", v)} ariaLabel="Mã màu chữ khi di chuột qua hex" placeholder="#0000FF" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Chiều rộng nút</p>
+                          <PillOpts value={style.btnWidth} options={BTN_WIDTHS.map((id) => ({ id, name: BTN_WIDTH_LABELS[id] }))} onPick={(v) => setS("btnWidth", v)} ariaLabel="Chiều rộng nút" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Font chữ nút <span className="font-medium text-[#6E6A7A]">(không đặt = theo theme)</span></p>
+                          <select value={style.btnFont} onChange={(e) => setS("btnFont", e.target.value)} className="mm-input mt-1" aria-label="Font chữ nút">
+                            <option value="">Theo theme</option>
+                            {BTN_FONTS.map((id) => <option key={id} value={id}>{BTN_FONT_LABELS[id]}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Độ trong suốt {style.btnOpacity ? `(${style.btnOpacity}%)` : "(100% — không trong suốt)"}</p>
+                          <div className="mt-1 flex items-center gap-2">
+                            <input type="range" min={50} max={100} value={style.btnOpacity === "" ? 100 : Number(style.btnOpacity)} onChange={(e) => setS("btnOpacity", e.target.value)} className="w-full accent-[#FF5FA2]" aria-label="Độ trong suốt của nút" />
+                            {style.btnOpacity && style.btnOpacity !== "100" && <button type="button" onClick={() => setS("btnOpacity", "")} className="text-xs font-bold underline">100%</button>}
+                          </div>
+                        </div>
+                      </div>
+                      )}
+                    </div>
+                  )}
+                  {/* Hiệu ứng ảnh (image/gallery/card): mặc định đóng để modal vừa
+                      90vh không cuộn; mở sẵn khi sửa block đã có tuỳ chỉnh ảnh. */}
+                  {["image", "gallery", "card"].includes(type) && (
+                    <div className="lg:col-span-2">
+                      <button type="button" onClick={() => setImgAdvOpen((v) => !v)} aria-expanded={imgAdvOpen} className="text-sm font-bold text-[#D6336C] underline underline-offset-2">Hiệu ứng ảnh {imgAdvOpen ? "▾" : "▸"}</button>
+                      {imgAdvOpen && (
+                      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                          <p className="text-sm font-semibold">Hiệu ứng camera (Ken Burns)</p>
+                          <PillOpts value={style.imgKenBurns} options={IMG_KENBURNS.map((id) => ({ id, name: IMG_KENBURNS_LABELS[id] }))} onPick={(v) => setS("imgKenBurns", v)} ariaLabel="Hiệu ứng camera" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Tốc độ camera <span className="font-medium text-[#6E6A7A]">(khi bật Ken Burns)</span></p>
+                          <PillOpts value={style.imgKenBurnsSpeed} options={IMG_KENBURNS_SPEEDS.map((id) => ({ id, name: IMG_KENBURNS_SPEED_LABELS[id] }))} onPick={(v) => setS("imgKenBurnsSpeed", v)} ariaLabel="Tốc độ camera" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Hiện khi cuộn tới</p>
+                          <PillOpts value={style.imgReveal} options={IMG_REVEALS.map((id) => ({ id, name: IMG_REVEAL_LABELS[id] }))} onPick={(v) => setS("imgReveal", v)} ariaLabel="Hiện khi cuộn tới" />
+                        </div>
+                        <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold lg:self-center">
+                          <input type="checkbox" checked={style.imgParallax} onChange={(e) => setS("imgParallax", e.target.checked)} className="h-5 w-5 accent-[#FF5FA2]" />
+                          Parallax nhẹ khi cuộn (chỉ desktop)
+                        </label>
+                        <div>
+                          <p className="text-sm font-semibold">Hiệu ứng khi di chuột qua ảnh</p>
+                          <PillOpts value={style.imgHover} options={IMG_HOVERS.map((id) => ({ id, name: IMG_HOVER_LABELS[id] }))} onPick={(v) => setS("imgHover", v)} ariaLabel="Hiệu ứng khi di chuột qua ảnh" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Bộ lọc ảnh</p>
+                          <PillOpts value={style.imgFilter} options={IMG_FILTERS.map((id) => ({ id, name: IMG_FILTER_LABELS[id] }))} onPick={(v) => setS("imgFilter", v)} ariaLabel="Bộ lọc ảnh" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Tỉ lệ khung ảnh</p>
+                          <PillOpts value={style.imgRatio} options={IMG_RATIOS.map((id) => ({ id, name: IMG_RATIO_LABELS[id] }))} onPick={(v) => setS("imgRatio", v)} ariaLabel="Tỉ lệ khung ảnh" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Bo góc ảnh riêng {style.imgRadius ? `(${style.imgRadius}px)` : "(theo mặc định)"}</p>
+                          <div className="mt-1 flex items-center gap-2">
+                            <input type="range" min={0} max={40} value={style.imgRadius === "" ? 16 : Number(style.imgRadius)} onChange={(e) => setS("imgRadius", e.target.value)} className="w-full accent-[#FF5FA2]" aria-label="Bo góc ảnh riêng" />
+                            {style.imgRadius && <button type="button" onClick={() => setS("imgRadius", "")} className="text-xs font-bold underline">Mặc định</button>}
+                          </div>
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Bóng đổ ảnh</p>
+                          <PillOpts value={style.imgShadow} options={IMG_SHADOWS.map((id) => ({ id, name: IMG_SHADOW_LABELS[id] }))} onPick={(v) => setS("imgShadow", v)} ariaLabel="Bóng đổ ảnh" />
+                        </div>
+                        {type === "card" && (
+                          <div>
+                            <p className="text-sm font-semibold">Lớp phủ gradient <span className="font-medium text-[#6E6A7A]">(chữ đè lên ảnh)</span></p>
+                            <PillOpts value={style.imgOverlay} options={IMG_OVERLAYS.map((id) => ({ id, name: IMG_OVERLAY_LABELS[id] }))} onPick={(v) => setS("imgOverlay", v)} ariaLabel="Lớp phủ gradient" />
+                          </div>
+                        )}
+                      </div>
+                      )}
+                    </div>
+                  )}
                   </div>
                 </div>
               )}

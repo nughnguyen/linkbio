@@ -146,8 +146,8 @@ export function SupportModal({ bank, profileId, author, onClose }: { bank: BankC
 
 /** Nút ủng hộ nhỏ nhẹ (mặc định): link/text nhỏ theo theme, không nút to. variant="button" dùng cho block tip.
  *  bank = ngân hàng ADMIN (env BANK_*), null khi chưa cấu hình — nút vẫn hiện để báo rõ khi bấm vào. */
-export default function SupportButton({ bank, profileId, author, label = "♥ Ủng hộ", variant = "small", className = "" }: {
-  bank: BankConfig | null; profileId?: string; author?: boolean; label?: string; variant?: "small" | "button"; className?: string;
+export default function SupportButton({ bank, profileId, author, label = "♥ Ủng hộ", variant = "small", className = "", style, hideIcon = false, iconSize }: {
+  bank: BankConfig | null; profileId?: string; author?: boolean; label?: string; variant?: "small" | "button"; className?: string; style?: React.CSSProperties; hideIcon?: boolean; iconSize?: number;
 }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -164,8 +164,8 @@ export default function SupportButton({ bank, profileId, author, label = "♥ �
           {label}
         </button>
       ) : (
-        <button type="button" onClick={onClick} className={`lb-link ${className}`} style={{ minHeight: 44 }}>
-          <span aria-hidden>♥</span> {label}
+        <button type="button" onClick={onClick} className={`lb-link ${className}`} style={{ minHeight: 44, ...style }}>
+          {hideIcon ? null : <span aria-hidden style={iconSize ? { fontSize: iconSize } : undefined}>♥</span>} {label}
         </button>
       )}
       {open && <SupportModal bank={bank} profileId={profileId} author={author} onClose={close} />}

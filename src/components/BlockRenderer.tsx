@@ -3,9 +3,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { ThemeToken } from "@/lib/theme";
-import { linkStyleClass, CLICK_EFFECTS, type ClickEffectId } from "@/lib/theme";
+import { linkStyleClass, CLICK_EFFECTS, FONT_FAMILIES, type ClickEffectId } from "@/lib/theme";
 import { LINK_ANIMS } from "@/lib/validation";
 import SupportButton from "@/components/SupportButton";
+import { EffectImage, ImgReveal } from "@/components/ImageEffects";
 import { handleEffectClick, useEffects } from "@/components/Effects";
 import type { BankConfig } from "@/lib/donation";
 
@@ -16,11 +17,81 @@ const SOCIAL_LABEL: Record<string, string> = {
   zalo: "Zalo", whatsapp: "WA", telegram: "TG", messenger: "MS", linkedin: "in", github: "GH", spotify: "SP",
 };
 
+/** Màu thương hiệu mặc định của nút chat theo nền tảng (phone không có màu riêng
+ *  thì dùng theme). Tuỳ chỉnh nút (btn*) ghi đè màu này khi được đặt. */
+const CHAT_PLATFORM_COLORS: Record<string, string> = {
+  zalo: "#0068FF", whatsapp: "#25D366", telegram: "#0088CC", messenger: "#0084FF",
+};
+
 const BADGE_STYLE: Record<string, string> = {
   "Mới": "bg-green-500 text-white",
   "Hot": "bg-red-500 text-white",
   "Giảm giá": "bg-amber-500 text-white",
 };
+
+/** Tuỳ chỉnh riêng của block dạng nút (field btn* trong config). Không có field thì
+ *  trả style rỗng → render y như block cũ. Màu nền gradient: màu 1 = `color` của
+ *  block (link) hoặc màu nền tảng (chat, qua baseColorOverride) hoặc --lb-accent,
+ *  màu 2 = btnColor2 (thiếu thì fallback màu 1). Màu hover riêng (btnHoverBg /
+ *  btnHoverText) không dùng được class :hover vì inline style thắng class nên
+ *  BlockRenderer đổi style bằng state khi di chuột qua (xem btnHover). */
+function buttonStyle(c: Record<string, unknown>, baseColorOverride?: string): { style: React.CSSProperties; cls: string; iconRight: boolean; iconSize?: number; hideIcon: boolean; hoverBg?: string; hoverText?: string } {
+  const style: React.CSSProperties = {};
+  const cls: string[] = [];
+  const s = (k: string): string => (typeof c[k] === "string" ? (c[k] as string) : "");
+  const size = s("btnSize");
+  if (size === "sm") { style.minHeight = 40; style.padding = "8px 14px"; }
+  if (size === "lg") { style.minHeight = 64; style.padding = "16px 24px"; }
+  const ts = s("btnTextSize");
+  if (ts === "sm") style.fontSize = 14;
+  if (ts === "lg") style.fontSize = 18;
+  if (s("btnTextColor")) style.color = s("btnTextColor");
+  if (typeof c.btnRadius === "number") style.borderRadius = c.btnRadius;
+  const border = s("btnBorder");
+  if (border === "none") { style.borderStyle = "none"; style.borderWidth = 0; }
+  if (border === "thin") style.borderWidth = 1;
+  if (border === "medium") style.borderWidth = 2;
+  if (border === "thick") style.borderWidth = 3;
+  if (s("btnBorderColor")) style.borderColor = s("btnBorderColor");
+  const bg = s("btnBg");
+  const baseColor = s("color") || baseColorOverride || "var(--lb-accent)";
+  if (bg === "gradient") style.backgroundImage = `linear-gradient(135deg, ${baseColor}, ${s("btnColor2") || baseColor})`;
+  if (bg === "outline") {
+    style.background = "transparent";
+    style.borderColor = s("btnBorderColor") || baseColor;
+    if (!s("btnTextColor")) style.color = baseColor;
+  }
+  const shadow = s("btnShadow");
+  if (shadow === "none") style.boxShadow = "none";
+  if (shadow === "soft") style.boxShadow = "0 8px 24px rgba(0,0,0,.12)";
+  if (shadow === "hard") style.boxShadow = "5px 5px 0 #211D33";
+  const align = s("btnAlign");
+  if (align === "left") style.justifyContent = "flex-start";
+  if (align === "right") style.justifyContent = "flex-end";
+  if (c.btnBold === true) style.fontWeight = 800;
+  if (c.btnUpper === true) style.textTransform = "uppercase";
+  if (c.btnItalic === true) style.fontStyle = "italic";
+  const sp = s("btnSpacing");
+  if (sp === "wide") style.letterSpacing = "0.08em";
+  if (sp === "xwide") style.letterSpacing = "0.18em";
+  const font = s("btnFont");
+  if (font && FONT_FAMILIES[font as keyof typeof FONT_FAMILIES]) style.fontFamily = FONT_FAMILIES[font as keyof typeof FONT_FAMILIES].stack;
+  if (typeof c.btnOpacity === "number") style.opacity = c.btnOpacity / 100;
+  if (s("btnWidth") === "fit") { style.width = "fit-content"; style.marginLeft = "auto"; style.marginRight = "auto"; }
+  const hover = s("btnHover");
+  if (hover === "zoom") cls.push("lb-btnhov-zoom");
+  if (hover === "color") cls.push("lb-btnhov-color");
+  if (hover === "lift") cls.push("lb-btnhov-lift");
+  if (hover === "none") cls.push("lb-btnhov-none");
+  const iconSize = s("btnIconSize");
+  return {
+    style, cls: cls.join(" "), iconRight: s("btnIconPos") === "right",
+    iconSize: iconSize === "sm" ? 13 : iconSize === "lg" ? 22 : undefined,
+    hideIcon: c.btnHideIcon === true,
+    hoverBg: s("btnHoverBg") || undefined,
+    hoverText: s("btnHoverText") || undefined,
+  };
+}
 
 function embedUrl(provider: string, url: string): string | null {
   try {
@@ -81,12 +152,32 @@ export default function BlockRenderer({ block, theme, authorBank = null }: { blo
   const linkCls = linkStyleClass(theme);
   const click = (href: string, effectOverride?: ClickEffectId) => (e: React.MouseEvent<HTMLAnchorElement>) => handleEffectClick(e, theme, soundOn, href, effectOverride);
   const str = (k: string): string => (typeof c[k] === "string" ? (c[k] as string) : "");
+  const [btnHovered, setBtnHovered] = useState(false);
+  // Màu hover riêng (btnHoverBg/btnHoverText): inline background/color thắng
+  // mọi rule class :hover nên đổi style bằng state khi di chuột qua; rời chuột
+  // thì về style gốc. Chỉ gắn handler khi block có đặt màu hover riêng.
+  const btnHover = (btn: ReturnType<typeof buttonStyle>) => {
+    const active = btnHovered && (btn.hoverBg || btn.hoverText);
+    return {
+      style: active
+        ? { ...btn.style, ...(btn.hoverBg ? { background: btn.hoverBg, backgroundImage: "none" } : {}), ...(btn.hoverText ? { color: btn.hoverText } : {}) }
+        : btn.style,
+      props: btn.hoverBg || btn.hoverText
+        ? { onMouseEnter: () => setBtnHovered(true), onMouseLeave: () => setBtnHovered(false) }
+        : {},
+    };
+  };
 
   switch (block.type) {
     case "link": {
       // Màu riêng / badge / icon từng link (tùy chọn trong dashboard).
+      const btn = buttonStyle(c);
+      const bh = btnHover(btn);
       const style: React.CSSProperties = {};
       if (typeof c.color === "string" && c.color) { style.background = c.color; style.borderColor = c.color; }
+      // Tuỳ chỉnh nút (btn*) thắng màu riêng khi xung đột (vd btnBg=outline
+      // thì nền trong suốt thay vì nền màu) — vì vậy merge sau.
+      Object.assign(style, bh.style);
       // Hiệu ứng riêng của block thắng hiệu ứng của theme (field effect, nếu hợp lệ).
       const eff = (CLICK_EFFECTS as readonly string[]).includes(str("effect")) ? (str("effect") as ClickEffectId) : undefined;
       // Hiệu ứng động lặp khi chờ (field anim): block cũ không có thì tắt.
@@ -95,22 +186,41 @@ export default function BlockRenderer({ block, theme, authorBank = null }: { blo
       // riêng trong Effects.tsx (tắt tạm animation lúc bấm).
       const anim = (LINK_ANIMS as readonly string[]).includes(str("anim")) && str("anim") !== "none" ? str("anim") : "";
       return (
-        <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`, eff)} className={`${linkCls}${anim ? ` lb-anim-${anim}` : ""} relative`} target="_blank" rel="noopener noreferrer" style={style}>
-          {str("icon") ? <span aria-hidden>{str("icon")}</span> : null}
+        <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`, eff)} className={`${linkCls}${anim ? ` lb-anim-${anim}` : ""}${btn.cls ? ` ${btn.cls}` : ""} relative`} target="_blank" rel="noopener noreferrer" style={style} {...bh.props}>
+          {str("icon") && !btn.hideIcon && !btn.iconRight ? <span aria-hidden style={btn.iconSize ? { fontSize: btn.iconSize } : undefined}>{str("icon")}</span> : null}
           {str("thumbnailUrl") ? <img src={str("thumbnailUrl")} alt="" className="h-7 w-7 rounded-full object-cover" /> : null}
           <span className="truncate">{str("title") || "Liên kết"}</span>
+          {str("icon") && !btn.hideIcon && btn.iconRight ? <span aria-hidden style={btn.iconSize ? { fontSize: btn.iconSize } : undefined}>{str("icon")}</span> : null}
           {str("badge") && BADGE_STYLE[str("badge")] ? <span className={`absolute -top-2 right-3 rounded-full px-2 py-0.5 text-[10px] font-bold ${BADGE_STYLE[str("badge")]}`}>{str("badge")}</span> : null}
         </a>
       );
     }
-    case "card":
-      return <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-2xl bg-white/80 text-neutral-900 shadow-sm">
-        {str("imageUrl") ? <img src={str("imageUrl")} alt="" className="h-36 w-full object-cover" /> : null}
-        <div className="flex items-center justify-between p-4">
-          <div><p className="font-bold">{str("title")}</p>{c.subtitle ? <p className="text-sm opacity-60">{String(c.subtitle)}</p> : null}</div>
-          {c.price ? <span className="rounded-full bg-black/5 px-3 py-1 text-sm font-bold">{String(c.price)}</span> : null}
-        </div>
-      </a>;
+    case "card": {
+      const overlay = str("imgOverlay");
+      // Lớp phủ gradient chỉ có nghĩa khi có ảnh: chữ đè lên ảnh, nền tối dần
+      // ở dưới cho dễ đọc. Không ảnh thì giữ bố cục cũ (chữ nằm dưới ảnh).
+      const hasOverlay = (overlay === "light" || overlay === "strong") && Boolean(str("imageUrl"));
+      const cardInner = hasOverlay ? (
+        <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`)} target="_blank" rel="noopener noreferrer" className="relative block overflow-hidden rounded-2xl text-white shadow-sm">
+          <EffectImage src={str("imageUrl")} alt="" config={c} imgClassName="h-full w-full object-cover" overlay={overlay} />
+          <div className="absolute inset-x-0 bottom-0 p-4">
+            <p className="font-bold drop-shadow">{str("title")}</p>
+            {c.subtitle ? <p className="text-sm opacity-90 drop-shadow">{String(c.subtitle)}</p> : null}
+            {c.price ? <span className="mt-1 inline-block rounded-full bg-black/40 px-3 py-1 text-sm font-bold">{String(c.price)}</span> : null}
+          </div>
+        </a>
+      ) : (
+        <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-2xl bg-white/80 text-neutral-900 shadow-sm">
+          {str("imageUrl") ? <EffectImage src={str("imageUrl")} alt="" config={c} imgClassName="h-36 w-full object-cover" /> : null}
+          <div className="flex items-center justify-between p-4">
+            <div><p className="font-bold">{str("title")}</p>{c.subtitle ? <p className="text-sm opacity-60">{String(c.subtitle)}</p> : null}</div>
+            {c.price ? <span className="rounded-full bg-black/5 px-3 py-1 text-sm font-bold">{String(c.price)}</span> : null}
+          </div>
+        </a>
+      );
+      const reveal = str("imgReveal");
+      return reveal && reveal !== "none" ? <ImgReveal variant={reveal}>{cardInner}</ImgReveal> : cardInner;
+    }
     case "social": {
       const platform = str("platform");
       return <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`)} target="_blank" rel="noopener noreferrer" aria-label={platform}
@@ -154,20 +264,39 @@ export default function BlockRenderer({ block, theme, authorBank = null }: { blo
       // Nút ủng hộ luôn về NHÀ PHÁT TRIỂN (authorBank từ env BANK_*) — bankInfo/qrUrl
       // cũ của block (nếu có trong DB) không dùng nữa. Tiêu đề/mô tả vẫn là của chủ trang.
       const desc = str("description");
+      const btn = buttonStyle(c);
+      const bh = btnHover(btn);
       return (
         <div className="space-y-2">
           {desc ? <p className="text-sm opacity-70">{desc}</p> : null}
-          <SupportButton bank={authorBank} profileId={block.profileId} label={str("title") || "Ủng hộ"} variant="button" />
+          <div {...bh.props}>
+            <SupportButton bank={authorBank} profileId={block.profileId} label={str("title") || "Ủng hộ"} variant="button" className={`${btn.cls}${btn.iconRight ? " flex-row-reverse" : ""}`} style={bh.style} hideIcon={btn.hideIcon} iconSize={btn.iconSize} />
+          </div>
         </div>
       );
     }
     case "chat": {
       const icons: Record<string, string> = { zalo: "Zalo", whatsapp: "WhatsApp", telegram: "Telegram", messenger: "Messenger", phone: "Gọi điện" };
-      return <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`)} target="_blank" rel="noopener noreferrer" className={linkCls}><span>{icons[str("platform")] ?? "Chat"}</span><span>{str("label")}</span></a>;
+      // Màu mặc định theo nền tảng — tuỳ chỉnh nút (btn*) ghi đè khi được đặt
+      // (gradient lấy màu nền tảng làm màu 1, outline bỏ nền giữ viền/chữ màu
+      // nền tảng). Không đặt gì thì giữ nguyên màu nền tảng như cũ.
+      const platformColor = CHAT_PLATFORM_COLORS[str("platform")];
+      const btn = buttonStyle(c, platformColor);
+      const bh = btnHover(btn);
+      const style: React.CSSProperties = {};
+      if (platformColor) { style.background = platformColor; style.borderColor = platformColor; style.color = "#fff"; }
+      Object.assign(style, bh.style);
+      const platform = btn.hideIcon ? null : <span style={btn.iconSize ? { fontSize: btn.iconSize } : undefined}>{icons[str("platform")] ?? "Chat"}</span>;
+      const label = <span>{str("label")}</span>;
+      return <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`)} target="_blank" rel="noopener noreferrer" className={`${linkCls}${btn.cls ? ` ${btn.cls}` : ""}`} style={style} {...bh.props}>{btn.iconRight ? <>{label}{platform}</> : <>{platform}{label}</>}</a>;
     }
     case "countdown": return <Countdown targetAt={str("targetAt")} title={str("title") || "Đếm ngược"} note={str("note") || undefined} />;
     case "image": {
-      const img = <img src={str("imageUrl")} alt={str("caption")} className="w-full rounded-2xl object-cover" loading="lazy" />;
+      const img = (
+        <ImgReveal variant={str("imgReveal")}>
+          <EffectImage src={str("imageUrl")} alt={str("caption")} config={c} className="rounded-2xl" imgClassName="w-full object-cover" />
+        </ImgReveal>
+      );
       return <figure>{str("url") ? <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`)} target="_blank" rel="noopener noreferrer">{img}</a> : img}{str("caption") ? <figcaption className="mt-2 text-center text-sm opacity-70">{str("caption")}</figcaption> : null}</figure>;
     }
     case "faq": {
@@ -178,7 +307,11 @@ export default function BlockRenderer({ block, theme, authorBank = null }: { blo
     case "gallery": {
       const images = Array.isArray(c.images) ? (c.images as string[]) : [];
       return <div>
-        <div className="grid grid-cols-3 gap-2">{images.map((src, i) => <img key={i} src={src} alt="" loading="lazy" className="aspect-square w-full rounded-xl object-cover" />)}</div>
+        <div className="grid grid-cols-3 gap-2">{images.map((src, i) => (
+          <ImgReveal key={i} variant={str("imgReveal")}>
+            <EffectImage src={src} alt="" config={c} className="rounded-xl" imgClassName="aspect-square w-full object-cover" />
+          </ImgReveal>
+        ))}</div>
         {str("caption") ? <p className="mt-2 text-center text-sm opacity-70">{str("caption")}</p> : null}
       </div>;
     }
@@ -204,8 +337,12 @@ export default function BlockRenderer({ block, theme, authorBank = null }: { blo
           <span className="shrink-0 font-bold">{it.price}</span>
         </div>))}</div>;
     }
-    case "file":
-      return <a href={str("fileUrl")} download={str("fileName")} className={`${linkCls}`}><span>⬇</span><span className="truncate">{str("fileName")}</span>{str("fileSize") ? <span className="text-xs opacity-70">{str("fileSize")}</span> : null}</a>;
+    case "file": {
+      const btn = buttonStyle(c);
+      const bh = btnHover(btn);
+      const icon = btn.hideIcon ? null : <span aria-hidden style={btn.iconSize ? { fontSize: btn.iconSize } : undefined}>⬇</span>;
+      return <a href={str("fileUrl")} download={str("fileName")} className={`${linkCls}${btn.cls ? ` ${btn.cls}` : ""}`} style={bh.style} {...bh.props}>{btn.iconRight ? null : icon}<span className="truncate">{str("fileName")}</span>{btn.iconRight ? icon : null}{str("fileSize") ? <span className="text-xs opacity-70">{str("fileSize")}</span> : null}</a>;
+    }
     default: return null;
   }
 }

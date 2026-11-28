@@ -120,6 +120,54 @@ body {
 .lb-hover-zoom .lb-link:hover { transform: scale(1.03); }
 .lb-hover-tilt .lb-link:hover { transform: translateY(-2px) rotate(-.8deg); }
 
+/* ---- Hiệu ứng hover riêng của từng nút (field btnHover) — thắng hover mặc định
+   của .lb-link (specificity cao hơn .lb-link:hover). "none" tắt hẳn hover gốc. ---- */
+.lb-link.lb-btnhov-zoom:hover { transform: scale(1.03); }
+.lb-link.lb-btnhov-color:hover { filter: brightness(1.15) saturate(1.25); }
+.lb-link.lb-btnhov-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+.lb-link.lb-btnhov-none:hover { transform: none; filter: none; }
+
+/* ---- Hiệu ứng hình ảnh (field img* của image/gallery/card) ---- */
+/* Ken Burns: chuyển động camera chậm, lặp vô hạn, đổi chiều (alternate).
+   Tốc độ qua --lb-kb-dur: chậm 20s / vừa 12s / nhanh 8s. */
+@keyframes lb-kb-zoom-in { from { transform: scale(1); } to { transform: scale(1.18); } }
+@keyframes lb-kb-zoom-out { from { transform: scale(1.18); } to { transform: scale(1); } }
+@keyframes lb-kb-pan-left { from { transform: scale(1.15) translateX(3%); } to { transform: scale(1.15) translateX(-3%); } }
+@keyframes lb-kb-pan-right { from { transform: scale(1.15) translateX(-3%); } to { transform: scale(1.15) translateX(3%); } }
+@keyframes lb-kb-pan-up { from { transform: scale(1.15) translateY(3%); } to { transform: scale(1.15) translateY(-3%); } }
+@keyframes lb-kb-pan-down { from { transform: scale(1.15) translateY(-3%); } to { transform: scale(1.15) translateY(3%); } }
+.lb-kb-zoomIn { animation: lb-kb-zoom-in var(--lb-kb-dur, 12s) ease-in-out infinite alternate; }
+.lb-kb-zoomOut { animation: lb-kb-zoom-out var(--lb-kb-dur, 12s) ease-in-out infinite alternate; }
+.lb-kb-panLeft { animation: lb-kb-pan-left var(--lb-kb-dur, 12s) ease-in-out infinite alternate; }
+.lb-kb-panRight { animation: lb-kb-pan-right var(--lb-kb-dur, 12s) ease-in-out infinite alternate; }
+.lb-kb-panUp { animation: lb-kb-pan-up var(--lb-kb-dur, 12s) ease-in-out infinite alternate; }
+.lb-kb-panDown { animation: lb-kb-pan-down var(--lb-kb-dur, 12s) ease-in-out infinite alternate; }
+.lb-kb-slow { --lb-kb-dur: 20s; }
+.lb-kb-normal { --lb-kb-dur: 12s; }
+.lb-kb-fast { --lb-kb-dur: 8s; }
+/* Scroll reveal: ẩn sẵn, chỉ hiện khi cuộn tới (class is-visible do
+   IntersectionObserver thêm). Đã thấy sẵn lúc mở trang thì hiện ngay. */
+.lb-reveal { transition: opacity .7s ease, transform .7s ease; }
+.lb-reveal-fade { opacity: 0; }
+.lb-reveal-up { opacity: 0; transform: translateY(24px); }
+.lb-reveal-zoom { opacity: 0; transform: scale(.94); }
+.lb-reveal-slide { opacity: 0; transform: translateX(-32px); }
+.lb-reveal.is-visible { opacity: 1; transform: none; }
+/* Hover trên khung ảnh (áp vào khung để cộng dồn với filter của ảnh và không
+   xung đột với animation Ken Burns trên <img>). */
+.lb-imghov-zoom { transition: transform .3s ease; }
+.lb-imghov-zoom:hover { transform: scale(1.03); }
+.lb-imghov-color { filter: grayscale(1); transition: filter .3s ease; }
+.lb-imghov-color:hover { filter: grayscale(0); }
+.lb-imghov-bright { filter: brightness(.85); transition: filter .3s ease; }
+.lb-imghov-bright:hover { filter: brightness(1.15); }
+.lb-imghov-tilt { transition: transform .3s ease; }
+.lb-imghov-tilt:hover { transform: perspective(600px) rotateX(4deg) rotateY(-4deg); }
+/* Lớp phủ gradient cho card (mờ dần ở dưới để chữ đè lên dễ đọc). */
+.lb-overlay { position: absolute; inset-inline: 0; bottom: 0; height: 55%; pointer-events: none; }
+.lb-overlay-light { background: linear-gradient(to top, rgba(0,0,0,.45), transparent); }
+.lb-overlay-strong { background: linear-gradient(to top, rgba(0,0,0,.75), transparent); }
+
 /* ---- Background động (CSS thuần, transform/opacity) ---- */
 .lb-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 /* Trang công khai thật + preview compact trong ThemeEditor: cột chính <main> set
@@ -176,6 +224,11 @@ div.relative.overflow-hidden[data-bg-host] main { background: transparent !impor
   .lb-anim-shine::after { display: none !important; }
   .lb-bg-gradient, .lb-bg-blobs i, .lb-bg-waves, .lb-bg-bubbles i, .lb-bg-aurora, .lb-bg-canvas, .lb-bg-meteor, .lb-bg-fireflies i, .lb-bg-snowfall i, .lb-bg-petals i, .lb-bg-rain i { animation: none !important; display: none !important; }
   .lb-link, .lb-hover-lift .lb-link:hover, .lb-hover-glow .lb-link:hover, .lb-hover-zoom .lb-link:hover, .lb-hover-tilt .lb-link:hover { transition: none !important; transform: none !important; }
+  .lb-btnhov-zoom:hover, .lb-btnhov-color:hover, .lb-btnhov-lift:hover, .lb-btnhov-none:hover { transform: none !important; filter: none !important; }
+  .lb-kb-zoomIn, .lb-kb-zoomOut, .lb-kb-panLeft, .lb-kb-panRight, .lb-kb-panUp, .lb-kb-panDown { animation: none !important; }
+  .lb-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .lb-imghov-zoom:hover, .lb-imghov-tilt:hover { transform: none !important; }
+  .lb-imghov-color, .lb-imghov-bright { filter: none !important; }
   .lb-fx-ripple, .lb-touch-ring, .lb-touch-beam, .lb-fx-particle { display: none !important; }
 }
 
