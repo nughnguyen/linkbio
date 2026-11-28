@@ -23,11 +23,14 @@ export type PublicProfileData = {
   verified: boolean; supportConfig: SupportConfig | null;
 };
 
-export default function PublicProfile({ profile, blocks, theme, url, viewCount = 0, favoriteCount = 0, favorited = false, loggedIn = false }: {
+export default function PublicProfile({ profile, blocks, theme, url, viewCount = 0, favoriteCount = 0, favorited = false, loggedIn = false, compact = false }: {
   profile: PublicProfileData;
   blocks: Array<BlockDTO & { isVisible: boolean; startsAt: Date | null; endsAt: Date | null; isPinned: boolean }>;
   theme: ThemeToken; url: string;
   viewCount?: number; favoriteCount?: number; favorited?: boolean; loggedIn?: boolean;
+  // compact: dùng trong khung xem trước của ThemeEditor — ẩn panel QR/chia sẻ
+  // bên cạnh (rộng 256px) để khung điện thoại không bị bóp trong cột preview hẹp.
+  compact?: boolean;
 }) {
   const vars = themeToCssVars(theme);
   const active = blocks.filter((b) => isBlockActive(b)).sort((a, b) => Number(b.isPinned) - Number(a.isPinned));
@@ -43,7 +46,7 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
   return (
     <EffectsProvider theme={theme}>
       <ViewTracker profileId={profile.id} />
-      <div className="relative min-h-screen overflow-hidden" style={{ background: "var(--lb-bg)", color: "var(--lb-text)", fontFamily: "var(--lb-font)", ...vars } as React.CSSProperties}>
+      <div className={`relative overflow-hidden ${compact ? "" : "min-h-screen"}`} style={{ background: "var(--lb-bg)", color: "var(--lb-text)", fontFamily: "var(--lb-font)", ...vars } as React.CSSProperties}>
         <div className="relative mx-auto flex max-w-5xl justify-center gap-8 px-3 py-0 lg:py-8">
           <main className="relative w-full max-w-[480px] overflow-hidden rounded-none shadow-none sm:my-0 lg:rounded-[28px] lg:shadow-2xl" style={{ background: "var(--lb-bg)" }}>
             <div className="h-40 w-full sm:h-48" style={{ background: cover }} />
@@ -79,14 +82,22 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
                 <div className="mt-6">
                   <SupportButton config={profile.supportConfig} username={profile.username} profileId={profile.id} label="♥ Ủng hộ" variant="small" />
                 </div>
-                <p className="mt-8 text-center text-[11px] opacity-40">
-                  Made with <Link href="/" className="font-semibold underline">Linkbio</Link> · by <AuthorSupport className="font-semibold underline" />
-                </p>
+                <div className="mt-8">
+                  <div className="rounded-3xl p-5 text-center shadow-sm" style={{ background: "var(--lb-surface)" }}>
+                    <p className="text-base font-bold" style={{ color: "var(--lb-text)" }}>Thích trang này?</p>
+                    <p className="mt-1 text-sm" style={{ color: "var(--lb-muted)" }}>Tạo link bio của riêng bạn — miễn phí, chỉ mất 1 phút.</p>
+                    <Link href="/dang-nhap?mode=register" className="mt-4 inline-block rounded-full px-6 py-3 text-sm font-bold shadow-sm transition hover:opacity-90" style={{ background: "var(--lb-accent)", color: "var(--lb-accent-text)" }}>Tạo trang của bạn →</Link>
+                  </div>
+                  <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs font-semibold" style={{ color: "var(--lb-muted)" }}>
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black" style={{ background: "var(--lb-accent)", color: "var(--lb-accent-text)" }}>G</span>
+                    Made with <Link href="/" className="font-bold underline" style={{ color: "var(--lb-text)" }}>GumballZ Bio</Link> · by <AuthorSupport className="font-bold underline" />
+                  </p>
+                </div>
               </div>
             </div>
           </main>
-          {/* Desktop: panel QR + chia sẻ bên cạnh (mobile ẩn) */}
-          <aside className="sticky top-8 hidden h-fit w-64 flex-col gap-4 lg:flex">
+          {/* Desktop: panel QR + chia sẻ bên cạnh (mobile ẩn; ẩn hẳn khi xem trước trong dashboard) */}
+          {!compact && (<aside className="sticky top-8 hidden h-fit w-64 flex-col gap-4 lg:flex">
             <div className="rounded-3xl p-5 shadow-lg" style={{ background: "var(--lb-surface)", color: "var(--lb-text)" }}>
               <p className="font-bold">Quét để mở trang</p>
               <div className="mt-3"><QRCode url={url} size={180} label={`QR trang ${profile.username}`} /></div>
@@ -95,7 +106,7 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
               <p className="font-bold">Chia sẻ trang này</p>
               <p className="mt-1 break-all text-sm opacity-70">{url}</p>
             </div>
-          </aside>
+          </aside>)}
         </div>
       </div>
     </EffectsProvider>
