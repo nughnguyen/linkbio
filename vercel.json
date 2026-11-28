@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "prisma generate && next build",
+  "buildCommand": "DATABASE_URL=${DATABASE_URL:-postgresql://linkbio:linkbio@localhost:5432/linkbio} prisma generate && next build",
   "regions": [
     "sin1"
   ]
