@@ -2,7 +2,7 @@
 // Tab Giao diện: ThemeEditor (preset + chỉnh token + preview live). Lưu = PATCH /api/profiles (autosave khi bấm Lưu).
 import { useEffect, useState } from "react";
 import ThemeEditor from "@/components/ThemeEditor";
-import { getPreset } from "@/lib/theme";
+import { getPreset, PRESETS } from "@/lib/theme";
 
 export default function AppearancePage() {
   const [data, setData] = useState<{ profile: Record<string, unknown>; blocks: Array<Record<string, unknown>> } | null>(null);
@@ -14,7 +14,7 @@ export default function AppearancePage() {
   return (
     <div>
       <h1 className="mb-1 text-2xl font-extrabold">Giao diện</h1>
-      <p className="mb-5 text-sm text-neutral-500">Chọn 1 trong 12 phong cách rồi chỉnh từng chi tiết — xem trước đổi ngay, không cần lưu.</p>
+      <p className="mb-5 text-sm text-neutral-500">Chọn 1 trong {PRESETS.length} phong cách rồi chỉnh từng chi tiết — xem trước đổi ngay, không cần lưu.</p>
       <ThemeEditor
         initial={resolved}
         profile={{ id: p.id, username: p.username, displayName: p.displayName, bio: p.bio, avatarUrl: p.avatarUrl, coverUrl: p.coverUrl, address: p.address, verified: p.verified, supportConfig: p.supportConfig ?? null }}

@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { resolveTheme, PRESETS } from "@/lib/theme";
 import { CATEGORIES } from "@/lib/validation";
 import CommunityCard, { type CommunityProfile } from "@/components/CommunityCard";
+import AuthorSupport from "@/components/AuthorSupport";
 import { daysAgo } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -134,8 +135,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           </div>
         )}
       </main>
-      <footer className="border-t bg-white py-6 text-center text-xs text-neutral-400">
-        Made with Linkbio · by <a href="https://zypage.com/gumballz" target="_blank" rel="noopener noreferrer" className="font-semibold underline">GumballZ</a>
+      <footer className="border-t border-neutral-200 bg-white py-6 text-center text-xs text-neutral-400">
+        © 2026 GumballZ Bio · Made with GumballZ Bio · by <AuthorSupport className="font-semibold text-[#3E7282] underline" />
       </footer>
     </div>
   );

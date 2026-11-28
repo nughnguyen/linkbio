@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { SupportModal } from "./SupportButton";
 import type { SupportConfig } from "@/lib/validation";
 
-export default function AuthorSupport({ className = "" }: { className?: string }) {
+export default function AuthorSupport({ className = "", label = "GumballZ" }: { className?: string; label?: string }) {
   const [open, setOpen] = useState(false);
   const [config, setConfig] = useState<SupportConfig>({ enabled: true });
   const close = useCallback(() => setOpen(false), []);
@@ -26,7 +26,7 @@ export default function AuthorSupport({ className = "" }: { className?: string }
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>
-        GumballZ
+        {label}
       </button>
       {open && <SupportModal config={config} username="GumballZ" author onClose={close} />}
     </>

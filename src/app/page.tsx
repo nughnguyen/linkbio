@@ -2,7 +2,6 @@
 // Style: bento grid tối giản — nền trung tính, viền mỏng, bóng mờ nhẹ, 1 accent tím.
 import Link from "next/link";
 import { PRESETS } from "@/lib/theme";
-import { AUTHOR_SUPPORT_URL } from "@/components/SupportButton";
 import AuthorSupport from "@/components/AuthorSupport";
 
 const FEATURES = [
@@ -55,7 +54,7 @@ export default function Landing() {
           </div>
           {/* Ô số liệu */}
           <div className={`${CARD} flex flex-col justify-between gap-4 p-5`}>
-            <p className="text-4xl font-extrabold">21 <span className="text-base font-semibold text-neutral-500">phong cách</span></p>
+            <p className="text-4xl font-extrabold">22 <span className="text-base font-semibold text-neutral-500">phong cách</span></p>
             <p className="text-4xl font-extrabold">20 <span className="text-base font-semibold text-neutral-500">loại block</span></p>
             <p className="text-4xl font-extrabold">0đ <span className="text-base font-semibold text-neutral-500">— miễn phí</span></p>
           </div>
@@ -89,10 +88,29 @@ export default function Landing() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-neutral-200 bg-white py-8 text-center text-sm text-neutral-500">
-        <p>© 2026 GumballZ Bio — Làm bởi người Việt, cho người Việt.</p>
-        <p className="mt-1 text-xs">Made with GumballZ Bio · by <AuthorSupport className="font-bold text-[#3E7282] underline" /></p>
-        <p className="mt-2">♥ <a href={AUTHOR_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-[#3E7282] underline">Ủng hộ nhà phát triển GumballZ Bio</a> <span className="text-neutral-400">(link của tác giả GumballZ Bio)</span></p>
+      <footer className="border-t border-neutral-200 bg-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:grid-cols-3">
+          <div>
+            <p className="text-xl font-black tracking-tight">GumballZ <span className="text-[#4E8A9B]">Bio</span></p>
+            <p className="mt-2 max-w-xs text-sm text-neutral-500">Mọi liên kết của bạn, trong một trang. Miễn phí, không paywall — làm bởi người Việt, cho người Việt.</p>
+          </div>
+          <div>
+            <p className="text-sm font-bold uppercase tracking-wide text-neutral-400">Khám phá</p>
+            <ul className="mt-3 space-y-2 text-sm font-semibold">
+              <li><Link href="/dang-nhap?mode=register" className="text-neutral-600 hover:text-[#3E7282]">Tạo trang miễn phí</Link></li>
+              <li><Link href="/cong-dong" className="text-neutral-600 hover:text-[#3E7282]">Cộng đồng</Link></li>
+              <li><Link href="/dang-nhap" className="text-neutral-600 hover:text-[#3E7282]">Đăng nhập</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="text-sm font-bold uppercase tracking-wide text-neutral-400">Ủng hộ</p>
+            <p className="mt-3 text-sm text-neutral-500">Thích GumballZ Bio? Ủng hộ tác giả một ly cà phê qua VietQR.</p>
+            <AuthorSupport label="♥ Ủng hộ GumballZ" className="mt-4 inline-block rounded-full bg-[#4E8A9B] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3E7282]" />
+          </div>
+        </div>
+        <div className="border-t border-neutral-100 py-4 text-center text-xs text-neutral-400">
+          © 2026 GumballZ Bio · Made with GumballZ Bio · by <AuthorSupport className="font-bold text-[#3E7282] underline" />
+        </div>
       </footer>
     </div>
   );
