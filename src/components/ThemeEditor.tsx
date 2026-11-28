@@ -95,14 +95,14 @@ function PresetMini({ p, selected, onSelect }: { p: ThemeToken; selected: boolea
     <button type="button" onClick={onSelect} aria-pressed={selected}
       className={`overflow-hidden rounded-[20px] border-2 border-[#211D33] bg-white text-left shadow-[4px_4px_0_#211D33] transition hover:-translate-y-0.5 ${selected ? "shadow-[0_0_0_3px_#FF5FA2,6px_6px_0_#211D33]" : ""}`}>
       <span className="relative block px-2 pb-2" style={{ background: p.colors.background }}>
-        <span className="mx-[-8px] block h-9" style={{ background: coverCss(p) }} />
+        <span className="mx-[-8px] block h-8" style={{ background: coverCss(p) }} />
         <span className="-mt-4 flex flex-col items-center">
           <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 text-[11px] font-black"
             style={{ background: p.colors.accent, color: p.colors.accentText, borderColor: p.avatar.ringColor ?? "#FFFFFF" }}>Aa</span>
           <span className="mt-1 text-[11px] font-bold leading-tight" style={{ color: p.colors.text, fontFamily: font.stack, fontWeight: p.font.headingWeight }}>Tên bạn</span>
           <span className="mt-0.5 text-[9px] font-medium leading-tight" style={{ color: p.colors.muted }}>Bio của bạn</span>
           {[0, 1, 2].map((i) => (
-            <span key={i} className="mt-1.5 block h-3 w-full"
+            <span key={i} className="mt-1 block h-2.5 w-full"
               style={{
                 background: linkBg, borderRadius: radius,
                 border: p.link.borderColor ? `1.5px solid ${p.link.borderColor}` : undefined,
@@ -112,7 +112,7 @@ function PresetMini({ p, selected, onSelect }: { p: ThemeToken; selected: boolea
         </span>
         {selected && <span className="absolute right-1.5 top-1.5 whitespace-nowrap rounded-full border-2 border-[#211D33] bg-[#FF5FA2] px-2 py-0.5 text-[10px] font-black text-[#211D33] shadow-[2px_2px_0_#211D33]">✓ Đang dùng</span>}
       </span>
-      <span className="flex min-h-[2.5rem] items-center justify-center px-2 py-1.5 text-center text-[13px] font-bold leading-snug text-[#211D33]">{p.name}</span>
+      <span className="flex min-h-[2.25rem] items-center justify-center px-2 py-1 text-center text-xs font-bold leading-snug text-[#211D33]">{p.name}</span>
     </button>
   );
 }
@@ -215,9 +215,9 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
   const vibeCount = (v: Vibe) => (v === "all" ? PRESETS.length : PRESETS.filter((p) => vibesOf(p).includes(v)).length);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Thanh thao tác — dính trên cùng, luôn thấy nút Lưu */}
-      <div className="mm-card mm-card-sm sticky top-3 z-20 flex flex-wrap items-center gap-3 p-3 sm:p-4">
+      <div className="mm-card mm-card-sm sticky top-3 z-20 flex flex-wrap items-center gap-3 p-3">
         <div className="w-full min-w-0 sm:w-auto sm:flex-1">
           <p className="truncate font-black">Đang chỉnh: {theme.name}</p>
           <p className={`text-sm font-semibold ${dirty ? "text-[#D6336C]" : "text-[#2ED296]"}`}>
@@ -231,7 +231,7 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
       </div>
       {msg && <p className="text-center text-sm font-bold text-green-600">{msg}</p>}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
         {/* Xem trước — mobile: lên đầu, thu gọn mặc định; desktop: cột phải, dính theo cuộn */}
         <div className="order-1 h-fit xl:order-2 xl:sticky xl:top-6">
           <button type="button" onClick={() => setPreviewOpen((v) => !v)} aria-expanded={previewOpen}
@@ -240,8 +240,10 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
             <span className="shrink-0 text-sm font-black">{previewOpen ? "▲ Ẩn" : "▼ Mở"}</span>
           </button>
           <div className={previewOpen ? "mt-3 xl:mt-0" : "hidden xl:block"}>
-            <div className="mb-2 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-              <p className="min-w-0 flex-1 text-sm font-semibold text-[#6E6A7A]">Xem trước trực tiếp — thử bấm link, nút nhạc để xem ngay</p>
+            {/* Tiêu đề + nút chuyển cỡ xem trước cùng 1 hàng; gợi ý xuống dòng
+                riêng để không bị bóp thành 3 dòng trong cột 400px như trước. */}
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-black">👀 Xem trước trực tiếp</p>
               <div className="flex shrink-0 gap-1 rounded-full border-2 border-[#211D33] bg-white p-1 shadow-[2px_2px_0_#211D33]" role="group" aria-label="Cỡ xem trước">
                 <button type="button" onClick={() => setPreviewMode("phone")} aria-pressed={previewMode === "phone"}
                   className={`min-h-9 rounded-full px-3 text-xs font-black ${previewMode === "phone" ? "bg-[#FF5FA2]" : "bg-transparent"}`}>📱 Điện thoại</button>
@@ -249,6 +251,7 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
                   className={`min-h-9 rounded-full px-3 text-xs font-black ${previewMode === "desktop" ? "bg-[#FF5FA2]" : "bg-transparent"}`}>💻 Máy tính</button>
               </div>
             </div>
+            <p className="mb-2 text-xs font-medium text-[#6E6A7A]">Thử bấm nút nhạc, mở QR để xem ngay — các link trong khung chỉ để xem thử, không nhảy trang.</p>
             <div className={`overflow-hidden rounded-[28px] border-2 border-[#211D33] shadow-[6px_6px_0_#211D33] ${previewMode === "phone" ? "mx-auto w-[380px] max-w-full" : "w-full"}`}>
               {previewMode === "phone" ? (
                 <div className="flex items-center justify-center bg-[#211D33] py-2"><span className="h-2 w-16 rounded-full bg-white/60" /></div>
@@ -258,7 +261,16 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
                   <span className="ml-1 min-w-0 flex-1 truncate rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#6E6A7A]">{publicUrl(`/${profile.username}`)}</span>
                 </div>
               )}
-              <PublicProfile compact profile={profile} authorBank={authorBank} blocks={blocks.map((b) => ({ ...b, isVisible: true, startsAt: null, endsAt: null, isPinned: false }))} theme={theme} url={publicUrl(`/${profile.username}`)} />
+              {/* Khung xem trước CHỈ để test giao diện: chặn mọi điều hướng khi bấm
+                  link/block/nút CTA bên trong — capture-phase, preventDefault +
+                  stopPropagation nên cả <a> thường lẫn Next Link đều không nhảy
+                  khỏi dashboard. Hiệu ứng hover, nút nhạc, mở QR vẫn xem thử được. */}
+              <div onClickCapture={(e) => {
+                const t = e.target as HTMLElement | null;
+                if (t && typeof t.closest === "function" && t.closest("a")) { e.preventDefault(); e.stopPropagation(); }
+              }}>
+                <PublicProfile compact profile={profile} authorBank={authorBank} blocks={blocks.map((b) => ({ ...b, isVisible: true, startsAt: null, endsAt: null, isPinned: false }))} theme={theme} url={publicUrl(`/${profile.username}`)} />
+              </div>
             </div>
             <a href={publicUrl(`/${profile.username}`)} target="_blank" rel="noreferrer"
               className="mt-3 block text-center text-sm font-bold text-[#D6336C] hover:underline">Mở trang thật ↗</a>
@@ -266,26 +278,28 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
         </div>
 
         {/* Điều khiển */}
-        <div className="order-2 min-w-0 space-y-5 xl:order-1">
+        <div className="order-2 min-w-0 space-y-4 xl:order-1">
           {/* Bước 1 — Chọn phong cách */}
-          <section className="mm-card mm-card-sm p-4 sm:p-5">
+          <section className="mm-card mm-card-sm p-4">
             <div className="mb-1 flex flex-wrap items-baseline gap-2">
               <h3 className="text-base font-black">Bước 1 · Chọn phong cách</h3>
               <span className="mm-hl mm-hl-pink text-xs">22 mẫu miễn phí</span>
             </div>
-            <p className="mb-4 text-sm font-medium text-[#6E6A7A]">Bấm 1 mẫu để áp ngay — xem trước bên phải đổi liền, chưa lưu đâu, cứ thử thoải mái.</p>
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="🔍 Tìm theo tên, VD: biển, neon..."
-                aria-label="Tìm phong cách" className="mm-input mm-input-pill min-w-0 flex-1" />
-              <button onClick={() => setTheme(randomTheme())} className="mm-btn mm-btn-pink px-4 py-2.5 text-sm">🎲 Ngẫu nhiên</button>
-            </div>
+            <p className="mb-3 text-sm font-medium text-[#6E6A7A]">Bấm 1 mẫu để áp ngay — xem trước đổi liền, chưa lưu đâu, cứ thử thoải mái.</p>
+            {/* Ô tìm kiếm chiếm trọn 1 hàng (trước đây chung hàng với nút Ngẫu nhiên
+                nên placeholder bị cắt còn "Tìm thec"); chip lọc + Ngẫu nhiên gom
+                chung 1 hàng bên dưới, cỡ nhỏ để không tốn 3 hàng dọc. */}
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="🔍 Tìm theo tên, VD: biển, neon..."
+              aria-label="Tìm phong cách" className="mm-input mm-input-pill mb-2 w-full" />
             <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Lọc theo cảm giác">
               {VIBE_CHIPS.map((c) => (
                 <button key={c.id} type="button" onClick={() => setVibe(c.id)} aria-pressed={vibe === c.id}
-                  className={`min-h-11 rounded-full border-2 border-[#211D33] px-4 text-sm font-bold shadow-[2px_2px_0_#211D33] transition ${vibe === c.id ? "bg-[#FFD53D]" : "bg-white hover:bg-[#FFF8E6]"}`}>
+                  className={`min-h-9 rounded-full border-2 border-[#211D33] px-3 text-xs font-bold shadow-[2px_2px_0_#211D33] transition ${vibe === c.id ? "bg-[#FFD53D]" : "bg-white hover:bg-[#FFF8E6]"}`}>
                   {c.label} ({vibeCount(c.id)})
                 </button>
               ))}
+              <button type="button" onClick={() => setTheme(randomTheme())}
+                className="min-h-9 rounded-full border-2 border-[#211D33] bg-[#FF5FA2] px-3 text-xs font-bold shadow-[2px_2px_0_#211D33] transition hover:bg-[#FF7AB3]">🎲 Ngẫu nhiên</button>
             </div>
             {filtered.length === 0 ? (
               <div className="rounded-2xl border-2 border-dashed border-[#211D33]/40 p-6 text-center">
@@ -303,13 +317,14 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
           </section>
 
           {/* Bước 2 — Tinh chỉnh theo tab */}
-          <section className="mm-card mm-card-sm p-4 sm:p-5">
+          <section className="mm-card mm-card-sm p-4">
             <h3 className="text-base font-black">Bước 2 · Tinh chỉnh <span className="mm-hl mm-hl-mint text-xs">theo ý bạn</span></h3>
-            <p className="mb-4 mt-1 text-sm font-medium text-[#6E6A7A]">Đổi chỗ nào, xem trước đổi chỗ đó ngay. Nhóm hay dùng nhất ở đầu, nhóm nâng cao ở cuối.</p>
-            <div className="mb-5 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Nhóm tinh chỉnh">
+            <p className="mb-3 mt-1 text-sm font-medium text-[#6E6A7A]">Đổi chỗ nào, xem trước đổi chỗ đó ngay. Nhóm hay dùng nhất ở đầu, nhóm nâng cao ở cuối.</p>
+            {/* Tab xếp gói 2 hàng thay vì cuộn ngang — trước đây tab cuối bị cắt khuất ở mép phải. */}
+            <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Nhóm tinh chỉnh">
               {TABS.map((t) => (
                 <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-                  className={`min-h-11 shrink-0 rounded-full border-2 border-[#211D33] px-4 text-sm font-bold shadow-[2px_2px_0_#211D33] transition ${tab === t.id ? "bg-[#FF5FA2]" : "bg-white hover:bg-[#FFF8E6]"}`}>
+                  className={`min-h-11 shrink-0 rounded-full border-2 border-[#211D33] px-3 text-[13px] font-bold shadow-[2px_2px_0_#211D33] transition ${tab === t.id ? "bg-[#FF5FA2]" : "bg-white hover:bg-[#FFF8E6]"}`}>
                   {t.label}
                 </button>
               ))}
@@ -321,8 +336,8 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
                 <ColorField label="Màu mặt thẻ" value={theme.colors.surface} onChange={(v) => patchNested("colors", { surface: v })} />
                 <ColorField label="Màu chữ" value={theme.colors.text} onChange={(v) => patchNested("colors", { text: v })} />
                 <ColorField label="Màu chữ mờ" value={theme.colors.muted} onChange={(v) => patchNested("colors", { muted: v })} />
-                <ColorField label="Màu nhấn (accent)" value={theme.colors.accent} onChange={(v) => patchNested("colors", { accent: v })} />
-                <ColorField label="Màu nhấn 2 (gradient)" value={theme.colors.accent2 ?? theme.colors.accent} onChange={(v) => patchNested("colors", { accent2: v })} />
+                <ColorField label="Màu nhấn" value={theme.colors.accent} onChange={(v) => patchNested("colors", { accent: v })} />
+                <ColorField label="Màu nhấn 2" value={theme.colors.accent2 ?? theme.colors.accent} onChange={(v) => patchNested("colors", { accent2: v })} />
                 <div className="sm:col-span-2">
                   <span className="mb-1 block text-sm font-semibold text-[#6E6A7A]">Bảng màu gợi ý — bấm để đổi màu nhấn</span>
                   <div className="flex flex-wrap gap-2">
