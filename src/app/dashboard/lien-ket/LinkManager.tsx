@@ -118,43 +118,43 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black">Liên kết</h1>
-          <p className="text-sm font-semibold text-neutral-500">{siteHost()}/{username} — kéo thả để sắp xếp (mobile: nút ▲ ▼)</p>
+          <h1 className="text-2xl font-black"><span className="mm-hl mm-hl-yellow">Liên kết</span></h1>
+          <p className="mt-1 text-sm font-semibold text-[#6E6A7A]">{siteHost()}/{username} — kéo thả để sắp xếp (mobile: nút ▲ ▼)</p>
         </div>
-        <button onClick={openAdd} className="flex min-h-12 items-center rounded-full bg-[#4E8A9B] px-5 py-3 font-bold text-white shadow-sm transition hover:bg-[#3E7282]">+ Thêm liên kết</button>
+        <button onClick={openAdd} className="mm-btn mm-btn-pink px-5 py-3">+ Thêm liên kết</button>
       </div>
-      {msg && <p className="text-sm font-semibold text-green-600">{msg}</p>}
+      {msg && <p className="text-sm font-bold text-[#2ED296]">{msg}</p>}
       <LinkList initial={listItems} onReorder={reorder} onToggle={toggle} onEdit={openEdit} onDelete={remove} />
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-4" onClick={() => setFormOpen(false)}>
-          <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-neutral-200 bg-white p-5 shadow-2xl sm:p-6">
-            <button type="button" onClick={() => setFormOpen(false)} aria-label="Đóng" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 text-xl leading-none transition hover:bg-neutral-200">×</button>
+          <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="mm-card relative max-h-[90vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6">
+            <button type="button" onClick={() => setFormOpen(false)} aria-label="Đóng" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#211D33] bg-white text-xl font-black leading-none shadow-[2px_2px_0_#211D33] transition hover:bg-[#FFE3EC]">×</button>
             <h2 className="pr-12 text-lg font-bold">{editing ? "Sửa block" : "Thêm block mới"}</h2>
             <div className="mt-4 space-y-3">
               <label className="block text-sm font-semibold">Loại block
-                <select value={type} onChange={(e) => setType(e.target.value as BlockType)} className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-3 outline-none focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20">
+                <select value={type} onChange={(e) => setType(e.target.value as BlockType)} className="mm-input mt-1">
                   {BLOCK_TYPES.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
                 </select>
               </label>
               <label className="block text-sm font-semibold">Tiêu đề / nội dung
-                <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="vd: Kênh YouTube" className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-3 outline-none focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20" />
+                <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="vd: Kênh YouTube" className="mm-input mt-1" />
               </label>
               {["link", "card", "social", "embed", "chat", "image", "gallery", "video", "audio", "file"].includes(type) && (
                 <label className="block text-sm font-semibold">URL
-                  <input required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-3 outline-none focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20" />
+                  <input required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." className="mm-input mt-1" />
                 </label>
               )}
               <label className="block text-sm font-semibold">Thông tin thêm {type === "social" ? "(nền tảng: instagram/tiktok/youtube/zalo...)" : type === "embed" ? "(youtube/spotify/tiktok)" : type === "countdown" ? "(ngày giờ đích, vd 2026-12-31T23:59)" : type === "tip" ? "(ngân hàng|số TK|tên — vd OCB|0123456789|NGUYEN VAN A)" : ""}
-                <input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Tùy loại block" className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-3 outline-none focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20" />
+                <input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Tùy loại block" className="mm-input mt-1" />
               </label>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="block text-sm font-semibold">Hiện từ<input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-3 outline-none focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20" /></label>
-                <label className="block text-sm font-semibold">Ẩn sau<input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className="mt-1 w-full rounded-xl border border-neutral-200 px-3 py-3 outline-none focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20" /></label>
+                <label className="block text-sm font-semibold">Hiện từ<input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className="mm-input mt-1" /></label>
+                <label className="block text-sm font-semibold">Ẩn sau<input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className="mm-input mt-1" /></label>
               </div>
             </div>
             <div className="mt-5 flex gap-2">
-              <button type="submit" className="flex-1 rounded-full bg-[#4E8A9B] py-3 font-bold text-white shadow-sm transition hover:bg-[#3E7282]">Lưu</button>
-              <button type="button" onClick={() => setFormOpen(false)} className="rounded-full border border-neutral-200 bg-white px-6 py-3 font-bold shadow-sm transition hover:border-[#4E8A9B]/50 hover:text-[#3E7282]">Hủy</button>
+              <button type="submit" className="mm-btn mm-btn-pink flex-1 py-3">Lưu</button>
+              <button type="button" onClick={() => setFormOpen(false)} className="mm-btn mm-btn-white px-6 py-3">Hủy</button>
             </div>
           </form>
         </div>

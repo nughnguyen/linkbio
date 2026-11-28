@@ -19,11 +19,11 @@ export default async function DashboardFavoritesPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-extrabold">♥ Yêu thích</h1>
-        <p className="text-sm text-neutral-500">Các mẫu bạn đã tim trong Cộng đồng — bấm tim lần nữa để bỏ, hoặc “Dùng mẫu này” để áp theme về trang của bạn.</p>
+        <h1 className="text-2xl font-black">♥ <span className="mm-hl mm-hl-pink">Yêu thích</span></h1>
+        <p className="text-sm font-semibold text-[#6E6A7A]">Các mẫu bạn đã tim trong Cộng đồng — bấm tim lần nữa để bỏ, hoặc “Dùng mẫu này” để áp theme về trang của bạn.</p>
       </div>
       {favs.length === 0 ? (
-        <p className="rounded-2xl border border-neutral-200 bg-white p-6 text-center text-neutral-500 shadow-sm">Bạn chưa tim mẫu nào. Vào <Link href="/cong-dong" className="font-semibold text-[#3E7282] underline">Cộng đồng</Link> để khám phá.</p>
+        <p className="mm-card p-6 text-center font-semibold text-[#6E6A7A]">Bạn chưa tim mẫu nào. Vào <Link href="/cong-dong" className="font-bold text-[#D6336C] underline">Cộng đồng</Link> để khám phá.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {favs.map((f) => (

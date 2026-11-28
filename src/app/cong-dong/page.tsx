@@ -77,26 +77,31 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-neutral-900">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:px-5 sm:py-5">
-        <Link href="/" className="shrink-0 text-xl font-black tracking-tight sm:text-2xl">GumballZ <span className="text-[#4E8A9B]">Bio</span></Link>
-        <div className="flex gap-2">
-          <Link href="/cong-dong/yeu-thich" className="whitespace-nowrap rounded-full border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold shadow-sm transition hover:border-[#4E8A9B]/50 hover:text-[#3E7282] sm:px-4">♥ Yêu thích</Link>
-          <Link href="/dang-nhap" className="whitespace-nowrap rounded-full bg-[#4E8A9B] px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3E7282] sm:px-4">Tạo trang<span className="hidden sm:inline"> của bạn</span></Link>
+    <div className="mm-dot-bg min-h-screen text-[#211D33]">
+      <header className="sticky top-0 z-40 border-b-2 border-[#211D33] bg-[#FFF8E6]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-5">
+          <Link href="/" className="flex shrink-0 items-center gap-2">
+            <span className="mm-logo h-8 w-8 text-base sm:h-10 sm:w-10 sm:text-xl">G</span>
+            <span className="text-lg font-black tracking-tight sm:text-2xl">GumballZ Bio</span>
+          </Link>
+          <div className="flex gap-2">
+            <Link href="/cong-dong/yeu-thich" className="mm-btn mm-btn-white mm-btn-sm mm-hide-mobile whitespace-nowrap">♥ Yêu thích</Link>
+            <Link href="/dang-nhap" className="mm-btn mm-btn-pink mm-btn-sm whitespace-nowrap">Tạo trang<span className="hidden sm:inline">&nbsp;của bạn</span></Link>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 pb-16">
-        <h1 className="text-3xl font-extrabold">Cộng đồng</h1>
-        <p className="mt-1 text-neutral-500">Khám phá trang link-in-bio của người khác — thích mẫu nào thì bấm “Dùng mẫu này” để áp theme + bố cục về trang của bạn.</p>
+        <h1 className="text-3xl font-black"><span className="mm-hl mm-hl-yellow">Cộng đồng</span></h1>
+        <p className="mt-2 font-medium text-[#6E6A7A]">Khám phá trang link-in-bio của người khác — thích mẫu nào thì bấm “Dùng mẫu này” để áp theme + bố cục về trang của bạn.</p>
 
         {topProfiles.length > 0 && (
-          <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm">
+          <section className="mm-card mm-card-yellow mt-6 p-5">
             <h2 className="font-bold">🏆 Top mẫu được xem nhiều nhất tuần</h2>
             <ol className="mt-3 space-y-2">
               {topProfiles.map((p, i) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 text-sm">
                   <span className="min-w-0 truncate font-semibold">{i + 1}. <Link href={`/${p.username}`} className="underline">{p.displayName} (@{p.username})</Link></span>
-                  <span className="shrink-0 text-neutral-500">{topMap.get(p.id) ?? 0} lượt xem</span>
+                  <span className="shrink-0 font-semibold text-[#6E6A7A]">{topMap.get(p.id) ?? 0} lượt xem</span>
                 </li>
               ))}
             </ol>
@@ -104,23 +109,23 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         )}
 
         <form className="mt-6 flex flex-wrap gap-2" action="/cong-dong" method="get">
-          <input name="q" defaultValue={q} placeholder="Tìm tên / username..." className="w-full min-w-0 rounded-full border border-neutral-200 bg-white px-4 py-2.5 outline-none transition focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20 sm:min-w-52 sm:flex-1" />
-          <select name="category" defaultValue={category} className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-full border border-neutral-200 bg-white px-3 py-2.5 outline-none focus:border-[#4E8A9B] sm:basis-auto sm:flex-none">
+          <input name="q" defaultValue={q} placeholder="Tìm tên / username..." className="mm-input mm-input-pill w-full min-w-0 sm:min-w-52 sm:flex-1" />
+          <select name="category" defaultValue={category} className="mm-input mm-input-pill min-w-0 flex-1 basis-[calc(50%-4px)] px-3 py-2.5 sm:basis-auto sm:flex-none">
             <option value="">Mọi danh mục</option>
             {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          <select name="theme" defaultValue={themeId} className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-full border border-neutral-200 bg-white px-3 py-2.5 outline-none focus:border-[#4E8A9B] sm:basis-auto sm:flex-none">
+          <select name="theme" defaultValue={themeId} className="mm-input mm-input-pill min-w-0 flex-1 basis-[calc(50%-4px)] px-3 py-2.5 sm:basis-auto sm:flex-none">
             <option value="">Mọi giao diện</option>
             {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <select name="sort" defaultValue={sort} className="min-w-0 flex-1 rounded-full border border-neutral-200 bg-white px-3 py-2.5 outline-none focus:border-[#4E8A9B] sm:flex-none">
+          <select name="sort" defaultValue={sort} className="mm-input mm-input-pill min-w-0 flex-1 px-3 py-2.5 sm:flex-none">
             {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
-          <button className="min-h-11 rounded-full bg-[#4E8A9B] px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-[#3E7282]">Tìm</button>
+          <button className="mm-btn mm-btn-pink px-5 py-2.5">Tìm</button>
         </form>
 
         {pageItems.length === 0 ? (
-          <p className="mt-10 rounded-3xl bg-white p-8 text-center text-neutral-500">Chưa có mẫu nào khớp — thử đổi bộ lọc hoặc quay lại sau.</p>
+          <p className="mm-card mt-10 p-8 text-center font-semibold text-[#6E6A7A]">Chưa có mẫu nào khớp — thử đổi bộ lọc hoặc quay lại sau.</p>
         ) : (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {pageItems.map((p) => <CommunityCard key={p.id} p={p} loggedIn={Boolean(session?.user?.id)} />)}
@@ -130,13 +135,13 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         {totalPages > 1 && (
           <div className="mt-8 flex justify-center gap-2">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-              <Link key={n} href={link({ page: String(n) })} className={`flex min-h-11 min-w-11 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold shadow-sm transition ${n === page ? "bg-[#4E8A9B] text-white" : "border border-neutral-200 bg-white hover:border-[#4E8A9B]/50 hover:text-[#3E7282]"}`}>{n}</Link>
+              <Link key={n} href={link({ page: String(n) })} className={`mm-btn min-w-11 px-4 py-2 text-sm ${n === page ? "mm-btn-pink" : "mm-btn-white"}`}>{n}</Link>
             ))}
           </div>
         )}
       </main>
-      <footer className="border-t border-neutral-200 bg-white px-4 py-6 text-center text-xs text-neutral-400">
-        © 2026 GumballZ Bio · Made with GumballZ Bio · by <AuthorSupport className="font-semibold text-[#3E7282] underline" />
+      <footer className="border-t-2 border-[#211D33] bg-white px-4 py-6 text-center text-xs font-medium text-[#6E6A7A]">
+        © 2026 GumballZ Bio · Made with GumballZ Bio · by <AuthorSupport className="font-bold text-[#D6336C] underline" />
       </footer>
     </div>
   );

@@ -1,7 +1,7 @@
 // Trình chỉnh giao diện: 22 preset + chỉnh từng token theo nhóm có thể cuộn
 // (Màu, Font, Nền, Nút, Avatar, Hiệu ứng, Âm thanh, Nhạc, Bố cục) + xem trước live.
 // Nút Random theme + Đặt lại + lưu tối đa 5 theme riêng (đặt tên, đổi qua lại, xóa).
-// Style: tối giản như trang chủ — nền trung tính, viền mỏng, bóng mờ nhẹ, accent ocean #4E8A9B.
+// Style: Meme Me — giấy kem, viền tối 2px + hard shadow, accent hồng #FF5FA2.
 "use client";
 import { useEffect, useState } from "react";
 import {
@@ -16,17 +16,17 @@ import PublicProfile, { type PublicProfileData } from "./PublicProfile";
 import type { BlockDTO } from "./BlockRenderer";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label className="block text-sm"><span className="mb-1 block font-semibold text-neutral-600">{label}</span>{children}</label>;
+  return <label className="block text-sm"><span className="mb-1 block font-semibold text-[#6E6A7A]">{label}</span>{children}</label>;
 }
-const inputCls = "min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 outline-none transition focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20";
-const checkCls = "h-5 w-5 accent-[#4E8A9B]";
-const btnOcean = "flex min-h-11 items-center justify-center rounded-full bg-[#4E8A9B] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3E7282]";
-const btnGhost = "flex min-h-11 items-center justify-center rounded-full border border-neutral-200 bg-white px-4 py-2.5 text-sm font-bold shadow-sm transition hover:shadow";
+const inputCls = "mm-input";
+const checkCls = "h-5 w-5 accent-[#FF5FA2]";
+const btnOcean = "mm-btn mm-btn-pink px-4 py-2.5 text-sm";
+const btnGhost = "mm-btn mm-btn-white px-4 py-2.5 text-sm";
 
 function Section({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   return (
-    <details open={defaultOpen} className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05),0_8px_24px_rgba(0,0,0,0.05)] sm:p-5">
-      <summary className="min-h-11 cursor-pointer py-2.5 text-base font-bold marker:text-neutral-400">{title}</summary>
+    <details open={defaultOpen} className="mm-card mm-card-sm p-4 sm:p-5">
+      <summary className="min-h-11 cursor-pointer py-2.5 text-base font-bold marker:text-[#6E6A7A]">{title}</summary>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">{children}</div>
     </details>
   );
@@ -72,11 +72,11 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
   return (
     <div className="space-y-5">
       {/* Chọn mẫu — full chiều rộng để lưới preset đủ chỗ hiện tên đầy đủ */}
-      <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05),0_8px_24px_rgba(0,0,0,0.05)] sm:p-5">
+      <section className="mm-card mm-card-sm p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold">Chọn mẫu có sẵn</h3>
-            <p className="text-sm text-neutral-500">{PRESETS.length} phong cách — đều miễn phí. Bấm để áp ngay, xem trước đổi liền.</p>
+            <p className="text-sm text-[#6E6A7A]">{PRESETS.length} phong cách — đều miễn phí. Bấm để áp ngay, xem trước đổi liền.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setTheme(randomTheme())} className={btnOcean}>🎲 Random theme</button>
@@ -89,12 +89,12 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
             const selected = theme.id === p.id;
             return (
               <button key={p.id} onClick={() => setTheme(p)} aria-pressed={selected}
-                className={`overflow-hidden rounded-2xl border bg-white text-center transition hover:-translate-y-0.5 hover:shadow-md ${selected ? "border-[#4E8A9B] shadow-[0_0_0_2px_rgba(78,138,155,0.25),0_8px_20px_rgba(0,0,0,0.08)]" : "border-neutral-200 shadow-sm hover:border-[#4E8A9B]/50"}`}>
+                className={`overflow-hidden rounded-[22px] border-2 border-[#211D33] bg-white text-center shadow-[4px_4px_0_#211D33] transition hover:-translate-y-0.5 ${selected ? "shadow-[0_0_0_2px_#FF5FA2,6px_6px_0_#211D33]" : ""}`}>
                 <div className="relative h-20" style={{ background: coverCss(p) }}>
                   <div className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/80 shadow-sm" style={{ background: p.colors.accent }} />
-                  {selected && <span className="absolute right-2 top-2 rounded-full bg-[#4E8A9B] px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">✓ Đang dùng</span>}
+                  {selected && <span className="absolute right-2 top-2 rounded-full border-2 border-[#211D33] bg-[#FF5FA2] px-2 py-0.5 text-[11px] font-bold shadow-[2px_2px_0_#211D33]">✓ Đang dùng</span>}
                 </div>
-                <p className="flex min-h-[2.75rem] items-center justify-center px-2 py-2 text-[13px] font-semibold leading-snug text-neutral-800">{p.name}</p>
+                <p className="flex min-h-[2.75rem] items-center justify-center px-2 py-2 text-[13px] font-semibold leading-snug text-[#211D33]">{p.name}</p>
               </button>
             );
           })}
@@ -111,10 +111,10 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
             <Field label="Màu nhấn (accent)"><input type="color" value={theme.colors.accent} onChange={(e) => patchNested("colors", { accent: e.target.value })} className="h-11 w-full" /></Field>
             <Field label="Màu nhấn 2 (gradient)"><input type="color" value={theme.colors.accent2 ?? theme.colors.accent} onChange={(e) => patchNested("colors", { accent2: e.target.value })} className="h-11 w-full" /></Field>
             <div className="sm:col-span-2">
-              <span className="mb-1 block text-sm font-semibold text-neutral-600">Bảng màu gợi ý</span>
+              <span className="mb-1 block text-sm font-semibold text-[#6E6A7A]">Bảng màu gợi ý</span>
               <div className="flex flex-wrap gap-2">
                 {ACCENT_SUGGESTIONS.map((c) => (
-                  <button key={c} onClick={() => patchNested("colors", { accent: c })} aria-label={`Accent ${c}`} className="h-11 w-11 rounded-full border" style={{ background: c }} />
+                  <button key={c} onClick={() => patchNested("colors", { accent: c })} aria-label={`Accent ${c}`} className="h-11 w-11 rounded-full border-2 border-[#211D33]" style={{ background: c }} />
                 ))}
               </div>
             </div>
@@ -223,10 +223,10 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
                 {TOUCH_EFFECTS.map((s) => <option key={s} value={s}>{TOUCH_EFFECT_LABELS[s].split(" — ")[0]}</option>)}
               </select>
             </Field>
-            <p className="text-sm text-neutral-500 sm:col-span-2">
+            <p className="text-sm text-[#6E6A7A] sm:col-span-2">
               {TOUCH_EFFECT_LABELS[theme.effects.touchEffect]} · Hiệu ứng chạm là của riêng trang bạn — mỗi người chọn 1 kiểu, không ảnh hưởng trang người khác. Bấm vào khung xem trước bên phải để thử ngay.
             </p>
-            <p className="text-sm text-neutral-500 sm:col-span-2">Mọi hiệu ứng tự tắt khi người xem bật chế độ giảm chuyển động (prefers-reduced-motion).</p>
+            <p className="text-sm text-[#6E6A7A] sm:col-span-2">Mọi hiệu ứng tự tắt khi người xem bật chế độ giảm chuyển động (prefers-reduced-motion).</p>
           </Section>
 
           <Section title="🔊 Âm thanh khi bấm">
@@ -238,7 +238,7 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
             </Field>
             <Field label={`Âm lượng: ${Math.round(theme.sound.volume * 100)}%`}><input type="range" min={0} max={1} step={0.1} value={theme.sound.volume} onChange={(e) => patchNested("sound", { volume: Number(e.target.value) })} className="w-full" /></Field>
             <div className="flex items-end"><button type="button" onClick={() => playClickSound(theme.sound.clickSound, theme.sound.volume)} className={btnOcean}>▶ Nghe thử</button></div>
-            <p className="text-sm text-neutral-500 sm:col-span-2">Âm thanh tự sinh bằng Web Audio, không tải file ngoài. Mặc định tắt để không làm phiền người xem lần đầu.</p>
+            <p className="text-sm text-[#6E6A7A] sm:col-span-2">Âm thanh tự sinh bằng Web Audio, không tải file ngoài. Mặc định tắt để không làm phiền người xem lần đầu.</p>
           </Section>
 
           <Section title="🎵 Nhạc nền">
@@ -247,7 +247,7 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
             </Field>
             <Field label="Lặp lại"><input type="checkbox" checked={theme.music.loop} onChange={(e) => patchNested("music", { loop: e.target.checked })} className={checkCls} /></Field>
             <Field label={`Âm lượng nhạc: ${Math.round(theme.music.volume * 100)}%`}><input type="range" min={0} max={1} step={0.1} value={theme.music.volume} onChange={(e) => patchNested("music", { volume: Number(e.target.value) })} className="w-full" /></Field>
-            <p className="text-sm text-neutral-500 sm:col-span-2">Trình duyệt chặn tự phát có tiếng nên nhạc KHÔNG tự phát: người xem bấm nút nhạc nổi góc dưới trang mới phát. Bấm nút nhạc trong khung xem trước để nghe thử ngay.</p>
+            <p className="text-sm text-[#6E6A7A] sm:col-span-2">Trình duyệt chặn tự phát có tiếng nên nhạc KHÔNG tự phát: người xem bấm nút nhạc nổi góc dưới trang mới phát. Bấm nút nhạc trong khung xem trước để nghe thử ngay.</p>
           </Section>
 
           <Section title="🧱 Bố cục trang">
@@ -279,9 +279,9 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
             </Field>
           </Section>
 
-          <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05),0_8px_24px_rgba(0,0,0,0.05)] sm:p-5">
+          <section className="mm-card mm-card-sm p-4 sm:p-5">
             <h3 className="font-bold">💾 Theme riêng của bạn ({saved.length}/5)</h3>
-            <p className="mt-1 text-sm text-neutral-500">Lưu theme hiện tại để dùng lại sau — tối đa 5 theme.</p>
+            <p className="mt-1 text-sm text-[#6E6A7A]">Lưu theme hiện tại để dùng lại sau — tối đa 5 theme.</p>
             <div className="mt-3 flex gap-2">
               <input value={saveName} onChange={(e) => setSaveName(e.target.value)} placeholder="Tên theme, VD: Mùa hè của mình" className={inputCls} />
               <button onClick={saveCurrent} className={`${btnOcean} shrink-0`}>Lưu theme này</button>
@@ -289,8 +289,8 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
             {saved.length > 0 && (
               <ul className="mt-3 space-y-2">
                 {saved.map((s) => (
-                  <li key={s.id} className="flex items-center justify-between gap-2 rounded-xl bg-neutral-50 px-3 py-2">
-                    <button onClick={() => setTheme(s.theme)} className="min-w-0 truncate font-semibold text-[#3E7282] hover:underline">{s.name}</button>
+                  <li key={s.id} className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#211D33] bg-[#FFF8E6] px-3 py-2">
+                    <button onClick={() => setTheme(s.theme)} className="min-w-0 truncate font-bold text-[#D6336C] hover:underline">{s.name}</button>
                     <button onClick={() => deleteSaved(s.id)} className="shrink-0 text-sm font-semibold text-red-500 hover:underline">Xóa</button>
                   </li>
                 ))}
@@ -298,13 +298,13 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
             )}
           </section>
 
-          <button onClick={save} disabled={saving} className="w-full rounded-full bg-[#4E8A9B] py-3 font-bold text-white shadow-sm transition hover:bg-[#3E7282] disabled:opacity-50">{saving ? "Đang lưu..." : "Lưu giao diện"}</button>
+          <button onClick={save} disabled={saving} className="mm-btn mm-btn-pink w-full py-3">{saving ? "Đang lưu..." : "Lưu giao diện"}</button>
           {msg && <p className="text-center text-sm font-semibold text-green-600">{msg}</p>}
         </div>
 
         <div id="xem-truoc" className="h-fit scroll-mt-6 xl:sticky xl:top-6">
-          <p className="mb-2 text-sm font-semibold text-neutral-500">Xem trước trực tiếp — thử bấm link, nút nhạc, đổi hiệu ứng để xem ngay</p>
-          <div className="overflow-hidden rounded-[28px] border border-neutral-200 shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
+          <p className="mb-2 text-sm font-semibold text-[#6E6A7A]">Xem trước trực tiếp — thử bấm link, nút nhạc, đổi hiệu ứng để xem ngay</p>
+          <div className="overflow-hidden rounded-[28px] border-2 border-[#211D33] shadow-[6px_6px_0_#211D33]">
             <PublicProfile compact profile={profile} blocks={blocks.map((b) => ({ ...b, isVisible: true, startsAt: null, endsAt: null, isPinned: false }))} theme={theme} url={publicUrl(`/${profile.username}`)} />
           </div>
         </div>

@@ -16,13 +16,13 @@ export const donationAmountSchema = z.number().int().min(1000, "Tối thiểu 1.
 
 export type BankConfig = { bankId: string; accountNo: string; accountName: string };
 
-/** URL ảnh QR VietQR động: https://img.vietqr.io/image/{BANK}-{ACC}-{template}.png?amount=&addInfo=&accountName=
- *  Template "qr_only" = QR trơn kiểu PayOS (chỉ mã QR đen trắng, không banner/
- *  chữ ngân hàng như compact/compact2) — đúng kiểu mã PayOS hiện ở trang thanh toán.
+/** URL ảnh QR VietQR động: https://img.vietqr.io/image/{BANK}-{ACC}-{template}.svg?amount=&addInfo=&accountName=
+ *  Template "payos" = đúng mẫu QR kiểu PayOS trên vietqr.io/qr-dong (QR trơn,
+ *  chỉ mã QR đen trắng, không banner/chữ ngân hàng như compact/compact2).
  *  addInfo luôn là nội dung cố định DONATION_CONTENT. */
-export function vietQrDynamicUrl(cfg: BankConfig, amount: number, template = "qr_only"): string {
+export function vietQrDynamicUrl(cfg: BankConfig, amount: number, template = "payos"): string {
   const q = new URLSearchParams({ amount: String(amount), addInfo: DONATION_CONTENT, accountName: cfg.accountName });
-  return `https://img.vietqr.io/image/${cfg.bankId}-${cfg.accountNo}-${template}.png?${q.toString()}`;
+  return `https://img.vietqr.io/image/${cfg.bankId}-${cfg.accountNo}-${template}.svg?${q.toString()}`;
 }
 
 /** Bank config ưu tiên: Cài đặt của user → env BANK_ID/BANK_ACCOUNT_NO/BANK_ACCOUNT_NAME. */

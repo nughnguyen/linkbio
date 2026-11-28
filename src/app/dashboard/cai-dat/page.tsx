@@ -12,7 +12,7 @@ export default async function SettingsPage() {
   const domain = await prisma.customDomain.findUnique({ where: { profileId: p.id } });
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">Cài đặt</h1>
+      <h1 className="text-2xl font-black"><span className="mm-hl mm-hl-mint">Cài đặt</span></h1>
       <SettingsForm initial={{
         username: p.username, displayName: p.displayName, bio: p.bio, avatarUrl: p.avatarUrl,
         coverUrl: p.coverUrl, address: p.address, openHours: p.openHours, gaId: p.gaId,

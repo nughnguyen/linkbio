@@ -39,20 +39,20 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-2xl font-black">Thống kê</h1><p className="text-sm font-semibold text-neutral-500">{days} ngày qua</p></div>
+        <div><h1 className="text-2xl font-black"><span className="mm-hl mm-hl-pink">Thống kê</span></h1><p className="mt-1 text-sm font-semibold text-[#6E6A7A]">{days} ngày qua</p></div>
         <div className="flex flex-wrap gap-2">
-          {[7, 30, 90].map((d) => <a key={d} href={`/dashboard/thong-ke?days=${d}`} className={`flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 py-2.5 text-sm font-bold shadow-sm transition ${d === days ? "border-[#4E8A9B] bg-[#4E8A9B] text-white" : "border-neutral-200 bg-white hover:border-[#4E8A9B]/50 hover:text-[#3E7282]"}`}>{d} ngày</a>)}
+          {[7, 30, 90].map((d) => <a key={d} href={`/dashboard/thong-ke?days=${d}`} className={`mm-btn whitespace-nowrap px-4 py-2.5 text-sm ${d === days ? "mm-btn-pink" : "mm-btn-white"}`}>{d} ngày</a>)}
           {/* Link tải file CSV, không phải điều hướng trang */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/api/subscribers?format=csv" download className="flex min-h-11 items-center whitespace-nowrap rounded-full border border-neutral-200 bg-white px-4 py-2.5 text-sm font-bold shadow-sm transition hover:border-[#4E8A9B]/50 hover:text-[#3E7282]"><span className="hidden sm:inline">Xuất email (CSV)</span><span className="sm:hidden">Xuất CSV</span></a>
+          <a href="/api/subscribers?format=csv" download className="mm-btn mm-btn-white whitespace-nowrap px-4 py-2.5 text-sm"><span className="hidden sm:inline">Xuất email (CSV)</span><span className="sm:hidden">Xuất CSV</span></a>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {[["Lượt xem", views.length, "bg-[#EAF3F5]", "lg:col-span-2"], ["Lượt nhấp", clicks.length, "bg-white", ""], ["Tỉ lệ nhấp", `${ctr}%`, "bg-white", ""], ["Ủng hộ (bấm nút)", supportClicks, "bg-white", ""], ["♥ Lượt yêu thích", favCount, "bg-white", ""], ["⬇ Lượt dùng mẫu", useCount, "bg-white", ""]].map(([label, v, bg, span]) => (
-          <div key={label as string} className={`${bg} ${span} rounded-2xl border border-neutral-200 p-4 shadow-sm`}><p className="text-sm font-bold text-neutral-500">{label}</p><p className="mt-1 text-3xl font-black">{typeof v === "number" ? formatNumber(v) : v}</p></div>
+        {[["Lượt xem", views.length, "bg-[#FFE3F1]", "lg:col-span-2"], ["Lượt nhấp", clicks.length, "bg-[#FFE98A]", ""], ["Tỉ lệ nhấp", `${ctr}%`, "bg-[#D8CFFF]", ""], ["Ủng hộ (bấm nút)", supportClicks, "bg-[#A8E6CF]", ""], ["♥ Lượt yêu thích", favCount, "bg-white", ""], ["⬇ Lượt dùng mẫu", useCount, "bg-white", ""]].map(([label, v, bg, span]) => (
+          <div key={label as string} className={`${bg} ${span} mm-card mm-card-sm p-4`}><p className="text-sm font-bold text-[#6E6A7A]">{label}</p><p className="mt-1 text-3xl font-black">{typeof v === "number" ? formatNumber(v) : v}</p></div>
         ))}
       </div>
-      <p className="text-sm text-neutral-500">📧 {subs} người đăng ký nhận tin qua form.</p>
+      <p className="text-sm font-semibold text-[#6E6A7A]">📧 {subs} người đăng ký nhận tin qua form.</p>
       <DailyChart data={daily} />
       <div className="grid gap-4 lg:grid-cols-2">
         <BreakdownBar data={group(all, "country")} title="Quốc gia" />
@@ -60,14 +60,14 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <DevicePie data={group(all, "device")} />
-        <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
+        <div className="mm-card mm-card-sm p-4">
           <p className="mb-3 font-black">Top liên kết</p>
           <ul className="space-y-2">
             {topBlocks.map((b) => {
               const c = b.config as Record<string, unknown>;
-              return <li key={b.id} className="flex justify-between text-sm"><span className="truncate font-semibold">{String(c.title ?? c.label ?? b.type)}</span><span className="text-neutral-500">{b._count.clicks} nhấp</span></li>;
+              return <li key={b.id} className="flex justify-between text-sm"><span className="truncate font-semibold">{String(c.title ?? c.label ?? b.type)}</span><span className="text-[#6E6A7A]">{b._count.clicks} nhấp</span></li>;
             })}
-            {topBlocks.length === 0 && <li className="text-sm text-neutral-500">Chưa có lượt nhấp nào.</li>}
+            {topBlocks.length === 0 && <li className="text-sm text-[#6E6A7A]">Chưa có lượt nhấp nào.</li>}
           </ul>
         </div>
       </div>

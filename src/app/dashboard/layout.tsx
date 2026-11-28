@@ -17,7 +17,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     profile = await prisma.profile.create({ data: { userId: user.id, username: `${base}${randomDigits(3)}`, displayName: user.name ?? base, themeId: "brutalist" } });
   }
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-neutral-900">
+    <div className="mm-dot-bg min-h-screen text-[#211D33]">
       <DashboardNav username={profile?.username} />
       <main className="mx-auto max-w-5xl px-4 pb-28 pt-4 sm:px-6 lg:pb-12 lg:pl-64 lg:pt-8">{children}</main>
     </div>

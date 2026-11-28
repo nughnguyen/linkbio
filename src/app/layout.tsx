@@ -3,7 +3,7 @@ import { siteBaseUrl } from "@/lib/utils";
 import { Be_Vietnam_Pro, Inter, Space_Grotesk, Playfair_Display, Noto_Serif, JetBrains_Mono, Roboto, Montserrat, Oswald, Dancing_Script, Nunito } from "next/font/google";
 import "./globals.css";
 
-const beVietnam = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-be-vietnam", display: "swap" });
+const beVietnam = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600", "700", "800", "900"], variable: "--font-be-vietnam", display: "swap" });
 const inter = Inter({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-inter", display: "swap" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["vietnamese", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-space", display: "swap" });
 const playfair = Playfair_Display({ subsets: ["vietnamese", "latin"], weight: ["400", "600", "700"], variable: "--font-playfair", display: "swap" });
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FAFAF9",
+  themeColor: "#FFFAF0",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

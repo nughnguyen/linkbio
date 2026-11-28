@@ -8,12 +8,13 @@ import { vietQrImageUrl } from "@/lib/validation";
 import { DONATION_AMOUNTS, formatVnd } from "@/lib/donation";
 import { spawnClickEffect, useEffects } from "./Effects";
 import { playClickSound } from "@/lib/sound";
+import ModalPortal from "./ModalPortal";
 
 function CopyButton({ text, label = "Sao chép" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button type="button" onClick={async () => { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1500); }}
-      className="inline-flex min-h-10 items-center rounded-full bg-neutral-100 px-3 py-2 text-xs font-semibold hover:bg-neutral-200">
+      className="mm-btn mm-btn-white min-h-10 px-3 py-2 text-xs">
       {done ? "Đã sao chép ✓" : label}
     </button>
   );
@@ -66,17 +67,20 @@ export function SupportModal({ config, username, profileId, author, onClose }: {
   const activeTab = tabs.find((t) => t.id === tab && t.enabled) ?? tabs.find((t) => t.enabled);
   const finalAmount = customAmount ? Number(customAmount) || amount : amount;
 
+  // Modal render qua portal ra document.body — cùng lỗi như modal QR: cây
+  // PublicProfile có ancestor giữ transform sau animation vào trang, cắt modal fixed.
   return (
+    <ModalPortal>
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-5 text-neutral-900 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
+      <div className="mm-card max-h-[90dvh] w-full max-w-sm overflow-y-auto p-5 text-[#211D33] sm:p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
-          <div><h3 className="text-lg font-bold">Ủng hộ {username}</h3><p className="text-sm text-neutral-500">{config.note ?? "Cảm ơn bạn đã ủng hộ!"}</p></div>
-          <button onClick={onClose} aria-label="Đóng" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xl leading-none transition hover:bg-neutral-200">×</button>
+          <div><h3 className="text-lg font-bold">Ủng hộ {username}</h3><p className="text-sm font-medium text-[#6E6A7A]">{config.note ?? "Cảm ơn bạn đã ủng hộ!"}</p></div>
+          <button onClick={onClose} aria-label="Đóng" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#211D33] bg-white text-xl font-black leading-none shadow-[2px_2px_0_#211D33] transition hover:bg-[#FFE3EC]">×</button>
         </div>
         <div className="mt-4 flex gap-2">
           {tabs.map((t) => (
             <button key={t.id} disabled={!t.enabled} onClick={() => setTab(t.id)}
-              className={`min-h-11 flex-1 whitespace-nowrap rounded-full px-2 py-2.5 text-[13px] font-semibold sm:text-sm ${activeTab?.id === t.id ? "bg-[#4E8A9B] text-white" : "bg-neutral-100 text-neutral-600"} disabled:opacity-40`}>
+              className={`mm-btn flex-1 whitespace-nowrap px-2 py-2.5 text-[13px] sm:text-sm ${activeTab?.id === t.id ? "mm-btn-pink" : "mm-btn-white"}`}>
               {t.label}
             </button>
           ))}
@@ -88,30 +92,30 @@ export function SupportModal({ config, username, profileId, author, onClose }: {
               <div className="mb-3 flex flex-wrap gap-2">
                 {DONATION_AMOUNTS.map((a) => (
                   <button key={a} onClick={() => { setAmount(a); setCustomAmount(""); void createDynamicQr(a); }}
-                    className={`flex min-h-11 items-center rounded-full px-3.5 py-2.5 text-sm font-semibold ${finalAmount === a && !customAmount ? "bg-[#4E8A9B] text-white" : "bg-neutral-100"}`}>
+                    className={`mm-btn px-3.5 py-2.5 text-sm ${finalAmount === a && !customAmount ? "mm-btn-pink" : "mm-btn-white"}`}>
                     {formatVnd(a)}
                   </button>
                 ))}
               </div>
               <input type="number" min={1000} value={customAmount} onChange={(e) => setCustomAmount(e.target.value)} placeholder="Số tiền khác (VNĐ, ≥ 1.000đ)"
-                className="mb-3 w-full rounded-xl border px-3 py-3" />
-              <button onClick={() => void createDynamicQr(finalAmount)} className="mb-4 w-full rounded-full bg-[#4E8A9B] py-3 font-bold text-white shadow-sm transition hover:bg-[#3E7282]">Tạo mã QR mới</button>
-              {loadingQr && <p className="py-6 text-sm text-neutral-500">Đang tạo mã QR...</p>}
-              {qrError && <p className="py-2 text-sm text-red-600">{qrError}</p>}
+                className="mm-input mb-3" />
+              <button onClick={() => void createDynamicQr(finalAmount)} className="mm-btn mm-btn-pink mb-4 w-full py-3">Tạo mã QR mới</button>
+              {loadingQr && <p className="py-6 text-sm text-[#6E6A7A]">Đang tạo mã QR...</p>}
+              {qrError && <p className="py-2 text-sm text-[#D6336C]">{qrError}</p>}
               {qr && (
                 <>
-                  <img src={qr.qrUrl} alt={`Mã VietQR ủng hộ ${formatVnd(finalAmount)}`} className="mx-auto w-64 max-w-full rounded-2xl border" />
+                  <img src={qr.qrUrl} alt={`Mã VietQR ủng hộ ${formatVnd(finalAmount)}`} className="mx-auto w-64 max-w-full rounded-2xl border-2 border-[#211D33]" />
                   <p className="mt-3 text-sm">Nội dung chuyển khoản: <b>{qr.content}</b> <CopyButton text={qr.content} /></p>
-                  <p className="mt-1 text-xs text-neutral-500">Quét mã là có sẵn số tiền + nội dung — không cần gõ tay. Giao dịch được xác nhận tự động.</p>
+                  <p className="mt-1 text-xs text-[#6E6A7A]">Quét mã là có sẵn số tiền + nội dung — không cần gõ tay. Giao dịch được xác nhận tự động.</p>
                 </>
               )}
               {!qr && !loadingQr && staticQr && (
                 <>
-                  <img src={staticQr} alt="Mã VietQR ủng hộ" className="mx-auto w-64 max-w-full rounded-2xl border" />
-                  <p className="mt-2 text-xs text-neutral-500">QR tĩnh — quét bằng app ngân hàng.</p>
+                  <img src={staticQr} alt="Mã VietQR ủng hộ" className="mx-auto w-64 max-w-full rounded-2xl border-2 border-[#211D33]" />
+                  <p className="mt-2 text-xs text-[#6E6A7A]">QR tĩnh — quét bằng app ngân hàng.</p>
                 </>
               )}
-              {!qr && !loadingQr && !staticQr && !qrError && <p className="py-6 text-sm text-neutral-500">Chủ trang chưa cấu hình ngân hàng nhận ủng hộ.</p>}
+              {!qr && !loadingQr && !staticQr && !qrError && <p className="py-6 text-sm text-[#6E6A7A]">Chủ trang chưa cấu hình ngân hàng nhận ủng hộ.</p>}
             </>
           )}
           {activeTab?.id === "momo" && config.momo && (
@@ -121,12 +125,13 @@ export function SupportModal({ config, username, profileId, author, onClose }: {
               <p className="text-sm">Ngân hàng: <b>{config.bank ?? "—"}</b></p>
               <p className="text-sm">Số TK: <b>{config.accountNumber}</b> <CopyButton text={config.accountNumber} /></p>
               {config.accountName && <p className="text-sm">Chủ TK: <b>{config.accountName}</b></p>}
-              <p className="text-xs text-neutral-500">Nội dung: Ung ho {username}</p>
+              <p className="text-xs text-[#6E6A7A]">Nội dung: Ung ho {username}</p>
             </div>)}
-          {!activeTab && <p className="py-6 text-sm text-neutral-500">Chủ trang chưa cấu hình hình thức ủng hộ.</p>}
+          {!activeTab && <p className="py-6 text-sm text-[#6E6A7A]">Chủ trang chưa cấu hình hình thức ủng hộ.</p>}
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }
 

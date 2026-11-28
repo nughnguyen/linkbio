@@ -1,5 +1,5 @@
-// Landing: hero + 22 preset + tính năng + footer (có link ủng hộ tác giả GumballZ Bio).
-// Style: bento grid tối giản — nền trung tính, viền mỏng, bóng mờ nhẹ, 1 accent ocean.
+// Landing: hero + 22 preset + tính năng + footer.
+// Style: Meme Me — giấy kem + chấm dot, hồng/vàng/mint, viền tối 2px + hard shadow, chữ extra-bold.
 import Link from "next/link";
 import { PRESETS } from "@/lib/theme";
 import AuthorSupport from "@/components/AuthorSupport";
@@ -14,102 +14,177 @@ const FEATURES = [
   { icon: "🌐", title: "Tên miền riêng + SEO", desc: "Tên miền riêng, Open Graph động, UTM tự động, pixel GA/Meta/TikTok.", span: "lg:col-span-2" },
 ];
 
-const CARD = "rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.05),0_8px_24px_rgba(0,0,0,0.05)]";
-const BTN = "rounded-full border border-neutral-200 bg-white px-5 py-2.5 font-bold shadow-sm transition hover:shadow";
+const STEPS = [
+  { n: "1", bg: "mm-card-yellow", rot: "-rotate-2", title: "Tạo tài khoản", desc: "Email là xong — miễn phí, không cần thẻ, chưa tới 1 phút." },
+  { n: "2", bg: "mm-card-lavender", rot: "rotate-1", title: "Thêm liên kết", desc: "Link, video, gallery, form, FAQ... kéo thả là xếp xong." },
+  { n: "3", bg: "mm-card-mint", rot: "-rotate-1", title: "Chia sẻ cho cả làng xem", desc: "Một link duy nhất bỏ vào bio — QR riêng, thống kê thật." },
+];
+
+const MARQUEE = "Tạo trang ✦ Miễn phí ✦ 22 phong cách ✦ QR riêng ✦ Thống kê thật ✦ VietQR ủng hộ ✦ ";
+
+function Logo({ size = "h-10 w-10 text-xl" }: { size?: string }) {
+  return <span className={`mm-logo ${size}`}>G</span>;
+}
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-neutral-900">
-      <header className="border-b border-neutral-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-5 sm:py-4">
-          <span className="shrink-0 text-xl font-black tracking-tight sm:text-2xl">GumballZ Bio</span>
-          <div className="flex gap-2">
-            <Link href="/dang-nhap" className={`${BTN} whitespace-nowrap px-3 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-base`}>Đăng nhập</Link>
-            <Link href="/dang-nhap?mode=register" className="whitespace-nowrap rounded-full bg-[#4E8A9B] px-3 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-[#3E7282] sm:px-5 sm:py-2.5 sm:text-base">Tạo trang<span className="hidden sm:inline"> miễn phí</span></Link>
+    <div className="min-h-screen text-[#211D33]">
+      <header className="sticky top-0 z-40 border-b-2 border-[#211D33] bg-[#FFF8E6]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-5">
+          <Link href="/" className="flex shrink-0 items-center gap-2">
+            <Logo size="h-8 w-8 text-base sm:h-10 sm:w-10 sm:text-xl" />
+            <span className="text-lg font-black tracking-tight sm:text-2xl">GumballZ Bio</span>
+          </Link>
+          <nav className="hidden items-center gap-5 font-bold md:flex">
+            <Link href="/cong-dong" className="hover:text-[#D6336C]">Cộng đồng</Link>
+            <Link href="/cong-dong/yeu-thich" className="hover:text-[#D6336C]">Yêu thích</Link>
+          </nav>
+          <div className="flex shrink-0 gap-2">
+            <Link href="/dang-nhap" className="mm-btn mm-btn-yellow mm-btn-sm mm-hide-mobile whitespace-nowrap">Đăng nhập</Link>
+            <Link href="/dang-nhap?mode=register" className="mm-btn mm-btn-pink mm-btn-sm whitespace-nowrap">Tạo trang<span className="hidden sm:inline">&nbsp;miễn phí</span></Link>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5">
-        {/* Hero bento */}
-        <section className="grid gap-4 py-10 lg:grid-cols-3">
-          <div className={`${CARD} p-6 sm:p-8 lg:col-span-2 lg:row-span-2`}>
-            <p className="inline-block rounded-full bg-[#EAF3F5] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#3E7282]">Miễn phí · Không paywall</p>
-            <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight tracking-tight sm:text-6xl">Mọi liên kết của bạn,<br />trong một trang.</h1>
-            <p className="mt-4 max-w-xl text-lg text-neutral-500">Trang link-in-bio tiếng Việt: nhanh, đẹp, 22 phong cách, QR, thống kê và nút ủng hộ VietQR — miễn phí, không paywall.</p>
+
+      <main>
+        {/* Hero 2 cột */}
+        <section className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:py-14 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
+          <div className="min-w-0">
+            <p className="mm-sticker bg-[#A8E6CF]">✦ Miễn phí · Không paywall</p>
+            <h1 className="mt-5 text-[32px] font-black leading-[1.05] tracking-tight sm:text-6xl lg:text-[64px]">
+              Mọi liên kết của bạn, <span className="mm-hl mm-hl-pink">trong một trang.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-lg font-medium leading-relaxed text-[#6E6A7A]">
+              Trang link-in-bio tiếng Việt: nhanh, đẹp, 22 phong cách, QR, thống kê và nút ủng hộ VietQR — miễn phí, không paywall.
+            </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/dang-nhap?mode=register" className="rounded-full bg-[#4E8A9B] px-7 py-3.5 font-bold text-white shadow-sm transition hover:bg-[#3E7282]">Tạo trang của bạn →</Link>
-              <Link href="/cong-dong" className={BTN}>Khám phá Cộng đồng</Link>
+              <Link href="/dang-nhap?mode=register" className="mm-btn mm-btn-pink px-7 py-3.5 text-base">Tạo trang của bạn →</Link>
+              <Link href="/cong-dong" className="mm-btn mm-btn-white px-7 py-3.5 text-base">Khám phá Cộng đồng</Link>
             </div>
           </div>
-          {/* Ô demo trang mẫu */}
-          <div className={`${CARD} bg-neutral-50 p-5`}>
-            <div className="mx-auto flex w-40 flex-col items-center gap-2 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#4E8A9B] text-lg font-black text-white">G</div>
-              <p className="font-bold">GumballZ</p>
-              <div className="h-7 w-full rounded-md bg-[#4E8A9B]" />
-              <div className="h-7 w-full rounded-md border border-neutral-200 bg-white" />
-              <div className="h-7 w-full rounded-md bg-neutral-100" />
+          {/* Collage demo nghiêng + sticker */}
+          <div className="relative mx-auto w-full min-w-0 max-w-sm">
+            <div className="mm-card rotate-2 p-5">
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#211D33] bg-[#FF5FA2] text-xl font-black text-white shadow-[3px_3px_0_#211D33]">G</div>
+                <p className="text-lg font-black">GumballZ</p>
+                <div className="h-9 w-full rounded-full border-2 border-[#211D33] bg-[#FF5FA2]" />
+                <div className="h-9 w-full rounded-full border-2 border-[#211D33] bg-white" />
+                <div className="h-9 w-full rounded-full border-2 border-[#211D33] bg-[#FFD53D]" />
+              </div>
             </div>
-            <p className="mt-4 text-center text-sm font-semibold text-neutral-500">Trang của bạn, đúng chất của bạn.</p>
-          </div>
-          {/* Ô số liệu */}
-          <div className={`${CARD} flex flex-col justify-between gap-4 p-5`}>
-            <p className="text-4xl font-extrabold">22 <span className="text-base font-semibold text-neutral-500">phong cách</span></p>
-            <p className="text-4xl font-extrabold">20 <span className="text-base font-semibold text-neutral-500">loại block</span></p>
-            <p className="text-4xl font-extrabold">0đ <span className="text-base font-semibold text-neutral-500">— miễn phí</span></p>
-          </div>
-          {/* Dải strip */}
-          <div className={`${CARD} p-4 text-center font-semibold text-neutral-600 lg:col-span-3`}>
-            Tạo trang trong 1 phút · QR riêng · Thống kê thật · VietQR ủng hộ · Không cần thẻ
+            <span className="mm-sticker absolute -left-2 top-6 -rotate-6 bg-white sm:-left-4">✦ 22 phong cách</span>
+            <span className="mm-sticker absolute -right-1 bottom-16 rotate-3 bg-[#FFE98A] sm:-right-3">QR riêng ✦</span>
+            <span className="mm-sticker absolute -bottom-3 left-6 -rotate-2 bg-[#A8E6CF]">Miễn phí 100%</span>
           </div>
         </section>
-        {/* Tính năng bento */}
-        <section className="grid gap-4 pb-16 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f) => (
-            <div key={f.title} className={`${CARD} ${f.span} p-6`}>
-              <p className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100 text-2xl">{f.icon}</p>
-              <h3 className="mt-3 text-lg font-bold">{f.title}</h3>
-              <p className="mt-1 text-neutral-500">{f.desc}</p>
-            </div>
-          ))}
-        </section>
-        {/* Preset */}
-        <section className="pb-16">
-          <h2 className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl">22 phong cách, 1 cú nhấp — tất cả miễn phí</h2>
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {PRESETS.map((p) => (
-              <div key={p.id} className={`${CARD} overflow-hidden`}>
-                <div className="flex h-24 items-end justify-center border-b border-neutral-200 pb-3" style={{ background: p.cover.type === "gradient" ? `linear-gradient(135deg, ${p.colors.accent}, ${p.colors.accent2 ?? p.colors.accent})` : p.colors.background }}>
-                  <div className="h-10 w-10 rounded-full border border-black/10" style={{ background: p.colors.accent }} />
-                </div>
-                <p className="px-4 py-3 text-center text-sm font-bold">{p.name}</p>
+
+        {/* Marquee xanh nghiêng */}
+        <div className="mm-marquee py-3" aria-hidden="true">
+          <div className="mm-marquee-track">
+            <span className="whitespace-nowrap text-sm font-black uppercase tracking-wider text-white">{MARQUEE.repeat(3)}</span>
+            <span className="whitespace-nowrap text-sm font-black uppercase tracking-wider text-white">{MARQUEE.repeat(3)}</span>
+          </div>
+        </div>
+
+        {/* 3 bước */}
+        <section className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+          <h2 className="text-center text-3xl font-black tracking-tight sm:text-5xl">
+            Ba bước là <span className="mm-hl mm-hl-mint">có trang</span>
+          </h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-3">
+            {STEPS.map((s) => (
+              <div key={s.n} className={`mm-card ${s.bg} ${s.rot} p-6`}>
+                <span className="mm-sticker bg-white">Bước {s.n}</span>
+                <h3 className="mt-4 text-2xl font-black">{s.title}</h3>
+                <p className="mt-2 font-medium leading-relaxed text-[#211D33]/75">{s.desc}</p>
               </div>
             ))}
           </div>
         </section>
+
+        {/* Band vàng: kho mẫu */}
+        <section className="border-y-2 border-[#211D33] bg-[#FFD53D] py-14 sm:py-20">
+          <div className="mx-auto max-w-6xl px-5">
+            <h2 className="text-center text-3xl font-black tracking-tight sm:text-5xl">
+              Chưa có ý tưởng? <span className="mm-hl bg-white">Lục kho mẫu</span>
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-center text-lg font-semibold text-[#211D33]/75">
+              22 phong cách làm sẵn — thích mẫu nào thì bấm “Dùng mẫu này” để áp theme về trang của bạn.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-2">
+              {["Sáng tối giản", "Neon tối", "Kẹo pastel", "Biển dịu", "Cyberpunk"].map((t) => (
+                <span key={t} className="mm-sticker bg-white">{t}</span>
+              ))}
+            </div>
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {PRESETS.map((p) => (
+                <div key={p.id} className="mm-card overflow-hidden">
+                  <div className="flex h-24 items-end justify-center border-b-2 border-[#211D33] pb-3" style={{ background: p.cover.type === "gradient" ? `linear-gradient(135deg, ${p.colors.accent}, ${p.colors.accent2 ?? p.colors.accent})` : p.colors.background }}>
+                    <div className="h-10 w-10 rounded-full border-2 border-[#211D33]" style={{ background: p.colors.accent }} />
+                  </div>
+                  <p className="px-4 py-3 text-center text-sm font-black">{p.name}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-10 text-center">
+              <Link href="/cong-dong" className="mm-btn mm-btn-pink px-7 py-3.5 text-base">Mở kho mẫu →</Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Tính năng */}
+        <section className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+          <h2 className="text-center text-3xl font-black tracking-tight sm:text-5xl">
+            Mọi thứ bạn cần, <span className="mm-hl mm-hl-lavender">gói gọn</span>
+          </h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <div key={f.title} className={`mm-card p-6 transition hover:-translate-y-1 hover:-rotate-1 ${f.span}`}>
+                <p className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#211D33] bg-[#FFE98A] text-2xl shadow-[3px_3px_0_#211D33]">{f.icon}</p>
+                <h3 className="mt-4 text-xl font-black">{f.title}</h3>
+                <p className="mt-1 font-medium leading-relaxed text-[#6E6A7A]">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* CTA hồng khổng lồ */}
+        <section className="mx-auto max-w-6xl px-5 pb-20">
+          <div className="mm-card mm-card-pink relative p-8 text-center sm:p-12" style={{ boxShadow: "8px 8px 0 #211D33" }}>
+            <span className="mm-sticker absolute -left-2 -top-4 -rotate-12 bg-white text-base sm:-left-5">🎉</span>
+            <span className="mm-sticker absolute -bottom-4 -right-2 rotate-12 bg-[#FFD53D] text-base sm:-right-5">💖</span>
+            <h2 className="text-3xl font-black tracking-tight sm:text-5xl">
+              Tới lượt trang của bạn <span className="mm-hl bg-white">lên sóng</span>
+            </h2>
+            <p className="mx-auto mt-4 max-w-md text-lg font-bold text-[#211D33]/80">Tạo trang, thêm link, chia sẻ — chưa tới một phút.</p>
+            <Link href="/dang-nhap?mode=register" className="mm-btn mm-btn-yellow mt-8 px-8 py-4 text-lg">Tạo trang miễn phí →</Link>
+          </div>
+        </section>
       </main>
-      <footer className="border-t border-neutral-200 bg-white">
+
+      <footer className="border-t-2 border-[#211D33] bg-white">
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 sm:grid-cols-3">
           <div>
-            <p className="text-xl font-black tracking-tight">GumballZ <span className="text-[#4E8A9B]">Bio</span></p>
-            <p className="mt-2 max-w-xs text-sm text-neutral-500">Mọi liên kết của bạn, trong một trang. Miễn phí, không paywall — làm bởi người Việt, cho người Việt.</p>
+            <p className="flex items-center gap-2.5 text-xl font-black tracking-tight"><Logo size="h-9 w-9 text-lg" /> GumballZ Bio</p>
+            <p className="mt-3 max-w-xs text-sm font-medium leading-relaxed text-[#6E6A7A]">Mọi liên kết của bạn, trong một trang. Miễn phí, không paywall — làm bởi người Việt, cho người Việt.</p>
           </div>
           <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-neutral-400">Khám phá</p>
-            <ul className="mt-3 space-y-2 text-sm font-semibold">
-              <li><Link href="/dang-nhap?mode=register" className="text-neutral-600 hover:text-[#3E7282]">Tạo trang miễn phí</Link></li>
-              <li><Link href="/cong-dong" className="text-neutral-600 hover:text-[#3E7282]">Cộng đồng</Link></li>
-              <li><Link href="/dang-nhap" className="text-neutral-600 hover:text-[#3E7282]">Đăng nhập</Link></li>
+            <p className="text-sm font-black uppercase tracking-wide text-[#6E6A7A]">Khám phá</p>
+            <ul className="mt-3 space-y-2 text-sm font-bold">
+              <li><Link href="/dang-nhap?mode=register" className="hover:text-[#D6336C]">Tạo trang miễn phí</Link></li>
+              <li><Link href="/cong-dong" className="hover:text-[#D6336C]">Cộng đồng</Link></li>
+              <li><Link href="/dang-nhap" className="hover:text-[#D6336C]">Đăng nhập</Link></li>
             </ul>
           </div>
           <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-neutral-400">Ủng hộ</p>
-            <p className="mt-3 text-sm text-neutral-500">Thích GumballZ Bio? Ủng hộ tác giả một ly cà phê qua VietQR.</p>
-            <AuthorSupport label="♥ Ủng hộ GumballZ" className="mt-4 inline-block rounded-full bg-[#4E8A9B] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3E7282]" />
+            <p className="text-sm font-black uppercase tracking-wide text-[#6E6A7A]">Ủng hộ</p>
+            <p className="mt-3 text-sm font-medium text-[#6E6A7A]">Thích GumballZ Bio? Ủng hộ tác giả một ly cà phê qua VietQR.</p>
+            <AuthorSupport label="♥ Ủng hộ GumballZ" className="mm-btn mm-btn-pink mt-4 px-5 py-2.5 text-sm" />
           </div>
         </div>
-        <div className="border-t border-neutral-100 px-4 py-4 text-center text-xs text-neutral-400">
-          © 2026 GumballZ Bio · Made with GumballZ Bio · by <AuthorSupport className="font-bold text-[#3E7282] underline" />
+        <div className="border-t border-[#211D33]/15 px-4 py-4 text-center text-xs font-medium text-[#6E6A7A]">
+          © 2026 GumballZ Bio · Made with GumballZ Bio · by <AuthorSupport className="font-bold text-[#D6336C] underline" />
         </div>
       </footer>
     </div>

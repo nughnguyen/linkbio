@@ -13,7 +13,7 @@ type Profile = {
   isPublic: boolean; showInCommunity: boolean; category: string | null; tags: string[];
 };
 
-const inputCls = "w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 outline-none transition focus:border-[#4E8A9B] focus:ring-2 focus:ring-[#4E8A9B]/20";
+const inputCls = "mm-input";
 
 /** Ảnh đại diện / ảnh bìa: dán URL thủ công hoặc tải file lên kho R2 (≤5MB). Upload chỉ đổi URL trong form — bấm "Lưu cài đặt" mới áp dụng. */
 function ImageField({ label, value, onChange, onUpload, busy, status }: {
@@ -26,16 +26,16 @@ function ImageField({ label, value, onChange, onUpload, busy, status }: {
       <span>{label}</span>
       <div className="mt-1 flex items-center gap-3">
         {value
-          ? <img src={value} alt="" className={`${shape} shrink-0 border border-neutral-200`} />
-          : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-lg text-neutral-400">🖼️</span>}
+          ? <img src={value} alt="" className={`${shape} shrink-0 border-2 border-[#211D33]`} />
+          : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#211D33] bg-[#FFE98A] text-lg">🖼️</span>}
         <input value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder="https://... hoặc tải ảnh lên" className={inputCls} />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <label className="flex min-h-11 cursor-pointer items-center rounded-full border border-neutral-200 bg-white px-3.5 py-2.5 text-xs font-bold shadow-sm transition hover:shadow">
+        <label className="mm-btn mm-btn-white px-3.5 py-2.5 text-xs">
           {busy ? "Đang tải lên..." : "📤 Tải ảnh lên"}
           <input type="file" accept="image/*" className="hidden" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) void onUpload(file); e.target.value = ""; }} />
         </label>
-        <span className="text-xs font-normal text-neutral-400">Ảnh ≤ 5MB (JPEG/PNG/WebP/GIF/AVIF)</span>
+        <span className="text-xs font-normal text-[#6E6A7A]">Ảnh ≤ 5MB (JPEG/PNG/WebP/GIF/AVIF)</span>
       </div>
       {status && <p className={`mt-1 text-xs font-semibold ${status.startsWith("✓") ? "text-green-600" : "text-red-600"}`}>{status}</p>}
     </div>
@@ -107,7 +107,7 @@ export default function SettingsForm({ initial }: { initial: Profile }) {
 
   return (
     <form onSubmit={save} className="space-y-6">
-      <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+      <section className="mm-card mm-card-sm p-5">
         <h2 className="font-bold">Hồ sơ</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-semibold">Tên người dùng
@@ -123,15 +123,15 @@ export default function SettingsForm({ initial }: { initial: Profile }) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+      <section className="mm-card mm-card-sm p-5">
         <h2 className="font-bold">🌍 Cộng đồng</h2>
-        <p className="mt-1 text-sm text-neutral-500">Quyết định trang của bạn có xuất hiện trong trang Cộng đồng hay không. Tắt thì link /{f.username} vẫn mở được bình thường.</p>
+        <p className="mt-1 text-sm text-[#6E6A7A]">Quyết định trang của bạn có xuất hiện trong trang Cộng đồng hay không. Tắt thì link /{f.username} vẫn mở được bình thường.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={f.isPublic} onChange={(e) => set("isPublic", e.target.checked)} className="h-5 w-5 shrink-0 accent-[#4E8A9B]" /> Trang công khai (ai cũng xem được)
+            <input type="checkbox" checked={f.isPublic} onChange={(e) => set("isPublic", e.target.checked)} className="h-5 w-5 shrink-0 accent-[#FF5FA2]" /> Trang công khai (ai cũng xem được)
           </label>
           <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={f.showInCommunity} onChange={(e) => set("showInCommunity", e.target.checked)} className="h-5 w-5 shrink-0 accent-[#4E8A9B]" /> Hiển thị trang của tôi trên Cộng đồng
+            <input type="checkbox" checked={f.showInCommunity} onChange={(e) => set("showInCommunity", e.target.checked)} className="h-5 w-5 shrink-0 accent-[#FF5FA2]" /> Hiển thị trang của tôi trên Cộng đồng
           </label>
           <label className="text-sm font-semibold">Danh mục
             <select value={f.category ?? ""} onChange={(e) => set("category", e.target.value || null)} className={inputCls}>
@@ -143,21 +143,21 @@ export default function SettingsForm({ initial }: { initial: Profile }) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+      <section className="mm-card mm-card-sm p-5">
         <h2 className="font-bold">Tên miền riêng & đo lường</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <label className="text-sm font-semibold">Tên miền riêng<input value={f.customDomain ?? ""} onChange={(e) => set("customDomain", e.target.value)} placeholder="vd: links.minhanh.vn" className={inputCls} /><span className="text-xs font-normal text-neutral-500">Trỏ CNAME về domain Vercel của bạn, rồi nhập vào đây để lưu.</span></label>
+          <label className="text-sm font-semibold">Tên miền riêng<input value={f.customDomain ?? ""} onChange={(e) => set("customDomain", e.target.value)} placeholder="vd: links.minhanh.vn" className={inputCls} /><span className="text-xs font-normal text-[#6E6A7A]">Trỏ CNAME về domain Vercel của bạn, rồi nhập vào đây để lưu.</span></label>
           <label className="text-sm font-semibold">Google Analytics (G-...)<input value={f.gaId ?? ""} onChange={(e) => set("gaId", e.target.value)} className={inputCls} /></label>
           <label className="text-sm font-semibold">Meta Pixel ID<input value={f.metaPixelId ?? ""} onChange={(e) => set("metaPixelId", e.target.value)} className={inputCls} /></label>
           <label className="text-sm font-semibold">TikTok Pixel ID<input value={f.tiktokPixelId ?? ""} onChange={(e) => set("tiktokPixelId", e.target.value)} className={inputCls} /></label>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+      <section className="mm-card mm-card-sm p-5">
         <h2 className="font-bold">♥ Ủng hộ — cấu hình nút “Ủng hộ” trên trang của bạn</h2>
-        <p className="mt-1 text-sm text-neutral-500">Điền thông tin CỦA BẠN. Để trống là nút không hiện. GumballZ Bio không tự điền số tài khoản nào.</p>
+        <p className="mt-1 text-sm text-[#6E6A7A]">Điền thông tin CỦA BẠN. Để trống là nút không hiện. GumballZ Bio không tự điền số tài khoản nào.</p>
         <label className="mt-3 flex min-h-11 items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={Boolean(sup.enabled)} onChange={(e) => setSup((s) => ({ ...s, enabled: e.target.checked }))} className="h-5 w-5 shrink-0 accent-[#4E8A9B]" /> Bật nút Ủng hộ trên trang công khai
+          <input type="checkbox" checked={Boolean(sup.enabled)} onChange={(e) => setSup((s) => ({ ...s, enabled: e.target.checked }))} className="h-5 w-5 shrink-0 accent-[#FF5FA2]" /> Bật nút Ủng hộ trên trang công khai
         </label>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-semibold">Ngân hàng (mã VietQR, vd: OCB, VCB, TCB)<input value={sup.bank ?? ""} onChange={(e) => setSup((s) => ({ ...s, bank: e.target.value.toUpperCase() }))} className={inputCls} /></label>
@@ -170,29 +170,29 @@ export default function SettingsForm({ initial }: { initial: Profile }) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+      <section className="mm-card mm-card-sm p-5">
         <h2 className="font-bold">📱 Xác nhận giao dịch bằng iPhone (webhook)</h2>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-[#6E6A7A]">
           Khi có người quét VietQR ủng hộ bạn, ngân hàng gửi thông báo về iPhone. Tạo Shortcut tự động (Automation) trên iPhone để gửi nội dung thông báo đó về GumballZ Bio — hệ thống tự đối chiếu mã ủng hộ + số tiền rồi đánh dấu donation thành công và gửi Discord (nếu đã cấu hình).
         </p>
-        <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-neutral-700">
+        <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-[#211D33]">
           <li>Mở app Shortcuts → Automation → tạo Automation mới: khi nhận thông báo từ app ngân hàng (VD MB Bank).</li>
-          <li>Thêm action “Get Text from Input” rồi “Get Contents of URL”: POST tới <code className="break-all rounded bg-neutral-100 px-1">{origin}/api/webhook/iphone</code>, header <code className="break-all rounded bg-neutral-100 px-1">x-hook-key: (IPHONE_HOOK_KEY trên server)</code>, body JSON <code className="break-all rounded bg-neutral-100 px-1">{"{\"content\": \"<nội dung thông báo ngân hàng>\"}"}</code>.</li>
+          <li>Thêm action “Get Text from Input” rồi “Get Contents of URL”: POST tới <code className="break-all rounded-lg border-2 border-[#211D33] bg-[#FFE98A]/60 px-1">{origin}/api/webhook/iphone</code>, header <code className="break-all rounded-lg border-2 border-[#211D33] bg-[#FFE98A]/60 px-1">x-hook-key: (IPHONE_HOOK_KEY trên server)</code>, body JSON <code className="break-all rounded-lg border-2 border-[#211D33] bg-[#FFE98A]/60 px-1">{"{\"content\": \"<nội dung thông báo ngân hàng>\"}"}</code>.</li>
           <li>Bật Automation, tắt “Ask Before Running” để chạy tự động.</li>
         </ol>
         <p className="mt-3 text-sm">Trạng thái IPHONE_HOOK_KEY trên server: <strong>{hookStatus === null ? "đang kiểm tra..." : hookStatus.configured ? "✓ Đã cấu hình" : "✗ Chưa cấu hình — thêm IPHONE_HOOK_KEY vào biến môi trường rồi deploy lại"}</strong> (key không hiển thị ở đây).</p>
-        <button type="button" onClick={testHook} className="mt-3 flex min-h-11 items-center rounded-full bg-[#4E8A9B] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#3E7282]">Kiểm tra webhook</button>
+        <button type="button" onClick={testHook} className="mm-btn mm-btn-yellow mt-3 px-4 py-2.5 text-sm">Kiểm tra webhook</button>
         {hookTest && <p className="mt-2 text-sm font-semibold">{hookTest}</p>}
-        <p className="mt-2 text-xs text-neutral-400">Lưu ý: cách ngân hàng viết thông báo (VD MB Bank) có thể khác nhau — pattern nhận diện số tiền/mã đơn cần chỉnh theo 1 thông báo thật trước khi tin hoàn toàn.</p>
+        <p className="mt-2 text-xs text-[#6E6A7A]">Lưu ý: cách ngân hàng viết thông báo (VD MB Bank) có thể khác nhau — pattern nhận diện số tiền/mã đơn cần chỉnh theo 1 thông báo thật trước khi tin hoàn toàn.</p>
       </section>
 
       {msg && <p className="text-sm font-semibold text-green-600">{msg}</p>}
-      <button className="w-full rounded-full bg-[#4E8A9B] py-3 font-bold text-white shadow-sm transition hover:bg-[#3E7282]">Lưu cài đặt</button>
+      <button className="mm-btn mm-btn-pink w-full py-3">Lưu cài đặt</button>
 
-      <section className="rounded-2xl border border-red-200 bg-red-50 p-5">
+      <section className="rounded-[22px] border-2 border-red-500 bg-red-50 p-5 shadow-[6px_6px_0_#FCA5A5]">
         <h2 className="font-bold text-red-700">Vùng nguy hiểm</h2>
         <p className="mt-1 text-sm text-red-600">Xóa tài khoản sẽ xóa vĩnh viễn trang, toàn bộ link, thống kê và danh sách email.</p>
-        <button type="button" onClick={deleteAccount} className="mt-3 rounded-full bg-red-600 px-5 py-2.5 font-bold text-white">Xóa tài khoản của tôi</button>
+        <button type="button" onClick={deleteAccount} className="mm-btn mt-3 border-2 border-[#211D33] bg-red-600 px-5 py-2.5 text-white">Xóa tài khoản của tôi</button>
       </section>
     </form>
   );

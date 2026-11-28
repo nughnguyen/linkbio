@@ -1,9 +1,16 @@
 @import "tailwindcss";
 
-:root { --background: #faf9f5; --foreground: #1f1e1d; }
+:root { --background: #FFFAF0; --foreground: #211D33; }
 /* Mobile: chặn tràn ngang từ nội dung lạc (clip — không phá sticky như hidden). */
 html, body { overflow-x: clip; }
-body { background: var(--background); color: var(--foreground); font-family: "Be Vietnam Pro", system-ui, sans-serif; }
+body {
+  background-color: #FFFAF0;
+  /* Nền chấm dot mịn kiểu Meme Me: chấm hồng + xám theo lưới đều */
+  background-image: radial-gradient(rgba(255,95,162,.18) 1.5px, transparent 1.6px), radial-gradient(rgba(33,29,51,.09) 1.5px, transparent 1.6px);
+  background-size: 26px 26px, 26px 26px;
+  background-position: 0 0, 13px 13px;
+  color: var(--foreground); font-family: "Be Vietnam Pro", system-ui, sans-serif;
+}
 
 /* ---- GumballZ Bio theme engine: mọi kiểu nút suy ra từ CSS vars của token ---- */
 .lb-link {
@@ -114,4 +121,88 @@ body { background: var(--background); color: var(--foreground); font-family: "Be
   .lb-bg-gradient, .lb-bg-blobs i, .lb-bg-waves, .lb-bg-bubbles i, .lb-bg-aurora, .lb-bg-canvas { animation: none !important; display: none !important; }
   .lb-link, .lb-hover-lift .lb-link:hover, .lb-hover-glow .lb-link:hover, .lb-hover-zoom .lb-link:hover, .lb-hover-tilt .lb-link:hover { transition: none !important; transform: none !important; }
   .lb-fx-ripple, .lb-touch-ring, .lb-touch-beam, .lb-fx-particle { display: none !important; }
+}
+
+/* ---- Meme Me chrome (chỉ cho chrome của site — KHÔNG dùng cho theme người dùng) ---- */
+:root {
+  --mm-cream: #FFFAF0; --mm-cream-2: #FFF8E6; --mm-ink: #211D33; --mm-muted: #6E6A7A;
+  --mm-pink: #FF5FA2; --mm-pink-dark: #D6336C; --mm-yellow: #FFD53D; --mm-yellow-soft: #FFE98A;
+  --mm-mint: #2ED296; --mm-mint-soft: #A8E6CF; --mm-blue: #3B4DFF; --mm-lavender: #D8CFFF;
+}
+/* Nền kem + chấm dot (dùng cho wrapper khi body bị che bởi nền riêng) */
+.mm-dot-bg {
+  background-color: var(--mm-cream);
+  background-image: radial-gradient(rgba(255,95,162,.18) 1.5px, transparent 1.6px), radial-gradient(rgba(33,29,51,.09) 1.5px, transparent 1.6px);
+  background-size: 26px 26px, 26px 26px;
+  background-position: 0 0, 13px 13px;
+}
+/* Nút pill: viền 2px tối + hard shadow lệch, không blur */
+.mm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; padding: .65rem 1.25rem; border-radius: 999px;
+  border: 2px solid var(--mm-ink); font-weight: 800; color: var(--mm-ink);
+  box-shadow: 3px 3px 0 var(--mm-ink); cursor: pointer; text-decoration: none;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.mm-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--mm-ink); }
+.mm-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--mm-ink); }
+.mm-btn:disabled { opacity: .5; cursor: default; transform: none; }
+/* Cỡ nhỏ cho nút ở header/top-bar: chữ + padding nhỏ hơn nhưng vẫn cao 44px
+   (tap target). Dùng class này thay cho các utility px/py/text của Tailwind vì
+   .mm-btn đặt padding không qua layer nên thắng utility. Trên ≥sm trở lại cỡ mặc định. */
+.mm-btn-sm { min-height: 44px; padding: .45rem .8rem; font-size: .82rem; }
+@media (min-width: 640px) {
+  .mm-btn-sm { padding: .65rem 1.25rem; font-size: 1rem; }
+}
+/* Ẩn trên mobile (<640px) — dùng thay cho `hidden sm:...` của Tailwind vì
+   .mm-btn đặt display không qua layer nên thắng utility hidden. */
+@media (max-width: 639.98px) {
+  .mm-hide-mobile { display: none !important; }
+}
+.mm-btn-pink { background: var(--mm-pink); }
+.mm-btn-yellow { background: var(--mm-yellow); }
+.mm-btn-white { background: #fff; }
+.mm-btn-mint { background: var(--mm-mint-soft); }
+/* Card: trắng/pastel, bo lớn, viền 2px tối + hard shadow */
+.mm-card { background: #fff; border: 2px solid var(--mm-ink); border-radius: 22px; box-shadow: 6px 6px 0 var(--mm-ink); }
+.mm-card-sm { box-shadow: 4px 4px 0 var(--mm-ink); }
+/* Biến thể nền pastel cho mm-card (dùng class này thay cho bg-* của Tailwind:
+   .mm-card đặt background không qua layer nên thắng utility bg-*). */
+.mm-card-pink { background: var(--mm-pink); }
+.mm-card-yellow { background: var(--mm-yellow-soft); }
+.mm-card-lavender { background: var(--mm-lavender); }
+.mm-card-mint { background: var(--mm-mint-soft); }
+/* Input: trắng, viền 2px tối, focus thì hard shadow */
+.mm-input {
+  width: 100%; border-radius: 14px; border: 2px solid var(--mm-ink); background: #fff;
+  padding: .7rem .9rem; font-weight: 600; color: var(--mm-ink); outline: none;
+  transition: box-shadow .12s ease;
+}
+.mm-input:focus { box-shadow: 3px 3px 0 var(--mm-ink); }
+.mm-input::placeholder { color: #9a95a8; font-weight: 500; }
+/* Biến thể pill tròn cho input tìm kiếm/lọc */
+.mm-input-pill { border-radius: 999px; }
+/* Pill highlight xoay nhẹ trong heading */
+.mm-hl { display: inline-block; padding: .02em .45em; border-radius: 999px; border: 2px solid var(--mm-ink); transform: rotate(-2deg); white-space: nowrap; }
+.mm-hl-pink { background: var(--mm-pink); }
+.mm-hl-mint { background: var(--mm-mint-soft); }
+.mm-hl-yellow { background: var(--mm-yellow); }
+.mm-hl-lavender { background: var(--mm-lavender); }
+/* Nhãn sticker xoay */
+.mm-sticker {
+  display: inline-flex; align-items: center; gap: .35rem; background: #fff;
+  border: 2px solid var(--mm-ink); border-radius: 999px; padding: .35rem .8rem;
+  font-weight: 800; font-size: .8rem; color: var(--mm-ink); box-shadow: 3px 3px 0 var(--mm-ink);
+  white-space: nowrap;
+}
+/* Dải marquee xanh nghiêng */
+.mm-marquee { background: var(--mm-blue); border-top: 2px solid var(--mm-ink); border-bottom: 2px solid var(--mm-ink); overflow: hidden; transform: rotate(-1.2deg) scale(1.03); }
+.mm-marquee-track { display: flex; width: max-content; animation: mm-marquee 24s linear infinite; }
+@keyframes mm-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* Logo vuông hồng chữ G */
+.mm-logo { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 12px; border: 2px solid var(--mm-ink); background: var(--mm-pink); color: #fff; font-weight: 900; box-shadow: 3px 3px 0 var(--mm-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-marquee-track { animation: none !important; }
+  .mm-btn, .mm-input { transition: none !important; }
 }

@@ -41,7 +41,7 @@ describe("VietQR động (không PayOS)", () => {
     expect(u1).toContain("img.vietqr.io");
     expect(u1).toContain("amount=50000");
     expect(u1).toContain("addInfo=Ung+Ho+GumballZ+Bio");
-    expect(u1).toContain("qr_only");
+    expect(u1).toContain("payos.svg");
     expect(u1).not.toBe(u2);
   });
   it("DONATION_AMOUNTS có 5 mức gợi ý", () => {
