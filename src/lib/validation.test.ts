@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isSafeUrl, usernameSchema, isBlockActive, withUtm, vietQrImageUrl, blockConfigSchema } from "./validation";
+import { isSafeUrl, usernameSchema, isBlockActive, withUtm, vietQrImageUrl, blockConfigSchema, profileUpdateSchema } from "./validation";
 
 describe("validation", () => {
   it("chặn javascript:/data: URL", () => {
@@ -70,5 +70,11 @@ describe("validation", () => {
     expect(blockConfigSchema.safeParse({ ...full2, btnOpacity: 101 }).success).toBe(false);
     expect(blockConfigSchema.safeParse({ ...full2, btnSpacing: "huge" }).success).toBe(false);
     expect(blockConfigSchema.safeParse({ ...full2, btnWidth: "half" }).success).toBe(false);
+  });
+  it("ẩn lượt xem: profileUpdateSchema chấp nhận hideViewCount boolean, chặn kiểu sai", () => {
+    expect(profileUpdateSchema.safeParse({ hideViewCount: true }).success).toBe(true);
+    expect(profileUpdateSchema.safeParse({ hideViewCount: false }).success).toBe(true);
+    expect(profileUpdateSchema.safeParse({}).success).toBe(true);
+    expect(profileUpdateSchema.safeParse({ hideViewCount: "yes" }).success).toBe(false);
   });
 });

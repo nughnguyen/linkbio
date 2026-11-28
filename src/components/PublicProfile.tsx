@@ -25,11 +25,11 @@ export type PublicProfileData = {
   verified: boolean;
 };
 
-export default function PublicProfile({ profile, blocks, theme, url, viewCount = 0, favoriteCount = 0, favorited = false, loggedIn = false, compact = false, authorBank = null }: {
+export default function PublicProfile({ profile, blocks, theme, url, viewCount = 0, hideViewCount = false, favoriteCount = 0, favorited = false, loggedIn = false, compact = false, authorBank = null }: {
   profile: PublicProfileData;
   blocks: Array<BlockDTO & { isVisible: boolean; startsAt: Date | null; endsAt: Date | null; isPinned: boolean }>;
   theme: ThemeToken; url: string;
-  viewCount?: number; favoriteCount?: number; favorited?: boolean; loggedIn?: boolean;
+  viewCount?: number; hideViewCount?: boolean; favoriteCount?: number; favorited?: boolean; loggedIn?: boolean;
   // compact: dùng trong khung xem trước của ThemeEditor — không chạy
   // LiveBlocksRefresh (để refresh không chạm tới trang dashboard đang chỉnh
   // theme) và không ép min-h-screen, để khung điện thoại không bị bóp.
@@ -76,9 +76,13 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
                 </h1>
                 {profile.bio && <p className="mt-1 text-[15px] opacity-70">{profile.bio}</p>}
                 {profile.address && <p className="mt-1 text-sm opacity-60">📍 {profile.address}</p>}
-                <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs opacity-60">
-                  <span>👁 {formatNumber(viewCount)} lượt xem</span>
-                </div>
+                {/* Số lượt xem: chủ trang có thể ẩn trong Cài đặt → Cộng đồng.
+                    Lượt xem vẫn được đếm (Thống kê của chủ trang không đổi). */}
+                {!hideViewCount && (
+                  <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs opacity-60">
+                    <span>👁 {formatNumber(viewCount)} lượt xem</span>
+                  </div>
+                )}
                 <div className="mt-4"><ShareButtons url={url} title={`${profile.displayName} — GumballZ Bio`} avatarUrl={profile.avatarUrl} avatarAlt={profile.displayName} favorite={<FavoriteButton profileId={profile.id} initialLiked={favorited} initialCount={favoriteCount} loggedIn={loggedIn} size="xs" />} /></div>
                 {socials.length > 0 && (
                   <div className={`mt-5 flex gap-3 ${socialCol ? "flex-col items-center" : "flex-row flex-wrap justify-center"}`}>

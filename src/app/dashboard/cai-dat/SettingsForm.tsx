@@ -12,7 +12,7 @@ type Profile = {
   username: string; displayName: string; bio: string | null; avatarUrl: string | null; coverUrl: string | null;
   address: string | null; openHours: string | null; gaId: string | null; metaPixelId: string | null;
   tiktokPixelId: string | null; customDomain: string | null;
-  isPublic: boolean; showInCommunity: boolean; category: string | null; tags: string[];
+  isPublic: boolean; showInCommunity: boolean; hideViewCount: boolean; category: string | null; tags: string[];
 };
 
 const inputCls = "mm-input";
@@ -133,6 +133,9 @@ export default function SettingsForm({ initial }: { initial: Profile }) {
           </label>
           <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
             <input type="checkbox" checked={f.showInCommunity} onChange={(e) => set("showInCommunity", e.target.checked)} className="h-5 w-5 shrink-0 accent-[#FF5FA2]" /> Hiển thị trang của tôi trên Cộng đồng
+          </label>
+          <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" checked={f.hideViewCount} onChange={(e) => set("hideViewCount", e.target.checked)} className="h-5 w-5 shrink-0 accent-[#FF5FA2]" /> Ẩn số lượt xem trên trang công khai
           </label>
           <label className="text-sm font-semibold">Danh mục
             <select value={f.category ?? ""} onChange={(e) => set("category", e.target.value || null)} className={inputCls}>

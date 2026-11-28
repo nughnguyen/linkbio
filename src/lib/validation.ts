@@ -67,6 +67,7 @@ export const profileUpdateSchema = z.object({
   supportConfig: supportConfigSchema.optional().nullable(),
   isPublic: z.boolean().optional(),
   showInCommunity: z.boolean().optional(),
+  hideViewCount: z.boolean().optional(),
   category: z.enum(CATEGORIES).optional().nullable(),
   tags: z.array(z.string().max(30)).max(10).optional(),
   customDomain: z.string().trim().toLowerCase().max(253).optional().nullable()
@@ -89,6 +90,7 @@ export const profileSchema = z.object({
   supportConfig: supportConfigSchema.optional().nullable(),
   isPublic: z.boolean().optional(),
   showInCommunity: z.boolean().optional(),
+  hideViewCount: z.boolean().optional(),
   category: z.enum(CATEGORIES).optional().nullable(),
   tags: z.array(z.string().max(30)).max(10).optional(),
   customDomain: z.string().trim().toLowerCase().max(253).optional().nullable()

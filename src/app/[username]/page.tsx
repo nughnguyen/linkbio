@@ -63,6 +63,7 @@ export default async function PublicPage({ params }: { params: Promise<{ usernam
       theme={theme}
       url={publicUrl(`/${profile.username}`)}
       viewCount={viewCount}
+      hideViewCount={profile.hideViewCount}
       favoriteCount={favoriteCount}
       favorited={favorited}
       loggedIn={Boolean(session?.user?.id)}

@@ -19,6 +19,7 @@ export default async function SettingsPage() {
         metaPixelId: p.metaPixelId, tiktokPixelId: p.tiktokPixelId,
         customDomain: domain?.domain ?? null,
         isPublic: p.isPublic, showInCommunity: p.showInCommunity,
+        hideViewCount: p.hideViewCount,
         category: p.category, tags: p.tags,
       }} />
     </div>

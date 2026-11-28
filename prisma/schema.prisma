@@ -74,6 +74,7 @@ model Profile {
   supportConfig  Json?
   isPublic       Boolean      @default(true)
   showInCommunity Boolean     @default(true)
+  hideViewCount  Boolean      @default(false)
   category       String?
   templateUseCount Int        @default(0)
   tags           String[]     @default([])
