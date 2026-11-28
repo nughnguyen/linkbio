@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import {
   PRESETS, FONT_FAMILIES, LINK_STYLES, PATTERNS, AVATAR_SHAPES, DIVIDER_STYLES, SPACINGS,
   ANIMATIONS, ANIMATION_LABELS, CLICK_EFFECTS, CLICK_EFFECT_LABELS, TOUCH_EFFECTS, TOUCH_EFFECT_LABELS,
-  HOVER_EFFECTS, HOVER_EFFECT_LABELS, BG_ANIMATIONS, SPEEDS, CLICK_SOUNDS,
+  HOVER_EFFECTS, HOVER_EFFECT_LABELS, BG_ANIMATIONS, BG_ANIMATION_LABELS, SPEEDS, CLICK_SOUNDS,
   ACCENT_SUGGESTIONS, randomTheme, coverCss, normalizeTouchEffect,
   type ThemeToken, type LinkStyle,
 } from "@/lib/theme";
@@ -410,7 +410,7 @@ export default function ThemeEditor({ initial, profile, blocks, onSave }: {
                   <Field label="Ảnh cover (URL)"><input value={theme.cover.imageUrl ?? ""} onChange={(e) => patchNested("cover", { imageUrl: e.target.value })} placeholder="https://..." className={inputCls} /></Field>
                   <Field label="Nền động">
                     <select value={theme.background.animation} onChange={(e) => patchNested("background", { animation: e.target.value as ThemeToken["background"]["animation"] })} className={inputCls}>
-                      {BG_ANIMATIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                      {BG_ANIMATIONS.map((s) => <option key={s} value={s}>{BG_ANIMATION_LABELS[s]}</option>)}
                     </select>
                   </Field>
                   <Field label="Tốc độ nền động">

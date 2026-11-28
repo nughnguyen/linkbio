@@ -67,8 +67,24 @@ export type HoverEffectId = (typeof HOVER_EFFECTS)[number];
 export const HOVER_EFFECT_LABELS: Record<HoverEffectId, string> = {
   none: "Không hiệu ứng", lift: "Nâng lên", glow: "Phát sáng", shine: "Ánh quét", zoom: "Phóng to nhẹ", tilt: "Nghiêng nhẹ",
 };
-export const BG_ANIMATIONS = ["none", "gradient", "blobs", "particles", "stars", "waves", "grid", "bubbles", "aurora"] as const;
+export const BG_ANIMATIONS = ["none", "gradient", "blobs", "particles", "stars", "waves", "grid", "bubbles", "aurora", "meteor", "fireflies", "snowfall", "petals", "rain"] as const;
 export type BgAnimationId = (typeof BG_ANIMATIONS)[number];
+export const BG_ANIMATION_LABELS: Record<BgAnimationId, string> = {
+  none: "Tắt",
+  gradient: "Gradient chuyển động",
+  blobs: "Vệt màu trôi",
+  particles: "Hạt trôi",
+  stars: "Sao nhấp nháy",
+  waves: "Sóng",
+  grid: "Lưới",
+  bubbles: "Bong bóng nổi",
+  aurora: "Cực quang",
+  meteor: "Đêm sao băng 🌠",
+  fireflies: "Đom đóm bay",
+  snowfall: "Tuyết rơi ❄",
+  petals: "Cánh hoa rơi 🌸",
+  rain: "Mưa rào 🌧",
+};
 export const SPEEDS = ["slow", "normal", "fast"] as const;
 export type SpeedId = (typeof SPEEDS)[number];
 export const CLICK_SOUNDS = ["none", "pop", "click", "bubble", "chime", "whoosh"] as const;

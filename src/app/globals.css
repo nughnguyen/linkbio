@@ -85,6 +85,31 @@ body {
   background: radial-gradient(circle, color-mix(in srgb, var(--lb-accent, #7C3AED) 55%, white) 0%, color-mix(in srgb, var(--lb-accent, #7C3AED) 18%, transparent) 55%, transparent 70%);
   animation: lb-touch-beam .55s ease-out forwards; }
 
+/* ---- Hiệu ứng động lặp khi chờ của nút link (field `anim`) — KHÁC hiệu ứng khi bấm.
+   Chỉ transform/box-shadow/background-position nên không gây layout shift; nút
+   chạy animation sẽ thắng transform của :hover (chỉ mất hiệu ứng nâng nhẹ khi hover).
+   Shine vẽ bằng ::after + clip-path theo bo góc của nút nên không cần overflow:hidden
+   trên nút (badge -top-2 không bị cắt) và không đè nền gốc của nút. */
+@keyframes lb-anim-heartbeat { 0% { transform: scale(1); } 4% { transform: scale(1.08); } 8% { transform: scale(1); } 12% { transform: scale(1.12); } 20% { transform: scale(1); } 100% { transform: scale(1); } }
+.lb-anim-heartbeat { animation: lb-anim-heartbeat 2.4s ease-in-out infinite; }
+@keyframes lb-anim-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+.lb-anim-pulse { animation: lb-anim-pulse 2s ease-in-out infinite; }
+@keyframes lb-anim-bounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-7px); } 55% { transform: translateY(0); } 70% { transform: translateY(-3px); } }
+.lb-anim-bounce { animation: lb-anim-bounce 1.8s ease-in-out infinite; }
+@keyframes lb-anim-shake { 0%, 100% { transform: translateX(0); } 5% { transform: translateX(-4px); } 10% { transform: translateX(4px); } 15% { transform: translateX(-3px); } 20% { transform: translateX(2px); } 25% { transform: translateX(0); } }
+.lb-anim-shake { animation: lb-anim-shake 2s ease-in-out infinite; }
+@keyframes lb-anim-glow { 0%, 100% { box-shadow: 0 0 0 color-mix(in srgb, var(--lb-accent, #7C3AED) 25%, transparent); } 50% { box-shadow: 0 0 22px color-mix(in srgb, var(--lb-accent, #7C3AED) 65%, transparent); } }
+.lb-anim-glow { animation: lb-anim-glow 2s ease-in-out infinite; }
+@keyframes lb-anim-wobble { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } 75% { transform: rotate(-0.8deg); } }
+.lb-anim-wobble { animation: lb-anim-wobble 2.2s ease-in-out infinite; }
+@keyframes lb-anim-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.lb-anim-float { animation: lb-anim-float 2.6s ease-in-out infinite; }
+@keyframes lb-anim-shine-sweep { 0% { background-position: 130% 0; } 55% { background-position: -130% 0; } 100% { background-position: -130% 0; } }
+.lb-anim-shine::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  clip-path: inset(0 round var(--lb-link-radius, 999px));
+  background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.38) 50%, transparent 58%);
+  background-size: 250% 100%; animation: lb-anim-shine-sweep 2.8s ease-in-out infinite; }
+
 /* ---- Animation vào trang mới: trượt ngang + mờ phóng to ---- */
 @keyframes lb-slide-left { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
 @keyframes lb-slide-right { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
@@ -97,6 +122,11 @@ body {
 
 /* ---- Background động (CSS thuần, transform/opacity) ---- */
 .lb-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* Trang công khai thật: cột chính <main> set background inline (var(--lb-bg), che mất
+   lớp nền động). Cho trong suốt để nền động hiện dưới nội dung — màu nền theme vẫn
+   do wrapper giữ. Chỉ áp cho trang thật (wrapper có min-h-screen), không chạm
+   preview compact trong ThemeEditor. */
+div.relative.overflow-hidden.min-h-screen main { background: transparent !important; }
 @keyframes lb-bg-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 .lb-bg-gradient { background: linear-gradient(120deg, var(--lb-accent), var(--lb-accent2), var(--lb-accent)); background-size: 300% 300%; animation: lb-bg-shift var(--lb-bg-duration, 14s) ease infinite; opacity: .35; }
 @keyframes lb-blob-drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.15); } }
@@ -113,12 +143,38 @@ body {
 .lb-bg-aurora { background: linear-gradient(100deg, var(--lb-accent), var(--lb-accent2), transparent 70%); filter: blur(60px); opacity: .5; animation: lb-aurora var(--lb-bg-duration, 14s) ease-in-out infinite; }
 .lb-bg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
+/* ---- Đêm sao băng: trời đêm tối dần xuống + sao nhấp nháy + sao băng bay chéo định kỳ ---- */
+.lb-bg-meteor-sky { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,32,.45), rgba(5,5,32,.12) 55%, transparent); }
+.lb-bg-meteor-stars { position: absolute; inset: 0; background-image: radial-gradient(#fff 1px, transparent 1.4px), radial-gradient(#fff 1px, transparent 1.4px), radial-gradient(var(--lb-accent2) 1px, transparent 1.4px); background-size: 90px 90px, 130px 130px, 170px 170px; background-position: 0 0, 40px 60px, 80px 20px; animation: lb-twinkle 3s ease-in-out infinite alternate; }
+@keyframes lb-twinkle { from { opacity: .35; } to { opacity: .9; } }
+@keyframes lb-meteor-fly { 0% { transform: translate(0,0) rotate(32deg); opacity: 0; } 4% { opacity: 1; } 12% { transform: translate(260px,150px) rotate(32deg); opacity: 0; } 100% { transform: translate(260px,150px) rotate(32deg); opacity: 0; } }
+.lb-bg-meteor i { position: absolute; width: 110px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); animation: lb-meteor-fly 7s linear infinite; }
+
+/* ---- Đom đóm bay: chấm sáng vàng-xanh phát quang, trôi lững lờ + chớp tắt ---- */
+@keyframes lb-firefly-drift { 0%,100% { transform: translate(0,0); opacity: .25; } 25% { transform: translate(28px,-34px); opacity: 1; } 50% { transform: translate(-18px,-64px); opacity: .4; } 75% { transform: translate(20px,-28px); opacity: .9; } }
+.lb-bg-fireflies i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #d9f99d; box-shadow: 0 0 10px 3px rgba(217,249,157,.7); animation: lb-firefly-drift 8s ease-in-out infinite; }
+
+/* ---- Tuyết rơi: bông trắng rơi chậm, đu đưa sang hai bên ---- */
+@keyframes lb-snow-fall { 0% { transform: translate(0,-5vh); opacity: 0; } 10% { opacity: .9; } 50% { transform: translate(14px,50vh); } 90% { opacity: .9; } 100% { transform: translate(-6px,108vh); opacity: 0; } }
+.lb-bg-snowfall i { position: absolute; top: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.6); animation: lb-snow-fall var(--lb-bg-duration, 14s) linear infinite; }
+
+/* ---- Cánh hoa rơi: cánh hồng xoay tròn, rơi chậm đu đưa ---- */
+@keyframes lb-petal-fall { 0% { transform: translate(0,-5vh) rotate(0deg); opacity: 0; } 12% { opacity: .85; } 50% { transform: translate(20px,50vh) rotate(200deg); } 88% { opacity: .85; } 100% { transform: translate(-12px,108vh) rotate(340deg); opacity: 0; } }
+.lb-bg-petals i { position: absolute; top: 0; border-radius: 100% 4px 100% 4px; background: color-mix(in srgb, var(--lb-accent2, #f9a8d4) 75%, white); animation: lb-petal-fall var(--lb-bg-duration, 14s) linear infinite; }
+
+/* ---- Mưa rào: vệt mưa rơi nhanh (tốc độ theo --lb-bg-duration / 12) ---- */
+@keyframes lb-rain-fall { 0% { transform: translate(-8px,-8vh) rotate(12deg); opacity: 0; } 8% { opacity: .55; } 92% { opacity: .55; } 100% { transform: translate(10px,108vh) rotate(12deg); opacity: 0; } }
+.lb-bg-rain i { position: absolute; top: 0; width: 2px; height: 22px; border-radius: 2px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--lb-accent) 55%, white)); animation: lb-rain-fall calc(var(--lb-bg-duration, 14s) / 12) linear infinite; }
+
 /* ---- Tôn trọng prefers-reduced-motion: tắt hết hiệu ứng ---- */
 @media (prefers-reduced-motion: reduce) {
   .lb-enter-fade > *, .lb-enter-slide > *, .lb-enter-pop > *, .lb-enter-bounce > *,
   .lb-enter-zoom > *, .lb-enter-flip > *, .lb-enter-stagger > *,
   .lb-enter-slide-left > *, .lb-enter-slide-right > *, .lb-enter-fade-zoom > * { animation: none !important; }
-  .lb-bg-gradient, .lb-bg-blobs i, .lb-bg-waves, .lb-bg-bubbles i, .lb-bg-aurora, .lb-bg-canvas { animation: none !important; display: none !important; }
+  .lb-anim-heartbeat, .lb-anim-pulse, .lb-anim-bounce, .lb-anim-shake, .lb-anim-glow,
+  .lb-anim-wobble, .lb-anim-float, .lb-anim-shine { animation: none !important; }
+  .lb-anim-shine::after { display: none !important; }
+  .lb-bg-gradient, .lb-bg-blobs i, .lb-bg-waves, .lb-bg-bubbles i, .lb-bg-aurora, .lb-bg-canvas, .lb-bg-meteor, .lb-bg-fireflies i, .lb-bg-snowfall i, .lb-bg-petals i, .lb-bg-rain i { animation: none !important; display: none !important; }
   .lb-link, .lb-hover-lift .lb-link:hover, .lb-hover-glow .lb-link:hover, .lb-hover-zoom .lb-link:hover, .lb-hover-tilt .lb-link:hover { transition: none !important; transform: none !important; }
   .lb-fx-ripple, .lb-touch-ring, .lb-touch-beam, .lb-fx-particle { display: none !important; }
 }

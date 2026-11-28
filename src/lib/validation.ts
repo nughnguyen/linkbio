@@ -101,8 +101,25 @@ const baseBlock = { order: z.number().int().min(0).optional(), isVisible: z.bool
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
+/** Hiệu ứng động lặp khi chờ của block link — KHÁC hiệu ứng khi bấm (field `effect`).
+ *  Block cũ không có `anim` thì mặc định tắt. Lưu ý: "none" không lưu vào DB
+ *  (LinkManager chỉ lưu khi khác rỗng) — validate vẫn chấp nhận để API cũ không vỡ. */
+export const LINK_ANIMS = ["none", "heartbeat", "pulse", "bounce", "shake", "glow", "wobble", "float", "shine"] as const;
+export type LinkAnimId = (typeof LINK_ANIMS)[number];
+export const LINK_ANIM_LABELS: Record<LinkAnimId, string> = {
+  none: "Tắt",
+  heartbeat: "Đập tim 💓 (nhịp kép ~2,4s)",
+  pulse: "Nhịp pulse nhẹ",
+  bounce: "Nảy",
+  shake: "Lắc",
+  glow: "Phát sáng",
+  wobble: "Lắc lư",
+  float: "Bay lên xuống",
+  shine: "Sáng chạy qua",
+};
+
 export const blockConfigSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("link"), title: z.string().min(1).max(80), url: safeUrl, thumbnailUrl: safeUrl.optional().or(z.literal("")), utm: z.boolean().optional(), color: hex.optional(), badge: z.enum(["Mới", "Hot", "Giảm giá"]).optional(), icon: z.string().max(8).optional(), effect: z.string().max(20).optional() }),
+  z.object({ type: z.literal("link"), title: z.string().min(1).max(80), url: safeUrl, thumbnailUrl: safeUrl.optional().or(z.literal("")), utm: z.boolean().optional(), color: hex.optional(), badge: z.enum(["Mới", "Hot", "Giảm giá"]).optional(), icon: z.string().max(8).optional(), effect: z.string().max(20).optional(), anim: z.enum(LINK_ANIMS).optional() }),
   z.object({ type: z.literal("card"), title: z.string().min(1).max(80), subtitle: z.string().max(120).optional(), url: safeUrl, imageUrl: safeUrl.optional().or(z.literal("")), price: z.string().max(30).optional() }),
   z.object({ type: z.literal("social"), platform: z.enum(["instagram", "tiktok", "youtube", "facebook", "x", "zalo", "whatsapp", "telegram", "messenger", "linkedin", "github", "spotify"]), handle: z.string().min(1).max(100), url: safeUrl }),
   z.object({ type: z.literal("divider"), label: z.string().max(60).optional(), style: z.enum(["solid", "dashed", "dotted", "double", "dots", "stars", "label"]).optional() }),

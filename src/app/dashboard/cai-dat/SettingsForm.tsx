@@ -118,7 +118,7 @@ export default function SettingsForm({ initial }: { initial: Profile }) {
           <label className="text-sm font-semibold">Tên hiển thị<input value={f.displayName} onChange={(e) => set("displayName", e.target.value)} className={inputCls} /></label>
           <label className="text-sm font-semibold sm:col-span-2">Tiểu sử<textarea value={f.bio ?? ""} onChange={(e) => set("bio", e.target.value)} rows={2} className={inputCls} /></label>
           <ImageField label="Ảnh đại diện" value={f.avatarUrl} onChange={(v) => set("avatarUrl", v)} onUpload={(file) => doUpload("avatar", file)} busy={up.field === "avatar" && up.busy} status={up.field === "avatar" ? up.msg : ""} />
-          <ImageField label="Ảnh bìa" value={f.coverUrl} onChange={(v) => set("coverUrl", v)} onUpload={(file) => doUpload("cover", file)} busy={up.field === "cover" && up.busy} status={up.field === "cover" ? up.msg : ""} />
+          <ImageField label="Ảnh bìa (banner)" value={f.coverUrl} onChange={(v) => set("coverUrl", v)} onUpload={(file) => doUpload("cover", file)} busy={up.field === "cover" && up.busy} status={up.field === "cover" ? up.msg : ""} />
           <label className="text-sm font-semibold">Địa chỉ<input value={f.address ?? ""} onChange={(e) => set("address", e.target.value)} className={inputCls} /></label>
           <label className="text-sm font-semibold">Giờ mở cửa<input value={f.openHours ?? ""} onChange={(e) => set("openHours", e.target.value)} placeholder="Mở 8:00–21:00" className={inputCls} /></label>
         </div>

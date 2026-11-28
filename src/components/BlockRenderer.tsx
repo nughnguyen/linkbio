@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import type { ThemeToken } from "@/lib/theme";
 import { linkStyleClass, CLICK_EFFECTS, type ClickEffectId } from "@/lib/theme";
+import { LINK_ANIMS } from "@/lib/validation";
 import SupportButton from "@/components/SupportButton";
 import { handleEffectClick, useEffects } from "@/components/Effects";
 import type { BankConfig } from "@/lib/donation";
@@ -88,8 +89,13 @@ export default function BlockRenderer({ block, theme, authorBank = null }: { blo
       if (typeof c.color === "string" && c.color) { style.background = c.color; style.borderColor = c.color; }
       // Hiệu ứng riêng của block thắng hiệu ứng của theme (field effect, nếu hợp lệ).
       const eff = (CLICK_EFFECTS as readonly string[]).includes(str("effect")) ? (str("effect") as ClickEffectId) : undefined;
+      // Hiệu ứng động lặp khi chờ (field anim): block cũ không có thì tắt.
+      // Áp class trực tiếp lên <a>: animation vào trang áp lên wrapper div ngoài
+      // (PublicProfile) nên không xung đột; hiệu ứng click "scale" được xử lý
+      // riêng trong Effects.tsx (tắt tạm animation lúc bấm).
+      const anim = (LINK_ANIMS as readonly string[]).includes(str("anim")) && str("anim") !== "none" ? str("anim") : "";
       return (
-        <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`, eff)} className={`${linkCls} relative`} target="_blank" rel="noopener noreferrer" style={style}>
+        <a href={`/r/${block.id}`} onClick={click(`/r/${block.id}`, eff)} className={`${linkCls}${anim ? ` lb-anim-${anim}` : ""} relative`} target="_blank" rel="noopener noreferrer" style={style}>
           {str("icon") ? <span aria-hidden>{str("icon")}</span> : null}
           {str("thumbnailUrl") ? <img src={str("thumbnailUrl")} alt="" className="h-7 w-7 rounded-full object-cover" /> : null}
           <span className="truncate">{str("title") || "Liên kết"}</span>

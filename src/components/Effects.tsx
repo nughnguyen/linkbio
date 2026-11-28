@@ -2,6 +2,7 @@
 // Tất cả tôn trọng prefers-reduced-motion (CSS đã tắt hẳn) + chỉ dùng transform/opacity.
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { ThemeToken, ClickEffectId, TouchEffectId } from "@/lib/theme";
 import { playClickSound } from "@/lib/sound";
 
@@ -53,12 +54,49 @@ function ParticlesCanvas({ theme, kind }: { theme: ThemeToken; kind: "particles"
 
 export function BackgroundFX({ theme }: { theme: ThemeToken }) {
   const anim = theme.background.animation;
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const bubbles = useMemo(() => Array.from({ length: 12 }, (_, i) => ({
     left: `${(i * 83) % 100}%`, size: 8 + ((i * 37) % 22), delay: `${-(i * 1.7)}s`, dur: `${9 + ((i * 13) % 8)}s`,
   })), []);
+  const fireflies = useMemo(() => Array.from({ length: 10 }, (_, i) => ({
+    left: `${(i * 37 + 5) % 100}%`, top: `${(i * 53 + 10) % 75}%`,
+    delay: `${-(i * 1.3)}s`, dur: `${6 + ((i * 7) % 6)}s`,
+  })), []);
+  const snowfall = useMemo(() => Array.from({ length: 14 }, (_, i) => ({
+    left: `${(i * 71) % 100}%`, size: 4 + ((i * 13) % 5),
+    delay: `${-(i * 1.9)}s`, dur: `${11 + ((i * 11) % 9)}s`,
+  })), []);
+  const petals = useMemo(() => Array.from({ length: 8 }, (_, i) => ({
+    left: `${(i * 61 + 4) % 100}%`, w: 9 + ((i * 7) % 5), h: 7 + ((i * 5) % 4),
+    delay: `${-(i * 2.3)}s`, dur: `${13 + ((i * 9) % 7)}s`,
+  })), []);
+  const rain = useMemo(() => Array.from({ length: 18 }, (_, i) => ({
+    left: `${(i * 47 + 3) % 100}%`, delay: `${-(i * 0.35)}s`,
+  })), []);
+  /* Lớp nền render TRƯỚC wrapper trang công khai (opaque, var(--lb-bg)) nên bị che
+     hoàn toàn — kiểm chứng: cả nền "stars" cũ của preset neon-toi cũng không thấy
+     trên /minhanh. Sửa trong Effects.tsx (không động PublicProfile.tsx):
+     portal lớp nền vào làm con ĐẦU của wrapper thật (div anh em ngay sau .lb-bg,
+     nhận diện bằng class min-h-screen + có <main>), để nó phủ toàn chiều cao
+     trang, nằm dưới main. Preview compact trong ThemeEditor không có min-h-screen
+     → giữ render inline như cũ (không đổi hành vi preview). */
+  useEffect(() => {
+    if (anim === "none") return;
+    let sib = hostRef.current?.nextElementSibling as HTMLElement | null;
+    while (sib && !sib.classList.contains("min-h-screen")) sib = sib.nextElementSibling as HTMLElement | null;
+    if (!sib || !sib.querySelector("main")) return;
+    const el = document.createElement("div");
+    el.className = "lb-bg";
+    el.setAttribute("data-bg", anim);
+    el.setAttribute("aria-hidden", "true");
+    sib.insertBefore(el, sib.firstChild);
+    setLayer(el);
+    return () => { el.remove(); setLayer(null); };
+  }, [anim]);
   if (anim === "none") return null;
-  return (
-    <div className="lb-bg" aria-hidden="true">
+  const content = (
+    <>
       {anim === "gradient" && <div className="absolute inset-0 lb-bg-gradient" />}
       {anim === "blobs" && <div className="absolute inset-0 lb-bg-blobs"><i /><i /><i /></div>}
       {anim === "waves" && <div className="lb-bg-waves" />}
@@ -66,7 +104,28 @@ export function BackgroundFX({ theme }: { theme: ThemeToken }) {
       {anim === "bubbles" && <div className="absolute inset-0 lb-bg-bubbles">{bubbles.map((b, i) => <i key={i} style={{ left: b.left, width: b.size, height: b.size, animationDelay: b.delay, animationDuration: b.dur }} />)}</div>}
       {anim === "aurora" && <div className="absolute inset-x-0 top-0 h-2/3 lb-bg-aurora" />}
       {(anim === "particles" || anim === "stars") && <ParticlesCanvas theme={theme} kind={anim} />}
-    </div>
+      {anim === "meteor" && (
+        <div className="absolute inset-0 lb-bg-meteor">
+          <div className="lb-bg-meteor-sky" />
+          <div className="lb-bg-meteor-stars" />
+          <i data-meteor style={{ top: "10%", left: "15%", animationDelay: "0.4s" }} />
+          <i data-meteor style={{ top: "26%", left: "52%", animationDelay: "2.8s" }} />
+          <i data-meteor style={{ top: "6%", left: "68%", animationDelay: "5.2s" }} />
+        </div>
+      )}
+      {anim === "fireflies" && <div className="absolute inset-0 lb-bg-fireflies">{fireflies.map((f, i) => <i key={i} style={{ left: f.left, top: f.top, animationDelay: f.delay, animationDuration: f.dur }} />)}</div>}
+      {anim === "snowfall" && <div className="absolute inset-0 lb-bg-snowfall">{snowfall.map((s, i) => <i key={i} style={{ left: s.left, width: s.size, height: s.size, animationDelay: s.delay, animationDuration: s.dur }} />)}</div>}
+      {anim === "petals" && <div className="absolute inset-0 lb-bg-petals">{petals.map((p, i) => <i key={i} style={{ left: p.left, width: p.w, height: p.h, animationDelay: p.delay, animationDuration: p.dur }} />)}</div>}
+      {anim === "rain" && <div className="absolute inset-0 lb-bg-rain">{rain.map((r, i) => <i key={i} style={{ left: r.left, animationDelay: r.delay }} />)}</div>}
+    </>
+  );
+  return (
+    <>
+      <div ref={hostRef} className="lb-bg" data-bg={anim} aria-hidden="true">
+        {layer ? null : content}
+      </div>
+      {layer && createPortal(content, layer)}
+    </>
   );
 }
 
@@ -150,8 +209,13 @@ export function spawnClickEffect(e: React.MouseEvent, effect: ClickEffectId): vo
   }
   if (effect === "scale") {
     const el = e.currentTarget as HTMLElement;
+    // Nút có thể đang chạy animation chờ (lb-anim-*): animation CSS thắng cả
+    // inline style nên scale(0.96) sẽ không thấy gì. Tắt tạm animation của nút
+    // trong lúc nhấn rồi trả lại (khôi phục đúng 180ms, trước khi chuyển trang 240ms).
+    const prevAnimation = el.style.animation;
+    el.style.animation = "none";
     el.style.transform = "scale(0.96)";
-    setTimeout(() => { el.style.transform = ""; }, 180);
+    setTimeout(() => { el.style.transform = ""; el.style.animation = prevAnimation; }, 180);
     return;
   }
   const chars = FX_CHARS[effect] ?? ["✦"];

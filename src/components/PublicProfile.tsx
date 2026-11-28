@@ -1,5 +1,6 @@
 // Trang công khai: server component, áp theme token qua CSS vars.
-// Mobile: khung 480px căn giữa. Desktop: nền theo theme + panel QR/chia sẻ bên cạnh.
+// Mobile: 1 cột 480px, thẻ QR nằm dưới các block. Desktop ≥1024px: 2 cột —
+// cột chính 480px ở giữa + sidebar QR 300px bên phải (QrCard dùng chung).
 // Hiệu ứng: EffectsProvider (background động, touch ripple, nhạc nền, âm thanh click),
 // entrance stagger theo token, bố cục avatar trái/giữa/phải, link 1-2 cột (desktop), social ngang/dọc.
 import Link from "next/link";
@@ -23,6 +24,18 @@ export type PublicProfileData = {
   avatarUrl: string | null; coverUrl: string | null; address: string | null;
   verified: boolean;
 };
+
+// Thẻ QR của trang công khai — dùng chung cho sidebar desktop và thẻ dưới
+// block trên mobile: ảnh QR của URL trang (QRCode, cùng URL modal QR dùng),
+// tiêu đề, URL + nút sao chép. Kiểu Meme Me: viền 2px navy + hard shadow.
+function QrCard({ url, username }: { url: string; username: string }) {
+  return (
+    <div className="rounded-3xl border-2 border-[#211D33] p-5 text-center shadow-[4px_4px_0_#211D33]" style={{ background: "var(--lb-surface)", color: "var(--lb-text)" }}>
+      <p className="font-bold">Quét để mở trang này</p>
+      <div className="mt-3"><QRCode url={url} size={200} label={`QR trang ${username}`} showUrl /></div>
+    </div>
+  );
+}
 
 export default function PublicProfile({ profile, blocks, theme, url, viewCount = 0, favoriteCount = 0, favorited = false, loggedIn = false, compact = false, authorBank = null }: {
   profile: PublicProfileData;
@@ -56,7 +69,12 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
       <div className={`relative overflow-hidden ${compact ? "" : "min-h-screen"}`} style={{ background: "var(--lb-bg)", color: "var(--lb-text)", fontFamily: "var(--lb-font)", ...vars } as React.CSSProperties}>
         <div className="relative mx-auto flex max-w-5xl justify-center gap-8 px-3 py-0 lg:py-8">
           <main className="relative w-full max-w-[480px] overflow-hidden rounded-none shadow-none sm:my-0 lg:rounded-[28px] lg:shadow-2xl" style={{ background: "var(--lb-bg)" }}>
-            <div className="h-40 w-full sm:h-48" style={{ background: cover }} />
+            {/* Banner: ảnh bìa thật (thẻ <img>, bo góc dưới) khi user đã đặt
+                coverUrl; chưa có thì dải màu/gradient theo theme (--lb-cover).
+                Avatar chồng lên mép dưới banner (-mt-12) kiểu header profile. */}
+            {profile.coverUrl
+              ? <img src={profile.coverUrl} alt={`Ảnh bìa của ${profile.displayName}`} className="h-40 w-full rounded-b-[28px] object-cover sm:h-48" />
+              : <div className="h-40 w-full rounded-b-[28px] sm:h-48" style={{ background: cover }} />}
             <div className="relative px-5 pb-10 sm:px-6" style={{ textAlign: align } as React.CSSProperties}>
               <div className="-mt-12 mb-4 flex" style={{ justifyContent: avatarJustify }}>
                 {profile.avatarUrl
@@ -85,6 +103,13 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
                     </div>
                   ))}
                 </div>
+                {/* Mobile (<1024px): thẻ QR nằm dưới các block. Desktop ẩn (đã có
+                    sidebar bên phải); compact (xem trước ThemeEditor) ẩn hẳn. */}
+                {!compact && (
+                  <div className="mt-5 lg:hidden">
+                    <QrCard url={url} username={profile.username} />
+                  </div>
+                )}
                 <div className="mt-6">
                   <SupportButton bank={authorBank ?? null} profileId={profile.id} label="♥ Ủng hộ" variant="small" />
                 </div>
@@ -102,16 +127,10 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
               </div>
             </div>
           </main>
-          {/* Desktop: panel QR + chia sẻ bên cạnh (mobile ẩn; ẩn hẳn khi xem trước trong dashboard) */}
-          {!compact && (<aside className="sticky top-8 hidden h-fit w-64 flex-col gap-4 lg:flex">
-            <div className="rounded-3xl p-5 shadow-lg" style={{ background: "var(--lb-surface)", color: "var(--lb-text)" }}>
-              <p className="font-bold">Quét để mở trang</p>
-              <div className="mt-3"><QRCode url={url} size={180} label={`QR trang ${profile.username}`} /></div>
-            </div>
-            <div className="rounded-3xl p-5 shadow-lg" style={{ background: "var(--lb-surface)" }}>
-              <p className="font-bold">Chia sẻ trang này</p>
-              <p className="mt-1 break-all text-sm opacity-70">{url}</p>
-            </div>
+          {/* Desktop ≥1024px: sidebar QR 300px bên phải cột chính 480px
+              (mobile ẩn — thẻ QR nằm dưới block; ẩn hẳn khi xem trước trong dashboard) */}
+          {!compact && (<aside className="sticky top-8 hidden h-fit w-[300px] shrink-0 lg:block">
+            <QrCard url={url} username={profile.username} />
           </aside>)}
         </div>
       </div>

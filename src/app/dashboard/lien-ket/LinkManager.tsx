@@ -11,6 +11,7 @@ import type { LinkItem } from "@/components/LinkList";
 // tác bằng JS nên render client-only.
 const LinkList = dynamic(() => import("@/components/LinkList"), { ssr: false });
 import type { BlockType } from "@/lib/validation";
+import { LINK_ANIMS, LINK_ANIM_LABELS } from "@/lib/validation";
 import { CLICK_EFFECTS, CLICK_EFFECT_LABELS } from "@/lib/theme";
 import { siteHost } from "@/lib/utils";
 
@@ -112,13 +113,13 @@ function toLocalInput(iso: unknown): string {
 // Field "kiểu hiển thị" riêng từng loại (theo blockConfigSchema) — chỉ hiện control
 // nào loại đó dùng; đổi loại thì reset về rỗng, trừ lúc mở sửa thì prefill từ block cũ.
 type StyleState = {
-  thumbUrl: string; color: string; badge: string; icon: string; effect: string; utm: boolean;
+  thumbUrl: string; color: string; badge: string; icon: string; effect: string; anim: string; utm: boolean;
   cardImage: string; cardPrice: string; mapsUrl: string; collectPhone: boolean; buttonText: string;
   tipDesc: string; note: string; imgLink: string; role: string; priceDesc: string;
   divStyle: string;
 };
 const EMPTY_STYLE: StyleState = {
-  thumbUrl: "", color: "", badge: "", icon: "", effect: "", utm: false,
+  thumbUrl: "", color: "", badge: "", icon: "", effect: "", anim: "", utm: false,
   cardImage: "", cardPrice: "", mapsUrl: "", collectPhone: false, buttonText: "",
   tipDesc: "", note: "", imgLink: "", role: "", priceDesc: "",
   divStyle: "",
@@ -153,7 +154,7 @@ function prefillStyleFor(row: BlockRow): StyleState {
   const firstItem = Array.isArray(c.items) ? (c.items[0] as Record<string, unknown> | undefined) : undefined;
   const base = { ...EMPTY_STYLE };
   switch (row.type as BlockType) {
-    case "link": return { ...base, thumbUrl: s(c.thumbnailUrl), color: s(c.color), badge: s(c.badge), icon: s(c.icon), effect: s(c.effect), utm: c.utm === true };
+    case "link": return { ...base, thumbUrl: s(c.thumbnailUrl), color: s(c.color), badge: s(c.badge), icon: s(c.icon), effect: s(c.effect), anim: s(c.anim) === "none" ? "" : s(c.anim), utm: c.utm === true };
     case "card": return { ...base, cardImage: s(c.imageUrl), cardPrice: s(c.price) };
     case "map": return { ...base, mapsUrl: s(c.mapsUrl) };
     case "form": return { ...base, collectPhone: c.collectPhone === true, buttonText: s(c.buttonText) };
@@ -247,7 +248,8 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
         ...(style.color ? { color: style.color } : {}),
         ...(style.badge ? { badge: style.badge } : {}),
         ...(style.icon ? { icon: style.icon } : {}),
-        ...(style.effect ? { effect: style.effect } : {}) };
+        ...(style.effect ? { effect: style.effect } : {}),
+        ...(style.anim && style.anim !== "none" ? { anim: style.anim } : {}) };
       case "card": return { type, title, url, subtitle: extra,
         ...(style.cardImage ? { imageUrl: style.cardImage } : {}),
         ...(style.cardPrice ? { price: style.cardPrice } : {}) };
@@ -406,6 +408,18 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
                         {CLICK_EFFECTS.map((fx) => <option key={fx} value={fx}>{CLICK_EFFECT_LABELS[fx]}</option>)}
                       </select>
                     </label>
+                    <label className="block text-sm font-semibold">Hiệu ứng động (lặp khi chờ)
+                      <select value={style.anim} onChange={(e) => setS("anim", e.target.value)} className="mm-input mt-1" aria-label="Hiệu ứng động lặp khi chờ">
+                        <option value="">Tắt</option>
+                        {LINK_ANIMS.filter((a) => a !== "none").map((a) => <option key={a} value={a}>{LINK_ANIM_LABELS[a]}</option>)}
+                      </select>
+                      <span className="mt-1 block text-xs font-medium text-[#6E6A7A]">Khác với hiệu ứng khi bấm: nút tự chuyển động liên tục để thu hút, không cần bấm. Nút cũ không chọn thì mặc định tắt.</span>
+                    </label>
+                    {style.anim && (
+                      <div className={`lb-link lb-anim-${style.anim} relative pointer-events-none`} style={{ background: "#FF5FA2", color: "#fff", "--lb-accent": "#FF5FA2" } as React.CSSProperties}>
+                        <span>Xem trước: nút sẽ chuyển động như thế này</span>
+                      </div>
+                    )}
                     <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
                       <input type="checkbox" checked={style.utm} onChange={(e) => setS("utm", e.target.checked)} className="h-5 w-5 accent-[#FF5FA2]" />
                       Thêm UTM tự động (utm_source=gumballzbio)

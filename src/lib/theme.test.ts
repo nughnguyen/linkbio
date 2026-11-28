@@ -7,13 +7,13 @@ describe("theme engine", () => {
     expect(new Set(PRESETS.map((p) => p.id)).size).toBe(22);
     expect(PRESETS.every((p) => p.isVip !== true)).toBe(true);
   });
-  it("10 font, 12 kiểu nút, 11 animation, 12 click effect, 6 hover effect, 9 background động", () => {
+  it("10 font, 12 kiểu nút, 11 animation, 12 click effect, 6 hover effect, 14 background động", () => {
     expect(Object.keys(FONT_FAMILIES)).toHaveLength(10);
     expect(LINK_STYLES).toHaveLength(12);
     expect(ANIMATIONS).toHaveLength(11);
     expect(CLICK_EFFECTS).toHaveLength(12);
     expect(HOVER_EFFECTS).toHaveLength(6);
-    expect(BG_ANIMATIONS).toHaveLength(9);
+    expect(BG_ANIMATIONS).toHaveLength(14);
   });
   it("mặc định an toàn: nhạc không tự phát, âm thanh click tắt, touch effect mặc định vòng lan", () => {
     const t = resolveTheme("sang-toi-gian", null);
