@@ -1,0 +1,163 @@
+import { z } from "zod";
+import { ThemeTokenSchema } from "./theme";
+
+export const RESERVED_USERNAMES = [
+  "admin", "root", "api", "dashboard", "dang-nhap", "dang-ky", "login", "signup",
+  "linkbio", "support", "help", "about", "blog", "pricing", "settings", "r",
+  "static", "public", "assets", "auth", "oauth", "callback", "verify", "reset",
+  "system", "moderator", "official", "null", "undefined", "www", "mail", "ftp",
+];
+
+export function isSafeUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    if (!["http:", "https:"].includes(u.protocol)) return false;
+    if (u.username || u.password) return false;
+    return true;
+  } catch { return false; }
+}
+
+export const safeUrl = z.string().trim().url("URL không hợp lệ")
+  .refine(isSafeUrl, "Chỉ cho phép http(s), cấm javascript:, data:, ...");
+
+export const usernameSchema = z.string().trim().toLowerCase()
+  .min(3, "Username tối thiểu 3 ký tự").max(30, "Username tối đa 30 ký tự")
+  .regex(/^[a-z0-9._-]+$/, "Username chỉ gồm chữ thường, số, dấu . _ -")
+  .refine((v) => !RESERVED_USERNAMES.includes(v), "Username này đã được giữ lại")
+  .refine((v) => !v.startsWith(".") && !v.endsWith("."), "Username không bắt đầu/kết thúc bằng dấu chấm");
+
+/** Cấu hình Ủng hộ của từng user — mặc định để trống, KHÔNG tự bịa số TK. */
+export const supportConfigSchema = z.object({
+  enabled: z.boolean().default(false),
+  bank: z.string().trim().max(20).optional().nullable(),        // mã ngân hàng VietQR, vd: OCB
+  accountNumber: z.string().trim().max(30).optional().nullable(),
+  accountName: z.string().trim().max(80).optional().nullable(),
+  momo: z.string().trim().max(30).optional().nullable(),        // số điện thoại MoMo
+  momoName: z.string().trim().max(80).optional().nullable(),
+  vietQrUrl: safeUrl.optional().nullable().or(z.literal("")),   // ảnh QR tự upload
+  note: z.string().trim().max(200).optional().nullable(),
+});
+export type SupportConfig = z.infer<typeof supportConfigSchema>;
+
+/** URL ảnh VietQR tự sinh từ ngân hàng + số TK (img.vietqr.io). */
+export function vietQrImageUrl(cfg: SupportConfig, username: string): string | null {
+  if (cfg.vietQrUrl) return cfg.vietQrUrl;
+  if (cfg.bank && cfg.accountNumber) {
+    const q = new URLSearchParams({ addInfo: `Ung ho ${username}`, accountName: cfg.accountName ?? "" });
+    return `https://img.vietqr.io/image/${cfg.bank}-${cfg.accountNumber}-compact2.png?${q.toString()}`;
+  }
+  return null;
+}
+
+export const BLOCK_TYPES = ["link", "card", "social", "divider", "text", "map", "embed", "form", "tip", "chat", "countdown", "image", "faq", "gallery", "video", "audio", "schedule", "testimonial", "price", "file"] as const;
+export const CATEGORIES = ["creator", "shop", "nhac", "game", "hoc-tap", "am-thuc", "du-lich", "lam-dep", "cong-nghe", "khac"] as const;
+export const profileUpdateSchema = z.object({
+  username: usernameSchema.optional(),
+  displayName: z.string().trim().min(1, "Tên hiển thị bắt buộc").max(60).optional(),
+  bio: z.string().trim().max(200).optional().nullable(),
+  avatarUrl: safeUrl.optional().nullable().or(z.literal("")),
+  coverUrl: safeUrl.optional().nullable().or(z.literal("")),
+  address: z.string().trim().max(200).optional().nullable(),
+  openHours: z.string().trim().max(100).optional().nullable(),
+  themeId: z.string().min(1).optional(),
+  customTheme: ThemeTokenSchema.partial().optional().nullable(),
+  gaId: z.string().trim().max(30).optional().nullable(),
+  metaPixelId: z.string().trim().max(30).optional().nullable(),
+  tiktokPixelId: z.string().trim().max(30).optional().nullable(),
+  supportConfig: supportConfigSchema.optional().nullable(),
+  isPublic: z.boolean().optional(),
+  showInCommunity: z.boolean().optional(),
+  category: z.enum(CATEGORIES).optional().nullable(),
+  tags: z.array(z.string().max(30)).max(10).optional(),
+  customDomain: z.string().trim().toLowerCase().max(253).optional().nullable()
+    .refine((v) => !v || /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v), "Tên miền không hợp lệ"),
+});
+
+export const profileSchema = z.object({
+  username: usernameSchema,
+  displayName: z.string().trim().min(1, "Tên hiển thị bắt buộc").max(60),
+  bio: z.string().trim().max(200).optional().nullable(),
+  avatarUrl: safeUrl.optional().nullable().or(z.literal("")),
+  coverUrl: safeUrl.optional().nullable().or(z.literal("")),
+  address: z.string().trim().max(200).optional().nullable(),
+  openHours: z.string().trim().max(100).optional().nullable(),
+  themeId: z.string().min(1),
+  customTheme: ThemeTokenSchema.partial().optional().nullable(),
+  gaId: z.string().trim().max(30).optional().nullable(),
+  metaPixelId: z.string().trim().max(30).optional().nullable(),
+  tiktokPixelId: z.string().trim().max(30).optional().nullable(),
+  supportConfig: supportConfigSchema.optional().nullable(),
+  isPublic: z.boolean().optional(),
+  showInCommunity: z.boolean().optional(),
+  category: z.enum(CATEGORIES).optional().nullable(),
+  tags: z.array(z.string().max(30)).max(10).optional(),
+  customDomain: z.string().trim().toLowerCase().max(253).optional().nullable()
+    .refine((v) => !v || /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v), "Tên miền không hợp lệ"),
+});
+
+export type BlockType = (typeof BLOCK_TYPES)[number];
+
+const baseBlock = { order: z.number().int().min(0).optional(), isVisible: z.boolean().optional(), isPinned: z.boolean().optional(), startsAt: z.string().datetime().optional().nullable(), endsAt: z.string().datetime().optional().nullable() };
+
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+
+export const blockConfigSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("link"), title: z.string().min(1).max(80), url: safeUrl, thumbnailUrl: safeUrl.optional().or(z.literal("")), utm: z.boolean().optional(), color: hex.optional(), badge: z.enum(["Mới", "Hot", "Giảm giá"]).optional(), icon: z.string().max(8).optional(), effect: z.string().max(20).optional() }),
+  z.object({ type: z.literal("card"), title: z.string().min(1).max(80), subtitle: z.string().max(120).optional(), url: safeUrl, imageUrl: safeUrl.optional().or(z.literal("")), price: z.string().max(30).optional() }),
+  z.object({ type: z.literal("social"), platform: z.enum(["instagram", "tiktok", "youtube", "facebook", "x", "zalo", "whatsapp", "telegram", "messenger", "linkedin", "github", "spotify"]), handle: z.string().min(1).max(100), url: safeUrl }),
+  z.object({ type: z.literal("divider"), label: z.string().max(60).optional() }),
+  z.object({ type: z.literal("text"), content: z.string().min(1).max(2000) }),
+  z.object({ type: z.literal("map"), address: z.string().min(1).max(200), openHours: z.string().max(100).optional(), mapsUrl: safeUrl.optional().or(z.literal("")) }),
+  z.object({ type: z.literal("embed"), provider: z.enum(["youtube", "spotify", "tiktok", "soundcloud"]), url: safeUrl }),
+  z.object({ type: z.literal("form"), title: z.string().min(1).max(80), description: z.string().max(200).optional(), collectPhone: z.boolean().optional(), buttonText: z.string().max(30).optional() }),
+  z.object({ type: z.literal("tip"), title: z.string().min(1).max(80), description: z.string().max(200).optional(), qrUrl: safeUrl.optional().or(z.literal("")), bankInfo: z.string().max(200).optional() }),
+  z.object({ type: z.literal("chat"), platform: z.enum(["zalo", "whatsapp", "telegram", "messenger", "phone"]), label: z.string().min(1).max(60), url: safeUrl }),
+  z.object({ type: z.literal("countdown"), title: z.string().min(1).max(80), targetAt: z.string().datetime(), note: z.string().max(120).optional() }),
+  z.object({ type: z.literal("image"), imageUrl: safeUrl, caption: z.string().max(200).optional(), url: safeUrl.optional().or(z.literal("")) }),
+  z.object({ type: z.literal("faq"), items: z.array(z.object({ q: z.string().min(1).max(200), a: z.string().min(1).max(1000) })).min(1).max(10) }),
+  z.object({ type: z.literal("gallery"), images: z.array(safeUrl).min(1).max(12), caption: z.string().max(200).optional() }),
+  z.object({ type: z.literal("video"), videoUrl: safeUrl, title: z.string().max(80).optional() }),
+  z.object({ type: z.literal("audio"), audioUrl: safeUrl, title: z.string().max(80).optional() }),
+  z.object({ type: z.literal("schedule"), title: z.string().min(1).max(80), days: z.string().max(200).optional(), note: z.string().max(200).optional() }),
+  z.object({ type: z.literal("testimonial"), quote: z.string().min(1).max(500), author: z.string().max(80).optional(), role: z.string().max(80).optional() }),
+  z.object({ type: z.literal("price"), items: z.array(z.object({ name: z.string().min(1).max(80), price: z.string().max(30), desc: z.string().max(120).optional() })).min(1).max(12) }),
+  z.object({ type: z.literal("file"), fileUrl: safeUrl, fileName: z.string().min(1).max(100), fileSize: z.string().max(20).optional() }),
+]);
+
+export const blockCreateSchema = z.object({ ...baseBlock, type: z.enum(BLOCK_TYPES), config: z.record(z.string(), z.unknown()) })
+  .superRefine((v, ctx) => {
+    const r = blockConfigSchema.safeParse(v.config);
+    if (!r.success) r.error.issues.forEach((i) => ctx.addIssue({ ...i, path: ["config", ...(i.path as string[])] }));
+  });
+// Không dùng .partial() ở đây: Zod 4 cấm partial() trên schema chứa refinement
+// (baseBlock có z.string().datetime()) — viết tường minh từng field optional.
+export const blockUpdateSchema = z.object({
+  type: z.enum(BLOCK_TYPES).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
+  order: z.number().int().min(0).optional(),
+  isVisible: z.boolean().optional(),
+  isPinned: z.boolean().optional(),
+  startsAt: z.string().datetime().optional().nullable(),
+  endsAt: z.string().datetime().optional().nullable(),
+});
+export const blockOrderSchema = z.object({ ids: z.array(z.string().min(1)).min(1).max(200) });
+export const subscriberSchema = z.object({ email: z.string().email("Email không hợp lệ"), phone: z.string().max(20).optional() });
+
+/** Block có đang trong lịch hiển thị không (lên lịch + hết hạn). */
+export function isBlockActive(b: { isVisible: boolean; startsAt: Date | null; endsAt: Date | null }, now = new Date()): boolean {
+  if (!b.isVisible) return false;
+  if (b.startsAt && b.startsAt > now) return false;
+  if (b.endsAt && b.endsAt < now) return false;
+  return true;
+}
+
+/** Thêm UTM tự động cho link (utm_source=linkbio...). */
+export function withUtm(url: string, username: string): string {
+  try {
+    const u = new URL(url);
+    u.searchParams.set("utm_source", "linkbio");
+    u.searchParams.set("utm_medium", "bio");
+    u.searchParams.set("utm_campaign", username);
+    return u.toString();
+  } catch { return url; }
+}

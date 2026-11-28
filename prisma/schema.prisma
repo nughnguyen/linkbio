@@ -1,0 +1,215 @@
+// Linkbio — Prisma schema (PostgreSQL)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  plan          String    @default("free")
+  isPremium     Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  profile       Profile?
+  favorites     Favorite[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+}
+
+model Profile {
+  id           String       @id @default(cuid())
+  userId       String       @unique
+  username     String       @unique
+  displayName  String
+  bio          String?
+  avatarUrl    String?
+  coverUrl     String?
+  address      String?
+  openHours    String?
+  themeId      String       @default("sang-toi-gian")
+  customTheme  Json?
+  gaId         String?
+  metaPixelId  String?
+  tiktokPixelId String?
+  supportConfig  Json?
+  isPublic       Boolean      @default(true)
+  showInCommunity Boolean     @default(true)
+  category       String?
+  templateUseCount Int        @default(0)
+  tags           String[]     @default([])
+  verified     Boolean      @default(false)
+  plan         String       @default("free")
+  isPremium    Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  blocks       Block[]
+  views        View[]
+  customDomain CustomDomain?
+  subscribers  Subscriber[]
+  donations    Donation[]
+  savedThemes  SavedTheme[]
+  supportClicks SupportClick[]
+  favorites    Favorite[]
+}
+
+model Block {
+  id         String    @id @default(cuid())
+  profileId  String
+  type       String
+  order      Int       @default(0)
+  isVisible  Boolean   @default(true)
+  isPinned   Boolean   @default(false)
+  startsAt   DateTime?
+  endsAt     DateTime?
+  config     Json
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  profile    Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  clicks     Click[]
+  @@index([profileId, order])
+}
+
+model Click {
+  id        String   @id @default(cuid())
+  blockId   String
+  createdAt DateTime @default(now())
+  country   String?
+  referrer  String?
+  device    String?
+  block     Block    @relation(fields: [blockId], references: [id], onDelete: Cascade)
+  @@index([blockId, createdAt])
+}
+
+model View {
+  id        String   @id @default(cuid())
+  profileId String
+  createdAt DateTime @default(now())
+  country   String?
+  referrer  String?
+  device    String?
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  @@index([profileId, createdAt])
+}
+
+model CustomDomain {
+  id        String   @id @default(cuid())
+  profileId String   @unique
+  domain    String   @unique
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  profileId String
+  email     String
+  phone     String?
+  createdAt DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  @@unique([profileId, email])
+  @@index([profileId, createdAt])
+}
+
+model SupportClick {
+  id        String   @id @default(cuid())
+  profileId String
+  createdAt DateTime @default(now())
+  country   String?
+  referrer  String?
+  device    String?
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  @@index([profileId, createdAt])
+}
+
+// Ủng hộ: 1 donation = 1 mã LB + số tiền, chờ xác nhận qua webhook iPhone (không PayOS ở phase này).
+model Donation {
+  id            String   @id @default(cuid())
+  profileId     String?
+  code          String   @unique
+  amount        Int
+  status        String   @default("pending") // pending | success | late_payment | ignored_code_not_found | expired
+  transactionId String?
+  description   String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  profile       Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  @@index([profileId, createdAt])
+  @@index([status, createdAt])
+}
+
+// Dedupe webhook (iPhone/SePay): 1 event_id chỉ xử lý 1 lần.
+model WebhookEvent {
+  id          String   @id @default(cuid())
+  eventId     String   @unique
+  source      String   @default("iphone")
+  status      String   @default("processing") // processing | processed
+  processedAt DateTime?
+  createdAt   DateTime @default(now())
+}
+
+// Theme riêng user đã lưu (tối đa 5 — giới hạn ở API), đặt tên + đổi qua lại.
+model SavedTheme {
+  id        String   @id @default(cuid())
+  profileId String
+  name      String
+  theme     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  @@index([profileId, createdAt])
+}
+
+// Yêu thích mẫu: 1 user – 1 profile duy nhất.
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  profileId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  @@unique([userId, profileId])
+  @@index([profileId, createdAt])
+}

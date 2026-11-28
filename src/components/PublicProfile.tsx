@@ -1,0 +1,102 @@
+// Trang công khai: server component, áp theme token qua CSS vars.
+// Mobile: khung 480px căn giữa. Desktop: nền theo theme + panel QR/chia sẻ bên cạnh.
+// Hiệu ứng: EffectsProvider (background động, touch ripple, nhạc nền, âm thanh click),
+// entrance stagger theo token, bố cục avatar trái/giữa/phải, link 1-2 cột (desktop), social ngang/dọc.
+import Link from "next/link";
+import type { ThemeToken } from "@/lib/theme";
+import { themeToCssVars, entranceClass, hoverClass } from "@/lib/theme";
+import { isBlockActive } from "@/lib/validation";
+import { formatNumber } from "@/lib/utils";
+import BlockRenderer, { type BlockDTO } from "./BlockRenderer";
+import ShareButtons from "./ShareButtons";
+import SupportButton, { AUTHOR_SUPPORT_URL } from "./SupportButton";
+import QRCode from "./QRCode";
+import FavoriteButton from "./FavoriteButton";
+import { EffectsProvider } from "./Effects";
+import ViewTracker from "./ViewTracker";
+import type { SupportConfig } from "@/lib/validation";
+
+export type PublicProfileData = {
+  id: string; username: string; displayName: string; bio: string | null;
+  avatarUrl: string | null; coverUrl: string | null; address: string | null;
+  verified: boolean; supportConfig: SupportConfig | null;
+};
+
+export default function PublicProfile({ profile, blocks, theme, url, viewCount = 0, favoriteCount = 0, favorited = false, loggedIn = false }: {
+  profile: PublicProfileData;
+  blocks: Array<BlockDTO & { isVisible: boolean; startsAt: Date | null; endsAt: Date | null; isPinned: boolean }>;
+  theme: ThemeToken; url: string;
+  viewCount?: number; favoriteCount?: number; favorited?: boolean; loggedIn?: boolean;
+}) {
+  const vars = themeToCssVars(theme);
+  const active = blocks.filter((b) => isBlockActive(b)).sort((a, b) => Number(b.isPinned) - Number(a.isPinned));
+  const socials = active.filter((b) => b.type === "social");
+  const rest = active.filter((b) => b.type !== "social");
+  const cover = profile.coverUrl ? `url(${profile.coverUrl}) center/cover no-repeat` : vars["--lb-cover"];
+  const avatarPos = theme.layout.avatarPosition;
+  const avatarJustify = avatarPos === "left" ? "flex-start" : avatarPos === "right" ? "flex-end" : "center";
+  const align = theme.align;
+  const twoCol = theme.layout.columns === 2;
+  const socialCol = theme.layout.socialLayout === "column";
+
+  return (
+    <EffectsProvider theme={theme}>
+      <ViewTracker profileId={profile.id} />
+      <div className="relative min-h-screen overflow-hidden" style={{ background: "var(--lb-bg)", color: "var(--lb-text)", fontFamily: "var(--lb-font)", ...vars } as React.CSSProperties}>
+        <div className="relative mx-auto flex max-w-5xl justify-center gap-8 px-3 py-0 lg:py-8">
+          <main className="relative w-full max-w-[480px] overflow-hidden rounded-none shadow-none sm:my-0 lg:rounded-[28px] lg:shadow-2xl" style={{ background: "var(--lb-bg)" }}>
+            <div className="h-40 w-full sm:h-48" style={{ background: cover }} />
+            <div className="relative px-5 pb-10 sm:px-6" style={{ textAlign: align } as React.CSSProperties}>
+              <div className="-mt-12 mb-4 flex" style={{ justifyContent: avatarJustify }}>
+                {profile.avatarUrl
+                  ? <img src={profile.avatarUrl} alt={profile.displayName} className="h-24 w-24 object-cover" style={{ borderRadius: "var(--lb-avatar-radius)", border: "var(--lb-avatar-ring)" }} />
+                  : <div className="flex h-24 w-24 items-center justify-center text-3xl font-bold" style={{ borderRadius: "var(--lb-avatar-radius)", border: "var(--lb-avatar-ring)", background: "var(--lb-accent)", color: "var(--lb-accent-text)" }}>{profile.displayName.slice(0, 1)}</div>}
+              </div>
+              <div className={entranceClass(theme)}>
+                <h1 className="text-[22px] font-bold" style={{ fontWeight: "var(--lb-heading-weight)", textTransform: "var(--lb-uppercase)", letterSpacing: "var(--lb-letter-spacing)" }}>
+                  {profile.displayName} {profile.verified && <span title="Đã xác minh" className="text-base">✓</span>}
+                </h1>
+                {profile.bio && <p className="mt-1 text-[15px] opacity-70">{profile.bio}</p>}
+                {profile.address && <p className="mt-1 text-sm opacity-60">📍 {profile.address}</p>}
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs opacity-60">
+                  <span>👁 {formatNumber(viewCount)} lượt xem</span>
+                  <FavoriteButton profileId={profile.id} initialLiked={favorited} initialCount={favoriteCount} loggedIn={loggedIn} />
+                </div>
+                <div className="mt-4"><ShareButtons url={url} title={`${profile.displayName} — Linkbio`} /></div>
+                {socials.length > 0 && (
+                  <div className={`mt-5 flex gap-3 ${socialCol ? "flex-col items-center" : "flex-row flex-wrap justify-center"}`}>
+                    {socials.map((b) => <BlockRenderer key={b.id} block={b} theme={theme} username={profile.username} />)}
+                  </div>
+                )}
+                <div className={`mt-5 grid ${twoCol ? "sm:grid-cols-2" : "grid-cols-1"} ${entranceClass(theme)} ${hoverClass(theme)}`} style={{ gap: "var(--lb-gap)" }}>
+                  {rest.map((b, i) => (
+                    <div key={b.id} style={{ "--lb-anim-index": i } as React.CSSProperties}>
+                      <BlockRenderer block={b} theme={theme} username={profile.username} />
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-6">
+                  <SupportButton config={profile.supportConfig} username={profile.username} profileId={profile.id} label="♥ Ủng hộ" variant="small" />
+                </div>
+                <p className="mt-8 text-center text-[11px] opacity-40">
+                  Made with <Link href="/" className="font-semibold underline">Linkbio</Link> · by <a href={AUTHOR_SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline">GumballZ</a>
+                </p>
+              </div>
+            </div>
+          </main>
+          {/* Desktop: panel QR + chia sẻ bên cạnh (mobile ẩn) */}
+          <aside className="sticky top-8 hidden h-fit w-64 flex-col gap-4 lg:flex">
+            <div className="rounded-3xl p-5 shadow-lg" style={{ background: "var(--lb-surface)", color: "var(--lb-text)" }}>
+              <p className="font-bold">Quét để mở trang</p>
+              <div className="mt-3"><QRCode url={url} size={180} label={`QR trang ${profile.username}`} /></div>
+            </div>
+            <div className="rounded-3xl p-5 shadow-lg" style={{ background: "var(--lb-surface)" }}>
+              <p className="font-bold">Chia sẻ trang này</p>
+              <p className="mt-1 break-all text-sm opacity-70">{url}</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </EffectsProvider>
+  );
+}

@@ -1,0 +1,29 @@
+export function cn(...xs: (string | false | null | undefined)[]): string { return xs.filter(Boolean).join(" "); }
+export function formatNumber(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}tr`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
+  return String(n);
+}
+const BOT_RE = /bot|crawl|spider|slurp|facebookexternal|twitterbot|linkedinbot|whatsapp|telegram|googlebot|bingbot|duckduck|yandex|baidu|headless|preview/i;
+export function isBot(userAgent: string | null): boolean { return !!userAgent && BOT_RE.test(userAgent); }
+export function deviceFromUa(ua: string | null): string {
+  if (!ua) return "unknown";
+  if (/mobile|android|iphone|ipad/i.test(ua)) return "mobile";
+  if (/tablet/i.test(ua)) return "tablet";
+  return "desktop";
+}
+export function countryFromHeaders(req: Request): string | undefined {
+  return req.headers.get("x-vercel-ip-country") ?? req.headers.get("cf-ipcountry") ?? undefined;
+}
+export function publicUrl(path: string): string {
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  return `${base.replace(/\/$/, "")}${path}`;
+}
+export function absoluteUrl(req: Request, path: string): string {
+  return new URL(path, req.url).toString();
+}
+
+/** Ngày cách hôm nay n ngày (dùng trong server component thay vì Date.now() trực tiếp). */
+export function daysAgo(n: number): Date { return new Date(Date.now() - n * 86400000); }
+/** Chuỗi số ngẫu nhiên n chữ số (hậu tố username khi trùng). */
+export function randomDigits(n: number): string { return Math.floor(Math.random() * 10 ** n).toString().padStart(n, "0"); }

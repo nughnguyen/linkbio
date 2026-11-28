@@ -1,0 +1,15 @@
+"use client";
+// QR code của trang / từng link — render client-side bằng lib qrcode, có nút tải PNG.
+import { useEffect, useState } from "react";
+import QRCodeLib from "qrcode";
+export default function QRCode({ url, size = 180, label }: { url: string; size?: number; label?: string }) {
+  const [src, setSrc] = useState("");
+  useEffect(() => { QRCodeLib.toDataURL(url, { width: 512, margin: 1 }).then(setSrc).catch(() => {}); }, [url]);
+  if (!src) return <div style={{ width: size, height: size }} className="animate-pulse rounded-xl bg-neutral-200" />;
+  return (
+    <div className="text-center">
+      <img src={src} alt={label ?? `QR code ${url}`} width={size} height={size} className="mx-auto rounded-xl bg-white p-2" />
+      <a href={src} download={`linkbio-qr.png`} className="mt-2 inline-block text-xs font-semibold text-violet-600 underline">Tải QR (PNG)</a>
+    </div>
+  );
+}
