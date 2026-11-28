@@ -1,7 +1,9 @@
-// POST /api/upload { filename, contentType, kind } — trả presigned URL R2.
+// POST /api/upload { filename, contentType, kind } — trả thông tin upload Cloudinary.
 // Kiểm tra: đã đăng nhập, loại ảnh cho phép, dung lượng ≤ 5MB (client gửi size để kiểm tra trước).
+// Upload dùng unsigned preset nên server không ký gì cả, chỉ trả uploadUrl + preset cho client
+// tự POST file lên api.cloudinary.com (xem src/lib/upload-client.ts).
 import { getSessionUser, jsonError, assertSameOrigin } from "@/lib/server-helpers";
-import { presignedUploadUrl, uploadKey, r2Configured, ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/r2";
+import { cloudinaryConfigured, cloudinaryUploadUrl, ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/cloudinary";
 import { z } from "zod";
 
 const schema = z.object({
@@ -15,11 +17,13 @@ export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return jsonError("Chưa đăng nhập", 401);
   if (!assertSameOrigin(req)) return jsonError("CSRF", 403);
-  if (!r2Configured()) return jsonError("Chưa cấu hình R2 (xem .env.example).", 503);
+  if (!cloudinaryConfigured()) return jsonError("Chưa cấu hình Cloudinary (xem .env.example).", 503);
   const body = await req.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) return jsonError(parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ");
-  const key = uploadKey(user.id, parsed.data.kind, parsed.data.filename);
-  const { url, publicUrl } = await presignedUploadUrl(key, parsed.data.contentType);
-  return Response.json({ uploadUrl: url, publicUrl, key });
+  return Response.json({
+    uploadUrl: cloudinaryUploadUrl(),
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    uploadPreset: process.env.CLOUDINARY_UPLOAD_PRESET,
+  });
 }

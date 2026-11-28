@@ -17,7 +17,7 @@ type Profile = {
 
 const inputCls = "mm-input";
 
-/** Ảnh đại diện / ảnh bìa: dán URL thủ công hoặc tải file lên kho R2 (≤5MB). Upload chỉ đổi URL trong form — bấm "Lưu cài đặt" mới áp dụng. */
+/** Ảnh đại diện / ảnh bìa: dán URL thủ công hoặc tải file lên Cloudinary (≤5MB). Upload chỉ đổi URL trong form — bấm "Lưu cài đặt" mới áp dụng. */
 function ImageField({ label, value, onChange, onUpload, busy, status }: {
   label: string; value: string | null; onChange: (v: string) => void;
   onUpload: (file: File) => void; busy: boolean; status: string;

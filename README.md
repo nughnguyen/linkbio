@@ -20,7 +20,7 @@ Hiện tại **mọi preset và mọi tùy chọn đều dùng free hết**, kh�
 - **12 kiểu nút**: fill, outline, softShadow, brutalist, glass, gradient, neon, pill, square, minimal, dashed, double.
 - **Bố cục**: căn giữa/trái, avatar trái/giữa/phải, link 1–2 cột (desktop), social hàng ngang/dọc, khoảng cách, bo góc từng phần riêng.
 - **Hiệu ứng**: animation vào trang (fade/slideUp/pop/bounce/zoom/flip/stagger), click effect (ripple/scale/sparkle/heart/confetti/firework), hiệu ứng tia sáng khi chạm màn hình, hover (lift/glow/shine), tốc độ chậm/vừa/nhanh. Background động (gradient/blobs/particles/stars/waves/grid/bubbles/aurora) — CSS thuần + canvas nhẹ, không video nền. Tất cả tắt hẳn khi `prefers-reduced-motion`.
-- **Nhạc nền**: MP3 (upload R2 hoặc dán link) / Spotify embed. Trình duyệt chặn autoplay có tiếng nên nhạc **không tự phát**: nút nhạc nhỏ nổi góc dưới trang, bấm mới phát, icon xoay khi đang phát. Cài trong Giao diện → Nhạc, thử nghe ngay trong preview.
+- **Nhạc nền**: MP3 (upload Cloudinary hoặc dán link) / Spotify embed. Trình duyệt chặn autoplay có tiếng nên nhạc **không tự phát**: nút nhạc nhỏ nổi góc dưới trang, bấm mới phát, icon xoay khi đang phát. Cài trong Giao diện → Nhạc, thử nghe ngay trong preview.
 - **Âm thanh click**: Web Audio tự sinh (pop/click/bubble/chime/whoosh), không tải file ngoài. **Mặc định TẮT** — chỉ bật khi chủ trang bật trong Giao diện.
 - **Dashboard → Giao diện** chia nhóm cuộn được: Màu, Font, Nền, Nút, Avatar, Hiệu ứng, Âm thanh, Nhạc, Bố cục — mỗi nhóm nhiều lựa chọn + xem trước live + nút **Random theme** + **Đặt lại** + lưu **tối đa 5 theme riêng** (đặt tên, đổi qua lại, xóa).
 
@@ -64,7 +64,7 @@ Tài khoản demo: `minhanh@demo.gumballzbio.vercel.app` / `demo1234` (theme Neo
 | `AUTH_SECRET` | Có | Sinh bằng `npx auth secret` |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Không | Google OAuth (không có thì chỉ đăng nhập email/mật khẩu) |
 | `EMAIL_SERVER_*` / `EMAIL_FROM` | Không | SMTP cho magic link |
-| `R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET` / `R2_PUBLIC_URL` | Không | Cloudflare R2 upload ảnh |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_UPLOAD_PRESET` | Không | Cloudinary (unsigned preset) upload ảnh |
 | `NEXT_PUBLIC_APP_URL` | Có | VD `http://localhost:3000` |
 | `BANK_ID` / `BANK_ACCOUNT_NO` / `BANK_ACCOUNT_NAME` | Không | Ngân hàng mặc định cho QR ủng hộ |
 | `IPHONE_HOOK_KEY` | Không | Key webhook iPhone (sinh chuỗi ngẫu nhiên dài) |

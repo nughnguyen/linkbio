@@ -1,11 +1,12 @@
 // Helper dùng chung cho API routes: auth, CSRF (same-origin), kiểm tra quyền sở hữu.
-import { auth } from "./auth";
+import { auth, getUserWithProfile } from "./auth";
 import { prisma } from "./prisma";
 
 export async function getSessionUser() {
   const session = await auth();
   if (!session?.user?.id) return null;
-  return prisma.user.findUnique({ where: { id: session.user.id }, include: { profile: true } });
+  // getUserWithProfile tự tạo profile nếu thiếu (vd đăng nhập Google lần đầu).
+  return getUserWithProfile(session.user.id);
 }
 
 /** CSRF: chặn request cross-site khi Origin header có mặt mà khác host. */

@@ -8,14 +8,8 @@ export const dynamic = "force-dynamic";
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   if (!user) redirect("/dang-nhap");
-  // User chưa có profile (đăng nhập Google lần đầu) → tạo profile trống, username = phần trước @.
-  let profile = user.profile;
-  if (!profile && user.email) {
-    const { prisma } = await import("@/lib/prisma");
-    const base = user.email.split("@")[0].replace(/[^a-z0-9._-]/gi, "").toLowerCase().slice(0, 30) || "user";
-    const { randomDigits } = await import("@/lib/utils");
-    profile = await prisma.profile.create({ data: { userId: user.id, username: `${base}${randomDigits(3)}`, displayName: user.name ?? base, themeId: "brutalist" } });
-  }
+  // requireUser đã tự tạo profile nếu thiếu (vd đăng nhập Google lần đầu).
+  const profile = user.profile;
   return (
     <div className="mm-dot-bg min-h-screen text-[#211D33]">
       <DashboardNav username={profile?.username} />
