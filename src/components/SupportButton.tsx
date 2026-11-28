@@ -160,8 +160,9 @@ export default function SupportButton({ bank, profileId, author, label = "♥ �
   return (
     <>
       {variant === "small" ? (
-        <button type="button" onClick={onClick} className={`text-sm font-semibold opacity-70 underline-offset-2 hover:opacity-100 hover:underline ${className}`}>
-          {label}
+        <button type="button" onClick={onClick} className={`group inline-flex items-center gap-1.5 rounded-full border-2 border-transparent px-3 py-1.5 text-sm font-semibold opacity-70 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#211D33] hover:bg-[#FFE3EC] hover:text-[#D6336C] hover:opacity-100 hover:shadow-[2px_2px_0_#211D33] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none ${className}`}>
+          <span aria-hidden className="inline-block transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-125">♥</span>
+          {label.replace(/^♥\s*/, "")}
         </button>
       ) : (
         <button type="button" onClick={onClick} className={`lb-link ${className}`} style={{ minHeight: 44, ...style }}>

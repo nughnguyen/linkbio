@@ -56,7 +56,7 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
           refresh không chạm tới trang dashboard đang chỉnh theme. */}
       {!compact && <LiveBlocksRefresh username={profile.username} />}
       <div data-bg-host className={`relative overflow-hidden ${compact ? "" : "min-h-screen"}`} style={{ background: "var(--lb-bg)", color: "var(--lb-text)", fontFamily: "var(--lb-font)", ...vars } as React.CSSProperties}>
-        <div className="relative mx-auto flex max-w-5xl justify-center gap-8 px-3 py-0 lg:py-8">
+        <div className="relative mx-auto flex max-w-5xl justify-center gap-8 px-3 py-0 lg:pb-8 lg:pt-3">
           <main className="relative w-full max-w-[480px] overflow-hidden rounded-none shadow-none sm:my-0 lg:rounded-[28px] lg:shadow-2xl" style={{ background: "var(--lb-bg)" }}>
             {/* Banner: ảnh bìa thật (thẻ <img>, bo góc dưới) khi user đã đặt
                 coverUrl; chưa có thì dải màu/gradient theo theme (--lb-cover).
