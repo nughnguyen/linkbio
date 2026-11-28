@@ -242,6 +242,18 @@ div.relative.overflow-hidden[data-bg-host] main { background: transparent !impor
   transition: box-shadow .12s ease;
 }
 .mm-input:focus { box-shadow: 3px 3px 0 var(--mm-ink); }
+/* Input + nhãn gọn trong modal thêm/sửa block (LinkManager): để toàn bộ modal vừa
+   90vh trên laptop mà không cuộn. Chỉ áp trong form .link-modal-form. */
+.link-modal-form .mm-input { padding: .25rem .6rem; font-size: .85rem; }
+/* .mm-input đặt width:100% không qua layer nên thắng utility w-20: ô hex trong
+   hàng swatch phải ép lại width ở đây, không thì 8 swatch bị bóp nhỏ. */
+.link-modal-form .mm-input.w-20 { width: 5rem; }
+/* Nhãn 12px/16px thay cho 14px/20px trên desktop (mobile giữ nguyên). */
+@media (min-width: 1024px) {
+  .link-modal-form .text-sm { font-size: .75rem; line-height: 1rem; }
+}
+/* Dải xem trước hiệu ứng động: gọn lại để không đẩy modal quá 90vh. */
+.link-modal-form .lb-link { min-height: 0; padding-top: .375rem; padding-bottom: .375rem; font-size: .875rem; }
 .mm-input::placeholder { color: #9a95a8; font-weight: 500; }
 /* Biến thể pill tròn cho input tìm kiếm/lọc */
 .mm-input-pill { border-radius: 999px; }

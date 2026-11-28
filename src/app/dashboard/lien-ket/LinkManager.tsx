@@ -328,28 +328,33 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
       <LinkList initial={listItems} onReorder={reorder} onToggle={toggle} onEdit={openEdit} onDelete={remove} />
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-4" onClick={() => setFormOpen(false)}>
-          <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="mm-card relative max-h-[90vh] w-full max-w-4xl overflow-y-auto p-5 sm:p-6">
+          <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="mm-card link-modal-form relative max-h-[90vh] w-full max-w-6xl overflow-y-auto p-4 sm:p-5">
             <button type="button" onClick={() => setFormOpen(false)} aria-label="Đóng" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#211D33] bg-white text-xl font-black leading-none shadow-[2px_2px_0_#211D33] transition hover:bg-[#FFE3EC]">×</button>
-            <h2 className="pr-12 text-lg font-bold">{editing ? "Sửa block" : "Thêm block mới"}</h2>
+            <h2 className="pr-12 text-lg font-bold lg:text-base">{editing ? "Sửa block" : "Thêm block mới"}</h2>
             {/* 2 cột trên desktop (≥1024px): trái = danh sách loại block, phải = option
                 của loại đang chọn. Mobile xếp dọc: loại ở trên, option ở dưới. */}
             <div className="mt-4 lg:grid lg:grid-cols-[2fr_3fr] lg:gap-6">
-              <div className="space-y-4">
+              <div className="space-y-3 lg:space-y-2.5">
+              {/* Mô tả của loại đang chọn — một dòng duy nhất trên desktop (bỏ mô tả
+                  dưới từng pill để danh sách gọn, đủ 20 loại trong khung modal). */}
+              <p className="hidden text-xs font-semibold leading-snug text-[#6E6A7A] lg:block">
+                <span aria-hidden>{TYPE_META[type].icon}</span> {TYPE_LABEL[type]} — {TYPE_META[type].desc}
+              </p>
               {TYPE_GROUPS.map((g) => (
                 <div key={g.title}>
                   <p className="text-xs font-black uppercase tracking-wider"><span className={`mm-hl ${g.hl}`}>{g.title}</span></p>
-                  <div className="mt-2 space-y-2.5">
+                  <div className="mt-2 space-y-2.5 lg:mt-1.5 lg:grid lg:grid-cols-2 lg:gap-1.5 lg:space-y-0">
                     {g.types.map((t) => {
                       const selected = type === t;
                       return (
                         <div key={t}>
                           <button type="button" aria-pressed={selected} onClick={() => pickType(t)}
-                            className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#211D33] px-3.5 py-2 text-sm font-black leading-none shadow-[3px_3px_0_#211D33] transition hover:-translate-y-0.5 ${selected ? "bg-[#FF5FA2] text-white" : "bg-white"}`}>
-                            {selected && <span aria-hidden>✓</span>}
-                            <span aria-hidden>{TYPE_META[t].icon}</span>
-                            <span>{TYPE_LABEL[t]}</span>
+                            className={`inline-flex max-w-full items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border-2 border-[#211D33] px-2.5 py-1.5 text-xs font-black leading-none shadow-[3px_3px_0_#211D33] transition hover:-translate-y-0.5 lg:py-1 ${selected ? "bg-[#FF5FA2] text-white" : "bg-white"}`}>
+                            {selected && <span aria-hidden className="shrink-0">✓</span>}
+                            <span aria-hidden className="shrink-0">{TYPE_META[t].icon}</span>
+                            <span className="min-w-0 truncate">{TYPE_LABEL[t]}</span>
                           </button>
-                          <p className="mt-1 pl-1 text-xs font-semibold leading-snug text-[#6E6A7A]">{TYPE_META[t].desc}</p>
+                          <p className="mt-1 pl-1 text-xs font-semibold leading-snug text-[#6E6A7A] lg:hidden">{TYPE_META[t].desc}</p>
                         </div>
                       );
                     })}
@@ -357,29 +362,32 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
                 </div>
               ))}
               </div>
-              <div className="mt-6 space-y-4 lg:mt-0">
+              <div className="mt-6 space-y-3 lg:mt-0 lg:space-y-2">
               {/* Kiểu hiển thị riêng theo loại đang chọn — chỉ hiện control loại đó dùng. */}
               {["link", "card", "map", "form", "tip", "countdown", "image", "schedule", "testimonial", "price", "divider"].includes(type) && (
-                <div className="space-y-3 border-t-2 border-dashed border-[#211D33]/20 pt-4">
+                <div className="space-y-2 border-t-2 border-dashed border-[#211D33]/20 pt-2">
                   <p className="text-xs font-black uppercase tracking-wider"><span className="mm-hl mm-hl-pink">Kiểu hiển thị</span></p>
+                  <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-x-4 lg:gap-y-1.5">
                   {type === "link" && (<>
+                    <div className="lg:col-span-2">
                     <label className="block text-sm font-semibold">Ảnh thumbnail (không bắt buộc)
                       <input type="url" value={style.thumbUrl} onChange={(e) => setS("thumbUrl", e.target.value)} placeholder="https://…/thumb.jpg" className="mm-input mt-1" />
                     </label>
-                    {style.thumbUrl.startsWith("http") && <img src={style.thumbUrl} alt="Xem trước thumbnail" className="h-14 w-14 rounded-xl border-2 border-[#211D33] object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                    {style.thumbUrl.startsWith("http") && <img src={style.thumbUrl} alt="Xem trước thumbnail" className="mt-2 h-14 w-14 rounded-xl border-2 border-[#211D33] object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                    </div>
                     <div>
                       <p className="text-sm font-semibold">Màu riêng của nút</p>
-                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 lg:flex-nowrap lg:gap-1">
                         {COLOR_SWATCHES.map((hex) => {
                           const sel = style.color.toUpperCase() === hex;
                           return (
                             <button key={hex} type="button" aria-label={`Màu ${hex}`} aria-pressed={sel} onClick={() => setS("color", sel ? "" : hex)}
-                              className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#211D33] ${sel ? "shadow-[2px_2px_0_#211D33]" : ""}`} style={{ background: hex }}>
+                              className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#211D33] lg:h-6 lg:w-6 ${sel ? "shadow-[2px_2px_0_#211D33]" : ""}`} style={{ background: hex }}>
                               {sel && <span className="text-xs font-black" style={{ color: ["#FFFFFF", "#FFD53D", "#D8CFFF", "#2ED296"].includes(hex) ? "#211D33" : "#fff" }}>✓</span>}
                             </button>
                           );
                         })}
-                        <input value={style.color} onChange={(e) => setS("color", e.target.value)} placeholder="#FF5FA2" maxLength={7} className="mm-input w-28" aria-label="Mã màu hex" />
+                        <input value={style.color} onChange={(e) => setS("color", e.target.value)} placeholder="#FF5FA2" maxLength={7} className="mm-input w-20" aria-label="Mã màu hex" />
                         {style.color && <button type="button" onClick={() => setS("color", "")} className="text-xs font-bold underline">Không màu</button>}
                       </div>
                     </div>
@@ -388,16 +396,16 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
                       <div className="mt-1 flex flex-wrap gap-2">
                         {BADGE_OPTIONS.map((b) => (
                           <button key={b || "none"} type="button" aria-pressed={style.badge === b} onClick={() => setS("badge", b)}
-                            className={`rounded-full border-2 border-[#211D33] px-3 py-1.5 text-xs font-black shadow-[2px_2px_0_#211D33] ${style.badge === b ? "bg-[#FF5FA2]" : "bg-white"}`}>{b || "Không có"}</button>
+                            className={`rounded-full border-2 border-[#211D33] px-3 py-1.5 text-xs font-black shadow-[2px_2px_0_#211D33] lg:px-2.5 lg:py-1 ${style.badge === b ? "bg-[#FF5FA2]" : "bg-white"}`}>{b || "Không có"}</button>
                         ))}
                       </div>
                     </div>
                     <div>
                       <p className="text-sm font-semibold">Icon trước tiêu đề</p>
-                      <div className="mt-1 flex flex-wrap gap-1.5">
+                      <div className="mt-1 flex flex-wrap gap-1.5 lg:gap-1">
                         {ICON_SUGGESTIONS.map((ic) => (
                           <button key={ic} type="button" aria-pressed={style.icon === ic} onClick={() => setS("icon", style.icon === ic ? "" : ic)}
-                            className={`flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#211D33] text-base ${style.icon === ic ? "bg-[#FFD53D]" : "bg-white"}`}>{ic}</button>
+                            className={`flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#211D33] text-base lg:h-5 lg:w-5 lg:text-sm ${style.icon === ic ? "bg-[#FFD53D]" : "bg-white"}`}>{ic}</button>
                         ))}
                       </div>
                       <input value={style.icon} onChange={(e) => setS("icon", e.target.value)} placeholder="vd: 🔗 (tối đa 8 ký tự)" maxLength={8} className="mm-input mt-2" aria-label="Icon tùy chọn" />
@@ -413,35 +421,36 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
                         <option value="">Tắt</option>
                         {LINK_ANIMS.filter((a) => a !== "none").map((a) => <option key={a} value={a}>{LINK_ANIM_LABELS[a]}</option>)}
                       </select>
-                      <span className="mt-1 block text-xs font-medium text-[#6E6A7A]">Khác với hiệu ứng khi bấm: nút tự chuyển động liên tục để thu hút, không cần bấm. Nút cũ không chọn thì mặc định tắt.</span>
                     </label>
                     {style.anim && (
-                      <div className={`lb-link lb-anim-${style.anim} relative pointer-events-none`} style={{ background: "#FF5FA2", color: "#fff", "--lb-accent": "#FF5FA2" } as React.CSSProperties}>
+                      <div className={`lb-link lb-anim-${style.anim} relative pointer-events-none lg:col-span-2`} style={{ background: "#FF5FA2", color: "#fff", "--lb-accent": "#FF5FA2" } as React.CSSProperties}>
                         <span>Xem trước: nút sẽ chuyển động như thế này</span>
                       </div>
                     )}
-                    <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+                    <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold lg:self-center">
                       <input type="checkbox" checked={style.utm} onChange={(e) => setS("utm", e.target.checked)} className="h-5 w-5 accent-[#FF5FA2]" />
                       Thêm UTM tự động (utm_source=gumballzbio)
                     </label>
                   </>)}
                   {type === "card" && (<>
+                    <div className="lg:col-span-2">
                     <label className="block text-sm font-semibold">Ảnh bìa (không bắt buộc)
                       <input type="url" value={style.cardImage} onChange={(e) => setS("cardImage", e.target.value)} placeholder="https://…/anh-bia.jpg" className="mm-input mt-1" />
                     </label>
-                    {style.cardImage.startsWith("http") && <img src={style.cardImage} alt="Xem trước ảnh bìa" className="h-20 w-full rounded-xl border-2 border-[#211D33] object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                    {style.cardImage.startsWith("http") && <img src={style.cardImage} alt="Xem trước ảnh bìa" className="mt-2 h-20 w-full rounded-xl border-2 border-[#211D33] object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                    </div>
                     <label className="block text-sm font-semibold">Giá (không bắt buộc)
                       <input value={style.cardPrice} onChange={(e) => setS("cardPrice", e.target.value)} placeholder="vd: 99.000đ" maxLength={30} className="mm-input mt-1" />
                     </label>
                   </>)}
                   {type === "map" && (
-                    <label className="block text-sm font-semibold">Link Google Maps (không bắt buộc)
+                    <label className="block text-sm font-semibold lg:col-span-2">Link Google Maps (không bắt buộc)
                       <input type="url" value={style.mapsUrl} onChange={(e) => setS("mapsUrl", e.target.value)} placeholder="https://maps.google.com/…" className="mm-input mt-1" />
                       <span className="mt-1 block text-xs font-medium text-[#6E6A7A]">Để trống thì bấm vào địa chỉ sẽ mở Google Maps tìm theo tên.</span>
                     </label>
                   )}
                   {type === "form" && (<>
-                    <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+                    <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold lg:self-center">
                       <input type="checkbox" checked={style.collectPhone} onChange={(e) => setS("collectPhone", e.target.checked)} className="h-5 w-5 accent-[#FF5FA2]" />
                       Thu cả số điện thoại
                     </label>
@@ -450,38 +459,40 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
                     </label>
                   </>)}
                   {type === "tip" && (
-                    <label className="block text-sm font-semibold">Mô tả (không bắt buộc)
+                    <label className="block text-sm font-semibold lg:col-span-2">Mô tả (không bắt buộc)
                       <input value={style.tipDesc} onChange={(e) => setS("tipDesc", e.target.value)} placeholder="vd: Ủng hộ để mình ra video mới" maxLength={200} className="mm-input mt-1" />
                     </label>
                   )}
                   {type === "countdown" && (
-                    <label className="block text-sm font-semibold">Ghi chú dưới đồng hồ (không bắt buộc)
+                    <label className="block text-sm font-semibold lg:col-span-2">Ghi chú dưới đồng hồ (không bắt buộc)
                       <input value={style.note} onChange={(e) => setS("note", e.target.value)} placeholder="vd: Giảm giá 20% ngày đầu" maxLength={120} className="mm-input mt-1" />
                     </label>
                   )}
                   {type === "image" && (<>
+                    <div className="lg:col-span-2">
                     <label className="block text-sm font-semibold">Link khi bấm vào ảnh (không bắt buộc)
                       <input type="url" value={style.imgLink} onChange={(e) => setS("imgLink", e.target.value)} placeholder="https://…" className="mm-input mt-1" />
                     </label>
-                    {url.startsWith("http") && <img src={url} alt="Xem trước ảnh" className="h-20 w-full rounded-xl border-2 border-[#211D33] object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                    {url.startsWith("http") && <img src={url} alt="Xem trước ảnh" className="mt-2 h-20 w-full rounded-xl border-2 border-[#211D33] object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                    </div>
                   </>)}
                   {type === "schedule" && (
-                    <label className="block text-sm font-semibold">Ghi chú thêm (không bắt buộc)
+                    <label className="block text-sm font-semibold lg:col-span-2">Ghi chú thêm (không bắt buộc)
                       <input value={style.note} onChange={(e) => setS("note", e.target.value)} placeholder="vd: Nghỉ lễ 30/4 – 1/5" maxLength={200} className="mm-input mt-1" />
                     </label>
                   )}
                   {type === "testimonial" && (
-                    <label className="block text-sm font-semibold">Chức vụ / vai trò (không bắt buộc)
+                    <label className="block text-sm font-semibold lg:col-span-2">Chức vụ / vai trò (không bắt buộc)
                       <input value={style.role} onChange={(e) => setS("role", e.target.value)} placeholder="vd: Khách quen" maxLength={80} className="mm-input mt-1" />
                     </label>
                   )}
                   {type === "price" && (
-                    <label className="block text-sm font-semibold">Mô tả món (không bắt buộc)
+                    <label className="block text-sm font-semibold lg:col-span-2">Mô tả món (không bắt buộc)
                       <input value={style.priceDesc} onChange={(e) => setS("priceDesc", e.target.value)} placeholder="vd: Ngọt nhẹ, ít đá" maxLength={120} className="mm-input mt-1" />
                     </label>
                   )}
                   {type === "divider" && (<>
-                    <div>
+                    <div className="lg:col-span-2">
                       <p className="text-sm font-semibold">Kiểu vạch</p>
                       <div className="mt-2 grid grid-cols-4 gap-2">
                         {DIVIDER_STYLE_OPTIONS.map((o) => {
@@ -498,14 +509,15 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
                       </div>
                     </div>
                     {style.divStyle === "label" && (
-                      <label className="block text-sm font-semibold">Chữ ở giữa (không bắt buộc)
+                      <label className="block text-sm font-semibold lg:col-span-2">Chữ ở giữa (không bắt buộc)
                         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="vd: Theo dõi mình tại..." maxLength={60} className="mm-input mt-1" />
                       </label>
                     )}
                   </>)}
+                  </div>
                 </div>
               )}
-              <div className="space-y-3 border-t-2 border-dashed border-[#211D33]/20 pt-4">
+              <div className="space-y-2 border-t-2 border-dashed border-[#211D33]/20 pt-2">
                 {spec.showTitle && (
                   <label className="block text-sm font-semibold">{spec.titleLabel}
                     {spec.titleTextarea ? (
@@ -532,16 +544,16 @@ export default function LinkManager({ initial, username }: { initial: BlockRow[]
                     {spec.extraHint && <span className="mt-1 block text-xs font-medium text-[#6E6A7A]">{spec.extraHint}</span>}
                   </label>
                 )}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <label className="block text-sm font-semibold">Hiện từ<input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className="mm-input mt-1" /></label>
                   <label className="block text-sm font-semibold">Ẩn sau<input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className="mm-input mt-1" /></label>
                 </div>
               </div>
               </div>
             </div>
-            <div className="mt-5 flex gap-2">
-              <button type="submit" className="mm-btn mm-btn-pink flex-1 py-3">Lưu</button>
-              <button type="button" onClick={() => setFormOpen(false)} className="mm-btn mm-btn-white px-6 py-3">Hủy</button>
+            <div className="mt-4 flex gap-2">
+              <button type="submit" className="mm-btn mm-btn-pink flex-1 py-2.5">Lưu</button>
+              <button type="button" onClick={() => setFormOpen(false)} className="mm-btn mm-btn-white px-6 py-2.5">Hủy</button>
             </div>
           </form>
         </div>
