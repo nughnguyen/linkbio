@@ -122,11 +122,11 @@ body {
 
 /* ---- Background động (CSS thuần, transform/opacity) ---- */
 .lb-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-/* Trang công khai thật: cột chính <main> set background inline (var(--lb-bg), che mất
-   lớp nền động). Cho trong suốt để nền động hiện dưới nội dung — màu nền theme vẫn
-   do wrapper giữ. Chỉ áp cho trang thật (wrapper có min-h-screen), không chạm
-   preview compact trong ThemeEditor. */
-div.relative.overflow-hidden.min-h-screen main { background: transparent !important; }
+/* Trang công khai thật + preview compact trong ThemeEditor: cột chính <main> set
+   background inline (var(--lb-bg), che mất lớp nền động). Cho trong suốt để nền
+   động hiện dưới nội dung — màu nền theme vẫn do wrapper giữ (data-bg-host có
+   trên wrapper cả hai nơi). */
+div.relative.overflow-hidden[data-bg-host] main { background: transparent !important; }
 @keyframes lb-bg-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 .lb-bg-gradient { background: linear-gradient(120deg, var(--lb-accent), var(--lb-accent2), var(--lb-accent)); background-size: 300% 300%; animation: lb-bg-shift var(--lb-bg-duration, 14s) ease infinite; opacity: .35; }
 @keyframes lb-blob-drift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.15); } }

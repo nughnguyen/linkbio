@@ -78,13 +78,14 @@ export function BackgroundFX({ theme }: { theme: ThemeToken }) {
      hoàn toàn — kiểm chứng: cả nền "stars" cũ của preset neon-toi cũng không thấy
      trên /minhanh. Sửa trong Effects.tsx (không động PublicProfile.tsx):
      portal lớp nền vào làm con ĐẦU của wrapper thật (div anh em ngay sau .lb-bg,
-     nhận diện bằng class min-h-screen + có <main>), để nó phủ toàn chiều cao
-     trang, nằm dưới main. Preview compact trong ThemeEditor không có min-h-screen
-     → giữ render inline như cũ (không đổi hành vi preview). */
+     nhận diện bằng data-bg-host trên wrapper + có <main>), để nó phủ toàn chiều
+     cao trang, nằm dưới main. Wrapper preview compact trong ThemeEditor cũng có
+     data-bg-host (không có min-h-screen) nên portal kích hoạt ở đó luôn — main
+     trong suốt nhờ rule CSS div[data-bg-host] main (globals.css). */
   useEffect(() => {
     if (anim === "none") return;
     let sib = hostRef.current?.nextElementSibling as HTMLElement | null;
-    while (sib && !sib.classList.contains("min-h-screen")) sib = sib.nextElementSibling as HTMLElement | null;
+    while (sib && !sib.hasAttribute("data-bg-host")) sib = sib.nextElementSibling as HTMLElement | null;
     if (!sib || !sib.querySelector("main")) return;
     const el = document.createElement("div");
     el.className = "lb-bg";

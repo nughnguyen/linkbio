@@ -33,6 +33,8 @@ export async function PATCH(req: Request) {
     where: { id: user.profile.id },
     data: {
       ...data,
+      // Xóa URL banner (gửi "") phải lưu NULL chứ không lưu chuỗi rỗng.
+      coverUrl: data.coverUrl === "" ? null : data.coverUrl,
       customTheme: (data.customTheme as object) ?? undefined,
       // Prisma Json nullable: null JS phải chuyển thành Prisma.JsonNull.
       supportConfig: supportConfig === undefined ? undefined : supportConfig === null ? Prisma.JsonNull : supportConfig,
