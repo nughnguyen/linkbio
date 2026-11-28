@@ -1,6 +1,7 @@
 // Trang công khai: server component, áp theme token qua CSS vars.
-// Mobile: 1 cột 480px, thẻ QR nằm dưới các block. Desktop ≥1024px: 2 cột —
-// cột chính 480px ở giữa + sidebar QR 300px bên phải (QrCard dùng chung).
+// Mobile: 1 cột 480px. Desktop ≥1024px: cột chính 480px ở giữa.
+// Mã QR KHÔNG hiện sẵn trên trang — chỉ hiện khi bấm nút QR trong hàng
+// chia sẻ (ShareButtons mở modal QR).
 // Hiệu ứng: EffectsProvider (background động, touch ripple, nhạc nền, âm thanh click),
 // entrance stagger theo token, bố cục avatar trái/giữa/phải, link 1-2 cột (desktop), social ngang/dọc.
 import Link from "next/link";
@@ -12,7 +13,6 @@ import BlockRenderer, { type BlockDTO } from "./BlockRenderer";
 import ShareButtons from "./ShareButtons";
 import SupportButton from "./SupportButton";
 import AuthorSupport from "./AuthorSupport";
-import QRCode from "./QRCode";
 import FavoriteButton from "./FavoriteButton";
 import { EffectsProvider } from "./Effects";
 import ViewTracker from "./ViewTracker";
@@ -25,25 +25,14 @@ export type PublicProfileData = {
   verified: boolean;
 };
 
-// Thẻ QR của trang công khai — dùng chung cho sidebar desktop và thẻ dưới
-// block trên mobile: ảnh QR của URL trang (QRCode, cùng URL modal QR dùng),
-// tiêu đề, URL + nút sao chép. Kiểu Meme Me: viền 2px navy + hard shadow.
-function QrCard({ url, username }: { url: string; username: string }) {
-  return (
-    <div className="rounded-3xl border-2 border-[#211D33] p-5 text-center shadow-[4px_4px_0_#211D33]" style={{ background: "var(--lb-surface)", color: "var(--lb-text)" }}>
-      <p className="font-bold">Quét để mở trang này</p>
-      <div className="mt-3"><QRCode url={url} size={200} label={`QR trang ${username}`} showUrl /></div>
-    </div>
-  );
-}
-
 export default function PublicProfile({ profile, blocks, theme, url, viewCount = 0, favoriteCount = 0, favorited = false, loggedIn = false, compact = false, authorBank = null }: {
   profile: PublicProfileData;
   blocks: Array<BlockDTO & { isVisible: boolean; startsAt: Date | null; endsAt: Date | null; isPinned: boolean }>;
   theme: ThemeToken; url: string;
   viewCount?: number; favoriteCount?: number; favorited?: boolean; loggedIn?: boolean;
-  // compact: dùng trong khung xem trước của ThemeEditor — ẩn panel QR/chia sẻ
-  // bên cạnh (rộng 256px) để khung điện thoại không bị bóp trong cột preview hẹp.
+  // compact: dùng trong khung xem trước của ThemeEditor — không chạy
+  // LiveBlocksRefresh (để refresh không chạm tới trang dashboard đang chỉnh
+  // theme) và không ép min-h-screen, để khung điện thoại không bị bóp.
   compact?: boolean;
   // Ngân hàng ADMIN (env BANK_*) — mọi nút Ủng hộ trên trang này đều dùng mã QR
   // của nhà phát triển; user không tự chỉnh được mã donate nữa.
@@ -90,7 +79,7 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
                 <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs opacity-60">
                   <span>👁 {formatNumber(viewCount)} lượt xem</span>
                 </div>
-                <div className="mt-4"><ShareButtons url={url} title={`${profile.displayName} — GumballZ Bio`} favorite={<FavoriteButton profileId={profile.id} initialLiked={favorited} initialCount={favoriteCount} loggedIn={loggedIn} size="xs" />} /></div>
+                <div className="mt-4"><ShareButtons url={url} title={`${profile.displayName} — GumballZ Bio`} avatarUrl={profile.avatarUrl} avatarAlt={profile.displayName} favorite={<FavoriteButton profileId={profile.id} initialLiked={favorited} initialCount={favoriteCount} loggedIn={loggedIn} size="xs" />} /></div>
                 {socials.length > 0 && (
                   <div className={`mt-5 flex gap-3 ${socialCol ? "flex-col items-center" : "flex-row flex-wrap justify-center"}`}>
                     {socials.map((b) => <BlockRenderer key={b.id} block={b} theme={theme} authorBank={authorBank} />)}
@@ -103,13 +92,6 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
                     </div>
                   ))}
                 </div>
-                {/* Mobile (<1024px): thẻ QR nằm dưới các block. Desktop ẩn (đã có
-                    sidebar bên phải); compact (xem trước ThemeEditor) ẩn hẳn. */}
-                {!compact && (
-                  <div className="mt-5 lg:hidden">
-                    <QrCard url={url} username={profile.username} />
-                  </div>
-                )}
                 <div className="mt-6">
                   <SupportButton bank={authorBank ?? null} profileId={profile.id} label="♥ Ủng hộ" variant="small" />
                 </div>
@@ -127,11 +109,6 @@ export default function PublicProfile({ profile, blocks, theme, url, viewCount =
               </div>
             </div>
           </main>
-          {/* Desktop ≥1024px: sidebar QR 300px bên phải cột chính 480px
-              (mobile ẩn — thẻ QR nằm dưới block; ẩn hẳn khi xem trước trong dashboard) */}
-          {!compact && (<aside className="sticky top-8 hidden h-fit w-[300px] shrink-0 lg:block">
-            <QrCard url={url} username={profile.username} />
-          </aside>)}
         </div>
       </div>
     </EffectsProvider>
