@@ -7,8 +7,8 @@ import { CSS } from "@dnd-kit/utilities";
 
 export type LinkItem = { id: string; type: string; title: string; subtitle: string; clicks: number; isVisible: boolean; isPinned: boolean };
 
-function Row({ item, onToggle, onEdit, onDelete, onMove, isFirst, isLast }: {
-  item: LinkItem; onToggle: (id: string, v: boolean) => void; onEdit: (i: LinkItem) => void; onDelete: (id: string) => void;
+function Row({ item, onToggle, onEdit, onDelete, onDuplicate, onMove, isFirst, isLast }: {
+  item: LinkItem; onToggle: (id: string, v: boolean) => void; onEdit: (i: LinkItem) => void; onDelete: (id: string) => void; onDuplicate: (id: string) => void;
   onMove: (id: string, dir: -1 | 1) => void; isFirst: boolean; isLast: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
@@ -32,6 +32,7 @@ function Row({ item, onToggle, onEdit, onDelete, onMove, isFirst, isLast }: {
       </button>
       {/* Mobile: nút Sửa/Xóa xuống hàng riêng, căn phải — tiêu đề có chỗ thở */}
       <div className="flex basis-full justify-end gap-2 sm:basis-auto sm:justify-start">
+        <button onClick={() => onDuplicate(item.id)} aria-label="Nhân đôi" className="mm-btn mm-btn-white px-3.5 py-2.5 text-sm">⧉ Nhân đôi</button>
         <button onClick={() => onEdit(item)} className="mm-btn mm-btn-white px-3.5 py-2.5 text-sm">Sửa</button>
         <button onClick={() => onDelete(item.id)} aria-label="Xóa" className="mm-btn border-2 border-[#211D33] bg-[#FFE3EC] px-3.5 py-2.5 text-sm text-[#D6336C]">Xóa</button>
       </div>
@@ -39,12 +40,13 @@ function Row({ item, onToggle, onEdit, onDelete, onMove, isFirst, isLast }: {
   );
 }
 
-export default function LinkList({ initial, onReorder, onToggle, onEdit, onDelete }: {
+export default function LinkList({ initial, onReorder, onToggle, onEdit, onDelete, onDuplicate }: {
   initial: LinkItem[];
   onReorder: (ids: string[]) => void;
   onToggle: (id: string, v: boolean) => void;
   onEdit: (i: LinkItem) => void;
   onDelete: (id: string) => void;
+  onDuplicate: (id: string) => void;
 }) {
   const [items, setItems] = useState(initial);
   // Đồng bộ khi parent (LinkManager) thêm/sửa/xóa/bật-tắt: useState(initial) chỉ
@@ -84,7 +86,7 @@ export default function LinkList({ initial, onReorder, onToggle, onEdit, onDelet
       <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
         <div className="space-y-3">
           {items.map((item, i) => (
-            <Row key={item.id} item={item} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} onMove={move} isFirst={i === 0} isLast={i === items.length - 1} />
+            <Row key={item.id} item={item} onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} onDuplicate={onDuplicate} onMove={move} isFirst={i === 0} isLast={i === items.length - 1} />
           ))}
           {items.length === 0 && <p className="mm-card p-6 text-center font-semibold text-[#6E6A7A]">Chưa có liên kết nào — bấm “Thêm liên kết” để bắt đầu.</p>}
         </div>
